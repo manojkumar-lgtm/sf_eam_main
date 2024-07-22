@@ -44,7 +44,7 @@ const SelectBox = ({
             fetchLOVOptions(responseKey, OrgId, textValue);
         }
     } else {
-      ToastError('Blind search is not allowed', 'Please type something to seach');
+      ToastError('Blind search is not allowed', 'Please type something to search');
     }
   };
 

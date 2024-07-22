@@ -71,7 +71,8 @@ const App = () => {
           name={'arrow-back'}
           size={30}
           color="#008AA9"
-          onPress={() => navigation.navigate('Search Work Order')}
+          onPress={() => navigation.navigate('Operation Search Order')}
+          //Operation Search Order
         />
       );
     };
@@ -84,6 +85,7 @@ const App = () => {
       headerRight: () => <HeaderRight />,
       headerLeft: () => <HeaderLeft />,
     };
+
 
     return (
       <Stack.Navigator

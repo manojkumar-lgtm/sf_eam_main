@@ -26,12 +26,13 @@ import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storag
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('NIKHILESH'); //NIKHILESH
+  const [password, setPassword] = useState('123456'); //123456
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = () => {
-    navigation.navigate('Instance');
+    let URL = baseURL;
+    navigation.navigate('Instance',{URL});
   };
 
   useEffect(() => {

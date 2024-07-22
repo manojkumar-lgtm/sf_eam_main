@@ -11,11 +11,11 @@ import {useTranslation} from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
 import {fontScale, hp} from '../../constants/Styles';
-import Icon from 'react-native-vector-icons/Entypo';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 
-const OperationResult = ({navigation}) => {
+
+const OperationResult = ({navigation,route}) => {
   const {t, i18n} = useTranslation();
+  //const WorkOrderDetails = route.params.data;
 
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -74,74 +74,43 @@ const OperationResult = ({navigation}) => {
     <View style={styles.container}>
     <View>
     <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Asset Number')}</Text>
-        <Text style={styles.textValue}>DSFHMH004</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('WO Description')}</Text>
-        <Text style={styles.textValue}>
-          {t('Work order operation has been result out ')}
-        </Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('OPR Description')}</Text>
-        <Text style={styles.textValue}>
-          {t('Clean the manholes and remove the clogged dirts')}
-        </Text>
-      </View>
-
-      <View style={{alignSelf: 'flex-end'}}>
+          <Text style={styles.textTitle}>{t('Work Order')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Asset Number')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+        <View style={{alignSelf: 'flex-end'}}>
         <TouchableOpacity onPress={EditIconClick}>
           <SeparateEditIcon />
         </TouchableOpacity>
       </View>
+       <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Department')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+       <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Description')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+       <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Scheduled Start Date')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+       <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Status')}</Text>
+          <Text style={styles.textValue}>WorkOrder</Text>
+        </View>
+
+     
 
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}> {t('Department')}</Text>
-        <Text style={styles.textValue}>{t('Plumbing')}</Text>
+        <Text style={styles.textValue}>WorkOrderDetails</Text>
       </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Resource')}</Text>
-        <Text style={styles.textValue}>{t('S.Plumb')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Start Date')}</Text>
-        <Text style={styles.textValue}>{t('26/12/2023 15:18:05')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('End Date')}</Text>
-        <Text style={styles.textValue}>{t('27/12/2023 15:25:15')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Duration')}</Text>
-        <Text style={styles.textValue}>{t('0')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Charted-Time')}</Text>
-        <Text style={styles.textValue}>{t('0')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Work Order')}</Text>
-        <Text style={styles.textValue}>{t('PM-130241')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Attachments')}</Text>
-        <Text style={styles.textValue}>{t('1')}</Text>
-      </View>
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Employee')}</Text>
-        <Text style={styles.textValue}>{t('Mirza Shakirullah Baig')}</Text>
-      </View>
+P
+    
 
       <View style={{flexDirection: 'row', gap: 10}}>
         <TouchableOpacity onPress={selectDoc}>

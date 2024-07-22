@@ -49,7 +49,7 @@ const SearchWorkOrdersListPage = ({navigation, route}) => {
         </View>
           {/* Asset Number */} 
         <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Work Order')}:</Text>
+        <Text style={styles.textTitle}>{t('Asset Number')}:</Text>
         <Text style={styles.textValue}>{item.ASSET_NUMBER}</Text>
       </View>
 

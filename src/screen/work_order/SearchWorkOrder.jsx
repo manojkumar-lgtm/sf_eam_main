@@ -69,10 +69,6 @@ const SearchWorkOrder = ({navigation}) => {
 
   const getSearchWorkOrder = async() => {
     setIsloading(true);
-    // logic to api 
-  //  navigation.navigate('Work Orders');
-
-    // logic to call get method of search order of search button
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -86,6 +82,8 @@ const SearchWorkOrder = ({navigation}) => {
         }       
       )
       const Data = response.data;
+      console.log('data work order',Data)
+
       setIsloading(false);
       navigation.navigate('Work Orders',{Data});
     

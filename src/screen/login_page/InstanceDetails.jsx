@@ -13,10 +13,12 @@ import { setLocalVariable } from '../../StoreData/Storage';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
-const InstanceDetails = ({navigation}) => {
+const InstanceDetails = ({navigation,route}) => {
+  console.log('route',route)
   const {t, i18n} = useTranslation();
   const [urlInput, setUrlInput] = useState('');
   const [loading, setIsloading] = useState(false);
+  const baseURL = route.params.URL;
 
   useEffect(() =>{
     getURL();
@@ -46,6 +48,8 @@ const InstanceDetails = ({navigation}) => {
       ToastError('Please enter a valid URL');
     }
   }
+   
+   
 
   return (
     <View style={styles.container}>
@@ -54,10 +58,10 @@ const InstanceDetails = ({navigation}) => {
 
       <TextInputField
         label={t('Instance URL')}
-        value={urlInput}
+        value={urlInput?urlInput:baseURL}
         onChangeText={setUrlInput}
       />
-      <Text>{urlInput}</Text>
+     
       <TouchableOpacity onPress={ handleSetURL }>
         <Button
           mode="contained"

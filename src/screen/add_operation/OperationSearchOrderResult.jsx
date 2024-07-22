@@ -1,61 +1,75 @@
 import {View, Text, ScrollView, TouchableOpacity, StyleSheet} from 'react-native';
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import { Card } from 'react-native-paper';
 import Colors from '../../constants/Colors';
 import { fontScale } from '../../constants/Styles';
 
-const OperationSearchOrderResult = ({navigation}) => {
+const parseResponse = (response) => {
+const rows = response.data.OutputParameters.WORK_ORDER_SEARCH.Row;
+return rows.map(row => {
+  const parsedRow = {};
+  row.Column.forEach(column => {
+    parsedRow[column['@name']] = column['$'];
+  });
+  return parsedRow;
+});
+};
+
+const OperationSearchOrderResult = ({navigation,route}) => {
+  const parsedData = parseResponse({ data: route.params.Data });
   const {t, i18n} = useTranslation();
   const Operation = () => {
     navigation.navigate('Work Order Add Operation');
   };
   return (
     <View style={styles.container}>
-        <View>
+        <ScrollView>
+        {parsedData.map((item, index) => ( 
         <TouchableOpacity 
-      onPress={Operation}
+      onPress={Operation} 
+      key ={index} 
       style={styles.cardContainer}>
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Work Order')}:</Text>
-          <Text style={styles.textValue}>501891</Text>
+          <Text style={styles.textValue}>{item.WIP_ENTITY_NAME}</Text>
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Asset Number')}:</Text>
-          <Text style={styles.textValue}>{t('DSFH03328')}</Text>
+          <Text style={styles.textValue}>{item.ASSET_NUMBER}</Text>
         </View>
 
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Asset Group')}:</Text>
-          <Text style={styles.textValue}>{t('04-90')}</Text>
+          <Text style={styles.textValue}>{item.SEGMENT1}</Text>
         </View>
         
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Description')}:</Text>
-          <Text style={styles.textValue}>{t('New')}</Text>
+          <Text style={styles.textValue}>{item.DESCRIPTION}</Text>
         </View>
 
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Scheduled Start Date')}:</Text>
-          <Text style={styles.textValue}>{t('17-Oct-2023 15:18:05')}</Text>
+          <Text style={styles.textValue}>{item.SCHEDULED_START_DATE}</Text>
         </View>
 
-        <View style={styles.textContainer}>
+        {/* <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Duration')}:</Text>
           <Text style={styles.textValue}>{t('1')}</Text>
-        </View>
+        </View> */}
 
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Owing Department')}:</Text>
-          <Text style={styles.textValue}>{t('ER')}</Text>
+          <Text style={styles.textTitle}>{t('Department Code ')}:</Text>
+          <Text style={styles.textValue}>{item.OWNING_DEPARTMENT_CODE}</Text>
         </View>
 
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Status')}:</Text>
-          <Text style={styles.textValue}>{t('Released')}</Text>
+          <Text style={styles.textValue}>{item.MEANING}</Text>
         </View>
         </TouchableOpacity>
-        </View>
+        ))}
+        </ScrollView>
       </View>
   );
 };
