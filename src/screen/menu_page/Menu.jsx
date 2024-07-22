@@ -1,0 +1,159 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Card } from 'react-native-paper';
+import { SvgXml } from 'react-native-svg';
+import { WorkOrderIcon } from '../../assets/images/SvgImages/WorkOrderIcon';
+import { WorkRequest } from '../../assets/images/SvgImages/WorkReqIcon';
+import {AddOperationIcon} from '../../assets/images/SvgImages/AddOpeartionIcon';
+import {AddMaterialIcon} from '../../assets/images/SvgImages/AddMaterialIcon';
+import {WorkOrderCompletionIcon} from '../../assets/images/SvgImages/WorkOrderCompletionIcon';
+import {ViewAssetsIcon} from '../../assets/images/SvgImages/ViewAssets';
+import Colors from '../../constants/Colors';
+import { fontScale, hp, wp } from '../../constants/Styles';
+
+const Menu = ({navigation}) => {
+  const {t, i18n} = useTranslation();
+
+  const WorkReq = () => {
+    navigation.navigate('Search Work Request');
+  };
+  const WorkOrder = () => {
+    navigation.navigate('Search Work Order');
+  };
+  const AddOperation = () => {
+    navigation.navigate('Operation Details');
+  };
+  const AddMaterial = () => {
+    navigation.navigate('Work Order Add Material');
+    console.log('goes');
+  };
+
+  const cardList = [
+    // {
+    //   id: '1',
+    //   title: 'Work Request',
+    //   icon: WorkRequest,
+    //   onPress: WorkReq,
+    // },
+    {
+      id: '2',
+      title: 'Work Order',
+      icon: WorkOrderIcon,
+      onPress: WorkOrder,
+    },
+    {
+      id: '3',
+      title: 'Add Operation',
+      icon: AddOperationIcon,
+      onPress: AddOperation,
+    },
+    {
+      id: '4',
+      title: 'Add Material',
+      icon: AddMaterialIcon,
+      onPress: WorkOrder,
+    },
+    // {
+    //   id: '5',
+    //   title: 'Work Order Completion',
+    //   icon: WorkOrderCompletionIcon,
+    //   onPress: WorkOrder,
+    // },
+    // {
+    //   id: '7',
+    //   title: 'View Assets',
+    //   icon: ViewAssetsIcon,
+    //   onPress: WorkOrder,
+    // },
+    // Add more items as needed
+  ];
+
+  const renderItem = ({item,index}) => (
+    <TouchableOpacity
+    onPress={item.onPress}
+    style={[styles.CardDesignStyle, styles.shadow, {marginEnd: index % 2 === 0 ? wp(6) : 0, marginStart: index % 2 === 1 ? wp(6) : 0}]}>
+      <View
+        style={{
+          alignContent: 'center',
+          marginTop: 20,
+          flexDirection: 'column',
+        }}>
+        <SvgXml
+          xml={item.icon}
+          width={hp(6)}
+          height={hp(6)}
+          style={{alignSelf: 'center'}}
+        />
+        <Card.Content>
+          <Text
+            variant="bodyMedium"
+            style={{
+              marginTop: 10,
+              textAlign: 'center',
+              fontSize: fontScale(14),
+              color: '#000000',
+              fontFamily:'Mulish-Medium'
+            }}>
+            {t(item.title)}
+          </Text>
+        </Card.Content>
+      </View>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        style={{ width: '100%',marginTop:hp(3.5) }}
+        data={cardList}
+        numColumns={2}
+        contentContainerStyle={{
+          alignContent: 'center',
+          alignSelf: 'center',
+          paddingHorizontal: 10, 
+          paddingBottom: 20,
+        }}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  CardLayoutStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  CardDesignStyle: {
+    width: hp(16.5),
+    height: hp(16),
+    borderRadius: 10,
+    marginTop: hp(5),
+    paddingTop:5,
+    backgroundColor: Colors.CardBackground,
+  },
+  shadow: {
+    shadowColor: 'black',
+    shadowRadius: 10,
+    shadowOpacity: 0.1,
+    elevation: 5,
+    shadowOffset: {
+      width: 0,
+      height: 5
+    }
+  },
+  ArabicCardLayoutStyle: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    paddingTop: hp(3.5),
+  },
+});
+export default Menu;
