@@ -1,8 +1,5 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {View} from 'react-native';
-import SelectBox from './src/components/SelectBox';
-import DateAndTime from './src/components/DateAndTime';
-import TextInputField from './src/components/TextInputField';
 import LoginPage from './src/screen/login_page/Login';
 import './src/Translation/i18n';
 import InstanceDetails from './src/screen/login_page/InstanceDetails';
@@ -10,7 +7,6 @@ import {NavigationContainer, useNavigation} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import LogoutIcon from './src/components/LogoutIcon';
 import NotificationIcon from './src/components/NotificationIcon';
-import Colors from './src/constants/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Menu from './src/screen/menu_page/Menu';
 import {fontScale} from './src/constants/Styles';
@@ -32,26 +28,16 @@ import WorkOrderAddMaterial from './src/screen/add_material/WorkOrderAddMaterial
 import OperationSearchWorkOrder from './src/screen/add_operation/OperationSearchWorkOrder';
 import OperationSearchOrderResult from './src/screen/add_operation/OperationSearchOrderResult';
 import WorkOrderAddOperation from './src/screen/add_operation/WorkOrderAddOperation';
+import ListPageCompletion from './src/screen/work_order_competion/ListPageCompletion';
+import ViewAssets from './src/screen/view_asset/ViewAssets';
+import ViewAssetResult from './src/screen/view_asset/ViewAssetResult';
+import ViewAssetBottomSheet from './src/screen/view_asset/ViewAssetBottomSheet';
+import WorkRequestDetails from './src/screen/work_req/WorkRequestDetails';
+import SearchWorkReq from './src/screen/work_req/SearchWorkReq';
+import AddWorkReq from './src/screen/work_req/AddWorkReq';
+import WorkReqResult from './src/screen/work_req/WorkReqResult';
 
 const App = () => {
-  const [assetType, setAssetType] = useState(null);
-  const [department, setDepartment] = useState(null);
-
-  const handleSelectAssetType = value => {
-    setAssetType(value);
-  };
-  const handleSelectDepartment = value => {
-    setDepartment(value);
-  };
-
-  const testdata = [
-    {id: '1', name: 'Item 1', description: 'Description 1'},
-    {id: '2', name: 'Item 2', description: 'Description 2'},
-    {id: '3', name: 'Item 3', description: 'Description 3'},
-    {id: '4', name: 'Item 4', description: 'Description 4'},
-    {id: '5', name: 'Item 5', description: 'Description 5'},
-  ];
-
   const Stack = createNativeStackNavigator();
 
   const DefaultStack = () => {
@@ -65,27 +51,22 @@ const App = () => {
         </View>
       );
     };
-    const HeaderLeft = () => {
+    const HeaderLeft = ({onPress}) => {
       return (
-        <Icon
-          name={'arrow-back'}
-          size={30}
-          color="#008AA9"
-          onPress={() => navigation.navigate('Operation Search Order')}
-          //Operation Search Order
-        />
+        <Icon name={'arrow-back'} size={30} color="#008AA9" onPress={onPress} />
       );
     };
-    const commonOptions = {
+    const commonOptions = (navigation, goToScreenName) => ({
       headerTitleStyle: {
         fontSize: fontScale(16),
       },
       headerShown: true,
       headerTitleAlign: 'center',
       headerRight: () => <HeaderRight />,
-      headerLeft: () => <HeaderLeft />,
-    };
-
+      headerLeft: () => (
+        <HeaderLeft onPress={() => navigation.navigate(goToScreenName)} />
+      ),
+    });
 
     return (
       <Stack.Navigator
@@ -103,139 +84,139 @@ const App = () => {
 
         <Stack.Screen
           options={{headerShown: false}}
+          name="BottomTab"
+          component={BottomTab}></Stack.Screen>
+        <Stack.Screen
+          options={{headerShown: false}}
           name="Instance"
           component={InstanceDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'LoginPage')}
           name="Menu"
           component={Menu}></Stack.Screen>
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Search Work Order"
           component={SearchWorkOrder}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Order')
+          }
           name="Work Orders"
           component={SearchWorkOrdersListPage}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Order')
+          }
           name="Work Order Details"
           component={WorkOrderResult}></Stack.Screen>
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Notifications"
           component={Notifications}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Notifications')}
           name="Details"
           component={NotificationDescription}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Search Request"
           component={SearchWorkOrderRequest}></Stack.Screen>
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Work Orders')}
           name="Request"
           component={Request}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Request Details"
           component={RequestDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
-          name="Create Work Order"
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Order')
+          }
+          name="Add/Edit Work Order"
           component={AddEditWorkOrder}></Stack.Screen>
 
-        {/* <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
-          name="Operation Details"
-          component={OperationList}></Stack.Screen> */}
-
-        {/* <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
-          name="Operation Result"
-          component={OperationResult}></Stack.Screen> */}
-
         <Stack.Screen
-          options={{headerShown: false}}
-          name="BottomTab"
-          component={BottomTab}></Stack.Screen>
-
-
-        <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Operation Details"
           component={OperationList}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) =>
+            commonOptions(navigation, 'Operation Details')
+          }
           name="Operation Result"
           component={OperationResult}></Stack.Screen>
 
         <Stack.Screen
-          options={{
-            ...commonOptions,
-          }}
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Work Order Add Material"
           component={WorkOrderAddMaterial}></Stack.Screen>
 
-        <Stack.Screen 
-          options={{
-            ...commonOptions,
-          }}
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Operation Search Order"
           component={OperationSearchWorkOrder}></Stack.Screen>
 
-        <Stack.Screen 
-          options={{
-            ...commonOptions,
-          }}
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Operation Order Result"
           component={OperationSearchOrderResult}></Stack.Screen>
-
-        <Stack.Screen 
-            options={{
-              ...commonOptions,
-            }}
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
           name="Work Order Add Operation"
-          component={WorkOrderAddOperation}>
+          component={WorkOrderAddOperation}></Stack.Screen>
 
-          </Stack.Screen>
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
+          name="List Page Completion"
+          component={ListPageCompletion}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
+          name="View Asset"
+          component={ViewAssets}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
+          name="Asset Result"
+          component={ViewAssetResult}></Stack.Screen>
+        <Stack.Screen
+          options={{headerShown: false}}
+          name="ViewAssetBottomSheet"
+          component={ViewAssetBottomSheet}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Asset Result')}
+          name="Work Request Details"
+          component={WorkRequestDetails}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Menu')}
+          name="Search Work Request"
+          component={SearchWorkReq}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Request')
+          }
+          name="Add Work Request"
+          component={AddWorkReq}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Request')
+          }
+          name="Work Request Result"
+          component={WorkReqResult}></Stack.Screen>
       </Stack.Navigator>
     );
   };

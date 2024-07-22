@@ -30,12 +30,12 @@ const Menu = ({navigation}) => {
   };
 
   const cardList = [
-    // {
-    //   id: '1',
-    //   title: 'Work Request',
-    //   icon: WorkRequest,
-    //   onPress: WorkReq,
-    // },
+    {
+      id: '1',
+      title: 'Work Request',
+      icon: WorkRequest,
+      onPress: WorkReq,
+    },
     {
       id: '2',
       title: 'Work Order',
@@ -54,18 +54,18 @@ const Menu = ({navigation}) => {
       icon: AddMaterialIcon,
       onPress: WorkOrder,
     },
-    // {
-    //   id: '5',
-    //   title: 'Work Order Completion',
-    //   icon: WorkOrderCompletionIcon,
-    //   onPress: WorkOrder,
-    // },
-    // {
-    //   id: '7',
-    //   title: 'View Assets',
-    //   icon: ViewAssetsIcon,
-    //   onPress: WorkOrder,
-    // },
+    {
+      id: '5',
+      title: 'Work Order Completion',
+      icon: WorkOrderCompletionIcon,
+      onPress: WorkOrder,
+    },
+    {
+      id: '7',
+      title: 'View Assets',
+      icon: ViewAssetsIcon,
+      onPress: WorkOrder,
+    },
     // Add more items as needed
   ];
 

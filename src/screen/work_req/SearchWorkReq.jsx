@@ -1,0 +1,99 @@
+import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import React, {useState} from 'react';
+import Colors from '../../constants/Colors';
+import {useTranslation} from 'react-i18next';
+import TextInputField from '../../components/TextInputField';
+import SelectBox from '../../components/SelectBox';
+import Icon from 'react-native-vector-icons/AntDesign';
+import CommonButton from '../../components/CommonButton';
+
+const SearchWorkReq = ({navigation}) => {
+  const {t, i18n} = useTranslation();
+  const [status, setStatus] = useState(null);
+  const [reqNum, setRequestNum] = useState(null);
+  const [assetType, setAssetType] = useState(null);
+  const [assetNumber, setAssetNumber] = useState(null);
+  const [assignedDepartment, setAssignedDepartment] = useState(null);
+
+  const GoToAddWorkReqPage = () => {
+    navigation.navigate('Add Work Request');
+  };
+  const GoToWorkReqResultPage = () => {
+    navigation.navigate('Work Request Result');
+  };
+  const handleStatus = value => {
+    setStatus(value);
+  };
+  const handleReqNum = value => {
+    setRequestNum(value);
+  };
+  const handleAssetType = value => {
+    setAssetType(value);
+  };
+  const handleAssetNumber = value => {
+    setAssetNumber(value);
+  };
+  const handleAssignedDepartment = value => {
+    setAssignedDepartment(value);
+  };
+
+  return (
+    <View style={styles.container}>
+      <TextInputField label={t('Request Number')} onChangeText={value=>''} />
+      <SelectBox
+        value={status?.label}
+        label={t('Status')}
+        onSelect={handleStatus}
+        endPoint={'/workReq/list_of_status/'}
+        responseKey={'LIST_OF_STATUS'}
+        OrgId={'?P_MEANING='}
+      />
+      <SelectBox
+        value={assetType?.label}
+        label={t('Asset Type')}
+        onSelect={handleAssetType}
+        endPoint={'/workReq/asset_type/'}
+        responseKey={'ASSET_TYPE'}
+      />
+      <SelectBox
+        value={assetNumber?.label}
+        label={t('Asset Number')}
+        onSelect={handleAssetNumber}
+        endPoint={'/workReq/asset_number/'}
+        responseKey={'ASSET_NUMBER'}
+        OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER='}
+      />
+      <SelectBox
+        value={assignedDepartment?.label}
+        label={t('Assigned Department')}
+        onSelect={handleAssignedDepartment}
+        endPoint={'/workReq/assigned_dep/'}
+        responseKey={'ASSIGNED_DEP'}
+        OrgId={'?P_ORGANIZATION_ID=3201&P_DEPARTMENT='}
+      />
+
+      <View style={{flexDirection: 'row', justifyContent: 'space-between',marginTop:50}}>
+        <CommonButton
+          label={t('Search')}
+          btnField="isNotCancelBtn"
+          onPress={GoToWorkReqResultPage}
+        />
+        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+      </View>
+
+      <TouchableOpacity onPress={GoToAddWorkReqPage} style={{marginBottom:40}}>
+      <Icon name = "pluscircle" size ={50} style ={{alignSelf:"flex-end",marginRight:20,marginTop:25,marginBottom:30}} color={'#008AA9'} />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    padding:20
+  },
+});
+
+export default SearchWorkReq;
