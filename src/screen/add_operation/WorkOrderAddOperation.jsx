@@ -112,7 +112,7 @@ const WorkOrderAddOperation = ({navigation}) => {
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId = {"?P_ORGANIZATION_ID=3201&P_DEPARTMENT="}
+              OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
               // isRequired="Required"
             />
            <TextInputField
@@ -120,13 +120,13 @@ const WorkOrderAddOperation = ({navigation}) => {
               label={t('Resource Sequence')}
               onChangeText={handleResourceSequence}
             />
-           <SelectBox  //check again 
+           <SelectBox  
               value={resource}
               label={t('Resource')}
               onSelect={handleResource}
               endPoint={'/woOpraction/list_of_resource/'}
               responseKey={'LIST_OF_RESOURCE'}
-              //OrgId = {"?P_ORGANIZATION_ID=3201&P_RESOURCE="}
+              //OrgId = {"?P_ORGANIZATION_ID=366&P_RESOURCE="}
               // isRequired="Required"
             />
              <TextInputField

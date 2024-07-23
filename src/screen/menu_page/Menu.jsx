@@ -28,6 +28,10 @@ const Menu = ({navigation}) => {
     navigation.navigate('Work Order Add Material');
     console.log('goes');
   };
+  const WorkOrderCompletion  = () => {
+    navigation.navigate('Work Order Completion');
+    console.log('goes');
+  };
 
   const cardList = [
     {
@@ -52,13 +56,13 @@ const Menu = ({navigation}) => {
       id: '4',
       title: 'Add Material',
       icon: AddMaterialIcon,
-      onPress: WorkOrder,
+      onPress: AddMaterial,
     },
     {
       id: '5',
       title: 'Work Order Completion',
       icon: WorkOrderCompletionIcon,
-      onPress: WorkOrder,
+      onPress: WorkOrderCompletion,
     },
     {
       id: '7',

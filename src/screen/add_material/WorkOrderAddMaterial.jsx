@@ -5,61 +5,307 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
 import DateAndTime from '../../components/DateAndTime';
 import CommonButton from '../../components/CommonButton';
-import {useTranslation} from 'react-i18next';
-import {hp} from '../../constants/Styles';
+import { useTranslation } from 'react-i18next';
+import { hp, wp } from '../../constants/Styles';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
-const WorkOrderAddMaterial = ({navigation}) => {
-  const {t, i18n} = useTranslation();
+const WorkOrderAddMaterial = ({ navigation }) => {
+  const { t, i18n } = useTranslation();
+
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [operation, setOperation] = useState('');
+  const [itemType, setItemType] = useState('');
+  const [lineType, setLineType] = useState('');
+  const [item, setItem] = useState('');
+  const [itemDescription, setItemDescription] = useState('');
+  const [quantityAmount, setQuantityAmount] = useState('');
+  const [UOM, setUOM] = useState('');
+  const [requiredDate, setRequiredDate] = useState('');
+  const [operationDescription, setOperationDescription] = useState('');
+  const [subinventory, setSubinventory] = useState('');
+  const [locator, setLocator] = useState('');
+  const [onHand, setOnHand] = useState('');
+  const [available, setAvailable] = useState('');
+  const [issuedQuantity, setIssuedQuantity] = useState('');
+  const [allocatedQuantity, setAllocatedQuantity] = useState('');
+  const [currency, setCurrency] = useState('');
+  const [itemCost, setItemCost] = useState('');
+  const [autoRequestMaterial, setAutoRequestMaterial] = useState('');
+  const [comment, setComment] = useState('');
 
   const GoToPage = page => {
     setCurrentPage(page);
   };
+  const handleOperation = (value) => {
+    setOperation(value);
+  };
+  const handleItemType = (option) => {
+    setItemType(option);
+    console.log('optoin', option)
 
+  };
+  const handleLineType = (value) => {
+    setLineType(value);
+  };
+  const handleItem = (option) => {
+    setItem(option);
+  };
+  const handleItemDescription = (value) => {
+    setItemDescription(value);
+  };
+  const handleQuantityAmount = (value) => {
+    setQuantityAmount(value);
+  };
+  const handleUOM = (value) => {
+    setUOM(value);
+  };
+  const handleRequiredDate = (date) => {
+    setRequiredDate(date);
+  };
+  const handleOperationDescription = (value) => {
+    setOperationDescription(value);
+  };
+  const handleSubinventory = (option) => {
+    setSubinventory(option);
+  };
+  const handleLocator = (option) => {
+    setLocator(option);
+  };
+  const handleOnHand = (value) => {
+    setOnHand(value);
+  };
+  const handleAvailable = (value) => {
+    setAvailable(value);
+  };
+  const handleIssuedQuantity = (value) => {
+    setIssuedQuantity(value);
+  };
+  const handleAllocatedQuantity = (value) => {
+    setAllocatedQuantity(value);
+  };
+  const handleCurrency = (value) => {
+    setCurrency(value);
+  };
+  const handleItemCost = (value) => {
+    setItemCost(value);
+  };
+  const handleAutoRequestMaterial = (option) => {
+    setAutoRequestMaterial(option);
+  };
+  const handleComment = (value) => {
+    setComment(value);
+  };
+  const handleAdd =()=>{
+
+  }
+  const RenderPageContent = page => {
+    switch (page) {
+      case 1:
+        return (
+          <ScrollView style={{
+            marginBottom: hp(6),
+          }}
+            showsVerticalScrollIndicator={false}
+          >
+            <TextInputField
+              value={operation}
+              label={t('Operation')}
+              onChangeText={handleOperation}
+            />
+            <SelectBox
+              value={itemType}
+              label={t('Item Type')}
+              onSelect={handleItemType}
+              endPoint={'/woMaterial/list_of_item_type/'}
+              responseKey={'LIST_OF_ITEM_TYPE'}
+            />
+            <TextInputField
+              value={lineType}
+              label={t('lineType')}
+              onChangeText={handleLineType}
+            />
+            <SelectBox
+              value={item}
+              label={t('Item')}
+              onSelect={handleItem}
+              endPoint={'/woMaterial/list_of_item/'}
+              responseKey={'LIST_OF_ITEM'}
+              OrgId={"?P_ORGANIZATION_ID=366&P_ITEM_NUMBER="}
+            />
+            <TextInputField
+              value={itemDescription}
+              label={t('Item Description')}
+              onChangeText={handleItemDescription}
+            />
+
+            <TextInputField
+              value={quantityAmount}
+              label={t('Quantity/Amount')}
+              onChangeText={handleQuantityAmount}
+            />
+            <TextInputField
+              value={UOM}
+              label={t('UOM')}
+              onChangeText={handleUOM}
+            />
+            <DateAndTime
+              label={t("Required Date")}
+              onSelect={handleRequiredDate}
+            />
+            <TextInputField
+              value={operationDescription}
+              label={t('Operation Description')}
+              onChangeText={handleOperationDescription}
+            />
+
+          </ScrollView>
+        );
+      case 2:
+        return (
+          <ScrollView style={{
+            marginBottom: hp(6),
+          }}
+            showsVerticalScrollIndicator={false}
+          >
+            <SelectBox
+              value={subinventory}
+              label={t('Sub inventory')}
+              onSelect={handleSubinventory}
+              endPoint={'/woMaterial/list_of_subinventory/'}
+              responseKey={'LIST_OF_SUBINVENTORY'}
+              OrgId={"?P_ORGANIZATION_ID=366&P_SUBINVENTORY_NAME="}
+            />
+            <SelectBox
+              value={locator}
+              label={t('Locator')}
+              onSelect={handleLocator}
+              endPoint={'/woMaterial/list_of_locator/'}
+              responseKey={'LIST_OF_LOCATOR'}
+              OrgId={"?P_ORGANIZATION_ID=366&P_SUBINV_CODE=&P_LOCATOR_NAME="}
+            />
+
+            <TextInputField
+              value={onHand}
+              label={t('On hand')}
+              onChangeText={handleOnHand}
+            />
+
+            <TextInputField
+              value={available}
+              label={t('Available')}
+              onChangeText={handleAvailable}
+            />
+            <TextInputField
+              value={issuedQuantity}
+              label={t('Issued Quantity')}
+              onChangeText={handleIssuedQuantity}
+            />
+            <TextInputField
+              value={allocatedQuantity}
+              label={t('Allocated Quantity')}
+              onChangeText={handleAllocatedQuantity}
+            />
+            <TextInputField
+              value={currency}
+              label={t('Currency')}
+              onChangeText={handleCurrency}
+            />
+
+          </ScrollView>
+        );
+      case 3:
+        return (
+          <ScrollView style={{
+            marginBottom: hp(6),
+          }}
+            showsVerticalScrollIndicator={false}
+          >
+             <TextInputField
+              value={itemCost}
+              label={t('Item Cost')}
+              onChangeText={handleItemCost}
+            />
+             <SelectBox
+              value={locator}
+              label={t('Auto Request Material')}
+              onSelect={handleLocator}
+              endPoint={'/woMaterial/list_auto_request_mtl/'}
+              responseKey={'LIST_AUTO_REQUEST_MTL'}
+              OrgId={"??P_ORGANIZATION_ID=366&P_ITEM_NUMBER="}
+            />
+          <TextInputField
+              value={currency}
+              label={t('Comment')}
+              onChangeText={handleCurrency}
+            />
+          
+            <View
+              style={{
+                flexDirection: 'row',
+                marginVertical: hp(3),
+                justifyContent: 'space-between',
+              }}>
+              <TouchableOpacity >
+                <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd}/>
+              </TouchableOpacity>
+              <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+            </View>
+          </ScrollView>
+        );
+      default:
+        return null;
+    }
+  };
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <TextInputField label={t('Operation')} />
-        <SelectBox label={t('Item Type')} />
-        <TextInputField label={t('Line Type')} />
-        <SelectBox label={t('Item')} />
-        <TextInputField label={t('Item Description')} />
-        <TextInputField label={t('Quantity/Amount')} />
-        <TextInputField label={t('UOM')} />
-
-        <DateAndTime label={t('Required Date')} />
-        <TextInputField label={t('Operation Description')} />
-        <SelectBox label={t('Sub inventory')} />
-        <SelectBox label={t('Locator')} />
-        <TextInputField label={t('On hand')} />
-        <TextInputField label={t('Available')} />
-        <TextInputField label={t('Issued Quantity')} />
-        <TextInputField label={t('Allocated Quantity')} />
-
-        <TextInputField label={t('Currency')} />
-        <TextInputField label={t('Item Cost')} />
-        <SelectBox label={t('Auto Request Material')} />
-        <TextInputField label={t('Comment')} />
-
-        <View
-          style={{
-            flexDirection: 'row',
-            marginVertical: hp(3),
-            justifyContent: 'space-between',
-          }}>
-          <TouchableOpacity>
-            <CommonButton label={t('Add')} btnField="isNotCancelBtn" />
+      {RenderPageContent(currentPage)}
+      <View style={styles.bottomView}>
+        {currentPage === 1 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage + 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : "keyboard-arrow-left"} size={30} color="white" />
           </TouchableOpacity>
-          <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
-        </View>
-      </ScrollView>
+
+        )}
+        {currentPage === 2 &&(
+          <View style ={{flexDirection: 'row',
+            marginHorizontal: hp(3),
+            justifyContent: 'space-between',gap:200}}>
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage - 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
+          </TouchableOpacity>
+           
+        
+        
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage + 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : "keyboard-arrow-left"} size={30} color="white" />
+          </TouchableOpacity>
+          </View>
+        )
+        }
+
+
+        {currentPage === 3 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage - 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : 'keyboard-arrow-right'} size={30} color="white" />
+          </TouchableOpacity>
+        )}
+      </View>
+
     </View>
   );
 };
@@ -68,8 +314,47 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    // padding: 20,
+    padding: 20,
   },
+  bottomView: {
+    backgroundColor: 'white',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: hp(8),
+    shadowColor: 'black',
+    alignItems: 'center',
+    shadowRadius: 10,
+    shadowOpacity: 0.3,
+    elevation: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    shadowOffset: {
+      width: -5,
+      height: -5,
+    },
+
+  },
+  arrowContainer: {
+    backgroundColor: Colors.BlueLagoon,
+    height: hp(6),
+    width: hp(6),
+    borderRadius: hp(6 / 2),
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+  },
+  leftArrowContainer: {
+    backgroundColor: Colors.BlueLagoon,
+    height: hp(6),
+    width: hp(6),
+   // borderRadius: hp(6 / 2),
+   // alignItems: 'flex-start',
+  //  justifyContent: 'center',
+ ///   alignSelf: 'flex-start',
+  },
+
 });
 
 export default WorkOrderAddMaterial;

@@ -63,7 +63,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
       const credentials = await getUserCredentials();
       const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
       try{
-        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=366&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
         console.log("Work Order Request URL =====> ", webserviceURL);
         const response = await axios.get(webserviceURL,
           {
@@ -100,7 +100,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleSelectDepartment}
             endPoint={"/workReq/assigned_dep/"}
             responseKey = {"ASSIGNED_DEP"}
-            OrgId = {"?P_ORGANIZATION_ID=3201&P_DEPARTMENT="}
+            OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
           />
           <SelectBox   
             value={assetGroup}
@@ -108,7 +108,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetGroup} 
             endPoint={"/workOrder/get_asset_group/"}
             responseKey = {"GET_ASSET_GROUP"}
-            OrgId = {"?P_ORGANIZATION_ID=3201&P_ASSET_GROUP="}
+            OrgId = {"?P_ORGANIZATION_ID=366&P_ASSET_GROUP="}
             //isRequired="Required"
           />
           <SelectBox   
@@ -117,7 +117,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetNumber} 
             endPoint={"/workReq/asset_number/"}
             responseKey = {"ASSET_NUMBER"}
-            OrgId = {"?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER="}
+            OrgId = {"?P_ORGANIZATION_ID=366&P_ASSET_NUMBER="}
           />
 
           <DateAndTime

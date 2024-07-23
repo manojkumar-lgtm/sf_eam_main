@@ -260,7 +260,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleSelectAssetNumber}
               endPoint={'/workReq/asset_number/'}
               responseKey={'ASSET_NUMBER'}
-              OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER='}
+              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
             />
             <TextInputField
               value={description}
@@ -273,7 +273,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleAssetGroup}
               endPoint={'/workOrder/get_asset_group/'}
               responseKey={'GET_ASSET_GROUP'}
-              OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_GROUP='}
+              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_GROUP='}
               //isRequired="Required"
             />
             <SelectBox
@@ -282,7 +282,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleWIPAccount}
               endPoint={'/workOrder/wip_accounting/'}
               responseKey={'WIP_ACCOUNTING'}
-              OrgId={'?P_ORGANIZATION_ID=3201&P_WIP_ACCOUNTING='}
+              OrgId={'?P_ORGANIZATION_ID=366&P_WIP_ACCOUNTING='}
               // isRequired="Required"
             />
 
@@ -294,7 +294,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId = {"?P_ORGANIZATION_ID=3201&P_DEPARTMENT="}
+              OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
               // isRequired="Required"
             />
 
@@ -330,7 +330,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleReqNum}
               endPoint={'/workOrder/get_request_number/'}
               responseKey={'GET_REQUEST_NUMBER'}
-              OrgId={'?P_ORGANIZATION_ID=3201&P_WORK_REQ_NUM='}
+              OrgId={'?P_ORGANIZATION_ID=366&P_WORK_REQ_NUM='}
             />
             <SelectBox
               value={assetActivity}
@@ -338,7 +338,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleAssetActivity}
               endPoint={'/workOrder/get_asset_activity/'}
               responseKey={'GET_ASSET_ACTIVITY'}
-              OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_ACTIVITY='}
+              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_ACTIVITY='}
             />
             <SelectBox
               value={firm}

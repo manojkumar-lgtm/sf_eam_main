@@ -6,7 +6,7 @@ import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import Icon from 'react-native-vector-icons/AntDesign';
 import CommonButton from '../../components/CommonButton';
-
+import { fontScale, hp } from '../../constants/Styles';
 const SearchWorkReq = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [status, setStatus] = useState(null);
@@ -41,7 +41,7 @@ const SearchWorkReq = ({navigation}) => {
     <View style={styles.container}>
       <TextInputField label={t('Request Number')} onChangeText={value=>''} />
       <SelectBox
-        value={status?.label}
+        value={status}
         label={t('Status')}
         onSelect={handleStatus}
         endPoint={'/workReq/list_of_status/'}
@@ -49,30 +49,30 @@ const SearchWorkReq = ({navigation}) => {
         OrgId={'?P_MEANING='}
       />
       <SelectBox
-        value={assetType?.label}
+        value={assetType}
         label={t('Asset Type')}
         onSelect={handleAssetType}
         endPoint={'/workReq/asset_type/'}
         responseKey={'ASSET_TYPE'}
       />
       <SelectBox
-        value={assetNumber?.label}
+        value={assetNumber}
         label={t('Asset Number')}
         onSelect={handleAssetNumber}
         endPoint={'/workReq/asset_number/'}
         responseKey={'ASSET_NUMBER'}
-        OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER='}
+        OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
       />
       <SelectBox
-        value={assignedDepartment?.label}
+        value={assignedDepartment}
         label={t('Assigned Department')}
         onSelect={handleAssignedDepartment}
         endPoint={'/workReq/assigned_dep/'}
         responseKey={'ASSIGNED_DEP'}
-        OrgId={'?P_ORGANIZATION_ID=3201&P_DEPARTMENT='}
+        OrgId={'?P_ORGANIZATION_ID=366&P_DEPARTMENT='}
       />
 
-      <View style={{flexDirection: 'row', justifyContent: 'space-between',marginTop:50}}>
+      <View style={{flexDirection: 'row',  justifyContent: 'space-around', marginTop: hp(2)}}>
         <CommonButton
           label={t('Search')}
           btnField="isNotCancelBtn"

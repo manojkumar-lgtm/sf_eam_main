@@ -49,12 +49,12 @@ const OperationSearchWorkOrder = ({ navigation }) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    console.log('credientials',credentials)
+ //   console.log('credientials',credentials)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('authheader',authHeader)
+//    console.log('authheader',authHeader)
     try{
-      // ** Url  woOpraction/work_order_search/?P_ORGANIZATION_ID=3201&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${startDateFrom}&P_TO_DATE=${toDate}&P_DEPARTMENT=${department}&P_STATUS=${status}`
-       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER=04-42058`,
+      // ** Url  woOpraction/work_order_search/?P_ORGANIZATION_ID=366&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${startDateFrom}&P_TO_DATE=${toDate}&P_DEPARTMENT=${department}&P_STATUS=${status}`
+       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=366&P_ASSET_NUMBER=04-42058`,
         {
           headers:{
             'Authorization': authHeader,
@@ -98,7 +98,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
           onSelect={handleAssetNumber}
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
-          OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER='}
+          OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
         />
 
         <DateAndTime
@@ -114,7 +114,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
           onSelect={handleDepartment}
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
-          OrgId={"?P_ORGANIZATION_ID=3201&P_DEPARTMENT="}
+          OrgId={"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
         />
          <SelectBox
               value={status}
@@ -125,7 +125,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
             />
 
 
-        <View style={{ flexDirection: 'row', marginVertical: hp(3), justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
           <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleOperationSearch} />
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel}/>
         </View>

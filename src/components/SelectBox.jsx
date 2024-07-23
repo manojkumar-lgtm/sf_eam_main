@@ -170,6 +170,57 @@ const SelectBox = ({
             <Text style={styles.item}>{item.MEANING}</Text>
           </TouchableOpacity>
         );
+      case "LIST_OF_RESOURCE":
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                onSelect(item);
+                setClicked(false);
+              }}>
+              <Text style={styles.item}>{item.RESOURCE_CODE}</Text>
+            </TouchableOpacity>
+          );
+          case "LIST_OF_ITEM_TYPE":
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                onSelect(item);
+                setClicked(false);
+              }}>
+              <Text style={styles.item}>{item.MEANING}</Text>
+            </TouchableOpacity>
+          );
+          case "LIST_OF_ITEM":
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                onSelect(item);
+                setClicked(false);
+              }}>
+              <Text style={styles.item}>{item.SEGMENT1}</Text>
+            </TouchableOpacity>
+          );
+          case "LIST_OF_SUBINVENTORY":
+            return (
+              <TouchableOpacity
+                onPress={() => {
+                  onSelect(item);
+                  setClicked(false);
+                }}>
+                <Text style={styles.item}>{item.SECONDARY_INVENTORY_NAME}</Text>
+              </TouchableOpacity>
+            );
+            case "LIST_OF_CONTEXT_VALUE":
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    onSelect(item);
+                    setClicked(false);
+                  }}>
+                  <Text style={styles.item}>{item.PRC_CONTEXT_CODE}</Text>
+                </TouchableOpacity>
+              );
+           
       default:
         return null; // Return null or a default case if needed
     }
@@ -177,7 +228,7 @@ const SelectBox = ({
 
   const parseResponse = (response) => {
     // console.log("parseResponse========> ",response);
-    if(responseKey === "ASSET_TYPE" || responseKey === "LIST_OF_FIRM" || responseKey === "SHUTDOWN_TYPE") {
+    if(responseKey === "ASSET_TYPE" || responseKey === "LIST_OF_FIRM" || responseKey === "SHUTDOWN_TYPE" || responseKey ==="LIST_OF_ITEM_TYPE") {
       return response.map(item => {
         const column = item.Column;
         return { [column['@name']]: column['$'] };

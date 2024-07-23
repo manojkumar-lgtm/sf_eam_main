@@ -36,6 +36,7 @@ import WorkRequestDetails from './src/screen/work_req/WorkRequestDetails';
 import SearchWorkReq from './src/screen/work_req/SearchWorkReq';
 import AddWorkReq from './src/screen/work_req/AddWorkReq';
 import WorkReqResult from './src/screen/work_req/WorkReqResult';
+import WorkOrderCompletion from './src/screen/work_order_competion/WorkOrderCompletion';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -217,6 +218,12 @@ const App = () => {
           }
           name="Work Request Result"
           component={WorkReqResult}></Stack.Screen>
+            <Stack.Screen
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Request')
+          }
+          name="Work Order Completion"
+          component={WorkOrderCompletion}></Stack.Screen>
       </Stack.Navigator>
     );
   };
