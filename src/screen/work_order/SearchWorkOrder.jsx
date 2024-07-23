@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/Foundation';
@@ -16,7 +16,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
 
-const SearchWorkOrder = ({navigation}) => {
+const SearchWorkOrder = ({navigation, route}) => {
   // const navigation = useNavigation();
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
@@ -26,7 +26,12 @@ const SearchWorkOrder = ({navigation}) => {
   const [status, setStatus] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [fromWorkOrder, setFromWorkOrder] = useState(false);
 
+  useEffect(() => {
+    console.log("ROUTE =====> ", route.params);
+    setFromWorkOrder(route.params === "FROM_WORK_ORDER");
+  }, []);
 
   const handleInputWorkOrder = workOrderNumber => {
     setWorkOrder(workOrderNumber);
@@ -162,38 +167,36 @@ const SearchWorkOrder = ({navigation}) => {
         />
       </View>
 
-      <View style={styles.bottomView}>
-        <TouchableOpacity
-          style={{
-            alignItems: 'center',
-          }}
-          onPress={loadWorkOrderRequestSearchScreen}>
-          <Icon
-            name="page-search"
-            size={30}
-            color="#008AA9"
-          />
-          <Text style={styles.bottomText}>
-            {t('Search Request')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            alignItems: 'center',
-          }}
-          onPress={GoToCreateWorkOrderPage}>
-          <Icon
-            name="page-add"
-            size={30}
-            color="#008AA9"
-          />
-                   <Text style={styles.bottomText}>
-
-            {' '}
-            {t('Create Work Order')}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {fromWorkOrder && (
+        <View style={styles.bottomView}>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={loadWorkOrderRequestSearchScreen}
+          >
+            <Icon
+              name="page-search"
+              size={30}
+              color="#008AA9"
+            />
+            <Text style={styles.bottomText}>
+              {t("Search Request")}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={GoToCreateWorkOrderPage}
+          >
+            <Icon
+              name="page-add"
+              size={30}
+              color="#008AA9"
+            />
+            <Text style={styles.bottomText}>
+              {t("Create Work Order")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
