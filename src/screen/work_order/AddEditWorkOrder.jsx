@@ -12,7 +12,8 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
-
+import DocumentPicker from 'react-native-document-picker';
+import DocsPicker from './DocsPicker';
 const AddEditWorkOrder = ({navigation}) => {
   const [docName, setDocName] = useState('');
   const {t, i18n} = useTranslation();
@@ -191,20 +192,20 @@ const AddEditWorkOrder = ({navigation}) => {
  }; 
   //post ws create button onclick Payload
   const HandleAttachment = async () => {
-    await storeUserCredentials(email, password);
+    const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader =
       "Basic " + btoa(credentials.username + ":" + credentials.password);
-  
+//[{"fileCopyUri": null, "name": "istockphoto-481846818-1024x1024.jpg", "size": 225625, "type": "image/jpeg", "uri": "content://com.android.providers.media.documents/document/image%3A1000000035"}]   
     const payload = {
       XX_UPLOAD_ATTCHMENT_WO_Input: {
         InputParameters: {
           P_wip_entity_id: "",
           P_org_id: "",
           P_url: "",
-          P_file_name: "",
+          P_file_name: docName.name,
           P_user_id: "",
-          P_data_type: "",
+          P_data_type: docName.type,
           P_desc: "",
           v_blob: "",
         },
@@ -222,7 +223,7 @@ const AddEditWorkOrder = ({navigation}) => {
           },
         }
       );
-  
+       console.log('Attachment Response ====>',response)
       if (response.status === 200) {
       } else {
         Alert.alert("Error", "Invalid credentials");
@@ -385,8 +386,10 @@ const AddEditWorkOrder = ({navigation}) => {
               // OrgId={'?P_MEANING='}
               // isRequired="Required"
             />
-
+             
             <View style={{flexDirection: 'row', gap: 10}}>
+
+            {/* <DocsPicker/> */}
               <TouchableOpacity onPress={selectDoc}>
                 <View
                   style={styles.attachmentContainer}>
@@ -432,7 +435,20 @@ const AddEditWorkOrder = ({navigation}) => {
     setCurrentPage(page);
   };
   // {t('  ')}  i18n.language === 'ar'
+  const convertToBlob = async (uri) => {
+    console.log('function call URI =>>',uri)
+    // try {
+    //   const response = await fetch(uri);
+    //   const blob = await response.blob();
+    // //  setBlobData(blob);
+    //   console.log('Blob data:', blob);
+    // } catch (err) {
+    //  // setError('Failed to convert image to Blob');
+    //   console.error(err);
+    // }
+  };
   const selectDoc = async () => {
+   
     try {
       // const doc = await DocumentPicker.pick({
       //   type: [DocumentPicker.types.pdf],
@@ -440,10 +456,14 @@ const AddEditWorkOrder = ({navigation}) => {
       // });
       // const doc = await DocumentPicker.pickSingle()
       const doc = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.allFiles],
+        type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
       });
-      console.log('doc =====>', doc, doc[0].name);
-      setDocName(doc[0].name);
+      console.log('doc =====>', doc, doc,doc[0].name);
+      const uri = doc.uri;
+      const ConvertURI = convertToBlob(uri);
+      console.log('ConvertedData Blob URI ===>',ConvertURI)
+      setDocName(doc);
+ //     HandleAttachment();
     } catch (err) {
       if (DocumentPicker.isCancel(err))
         console.log('User cancelled the upload', err);

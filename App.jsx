@@ -224,6 +224,12 @@ const App = () => {
           }
           name="Work Order Completion"
           component={WorkOrderCompletion}></Stack.Screen>
+            <Stack.Screen
+          options={({navigation}) =>
+            commonOptions(navigation, 'Search Work Request')
+          }
+          name="Create Work Order"
+          component={AddEditWorkOrder}></Stack.Screen>
       </Stack.Navigator>
     );
   };

@@ -19,7 +19,8 @@ const Menu = ({navigation}) => {
     navigation.navigate('Search Work Request');
   };
   const WorkOrder = () => {
-    navigation.navigate('Search Work Order');
+   // navigation.navigate('Search Work Order');  //need to change
+    navigation.navigate('Create Work Order');
   };
   const AddOperation = () => {
     navigation.navigate('Operation Details');
