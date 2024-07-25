@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import Colors from '../../constants/Colors';
 import images from '../../assets/images/index';
 import TextInputField from '../../components/TextInputField';
-import { Button } from 'react-native-paper';
+import { Button, Switch } from 'react-native-paper';
 import {fontScale, hp, wp} from '../../constants/Styles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import i18n from '../../Translation/i18n';
@@ -12,13 +12,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setLocalVariable } from '../../StoreData/Storage';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import CustomSwitch from '../../components/CustomSwitch';
 
 const InstanceDetails = ({navigation,route}) => {
   console.log('route',route)
   const {t, i18n} = useTranslation();
   const [urlInput, setUrlInput] = useState('');
   const [loading, setIsloading] = useState(false);
+  const [isSwitchOn, setIsSwitchOn] = useState(false);
   const baseURL = route.params.URL;
+
+  
+
+  const onToggleSwitch = () => {
+    console.log("Switch clicked");
+    setIsSwitchOn(!isSwitchOn);
+  }
 
   useEffect(() =>{
     getURL();
@@ -55,6 +64,13 @@ const InstanceDetails = ({navigation,route}) => {
     <View style={styles.container}>
       <CustomProgressBar visible={loading}/>
       <Image source={images.loginLogo} style={styles.logo} />
+
+      <View style={styles.switchContainer}>
+        <Text style={styles.switchText}>Reset Default Responsibility</Text>
+        <CustomSwitch value={isSwitchOn} onChange={onToggleSwitch} containerStyle={{
+          marginStart:wp(3)
+        }} />
+      </View>
 
       <TextInputField
         label={t('Instance URL')}
@@ -109,12 +125,19 @@ const styles = StyleSheet.create({
   backGroundImage:{
     position:'absolute',
     bottom:0,
-    
     height:hp(40),
     width:hp(40),
     zIndex:-1,
-    
-
+  },
+  switchContainer:{
+    flexDirection:'row',
+    alignItems:'center',
+    marginStart:wp(5),
+    marginVertical:hp(3)
+  },
+  switchText:{
+    fontSize:fontScale(14),
+    fontFamily:'Mulish-Bold'
   }
 });
 

@@ -102,7 +102,8 @@ const LoginPage = ({navigation}) => {
               console.log('Check Response', isValueIncluded);
               if (isValueIncluded === true) {
                 setIsloading(false);
-                navigation.navigate('Menu');
+                // navigation.navigate('Menu');
+                navigation.navigate('Responsibility');
                 ToastSuccess("Successfully logged in");
               } else {
                 setIsloading(false);
