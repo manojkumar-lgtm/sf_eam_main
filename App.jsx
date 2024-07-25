@@ -206,23 +206,17 @@ const App = () => {
           component={SearchWorkReq}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) =>
-            commonOptions(navigation, 'Search Work Request')
-          }
+          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
           name="Add Work Request"
           component={AddWorkReq}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) =>
-            commonOptions(navigation, 'Search Work Request')
-          }
+          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
           name="Work Request Result"
           component={WorkReqResult}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) =>
-            commonOptions(navigation, 'Search Work Request')
-          }
+          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
           name="Work Order Completion"
           component={WorkOrderCompletion}></Stack.Screen>
 
@@ -230,6 +224,11 @@ const App = () => {
           options={({ navigation }) => commonOptions(navigation, 'LoginPage')}
           name="Responsibility"
           component={Responsibility}></Stack.Screen>
+
+        <Stack.Screen
+          options={({navigation}) => commonOptions(navigation, 'Search Work Request')}
+          name="Create Work Order"
+          component={AddEditWorkOrder}></Stack.Screen>
       </Stack.Navigator>
     );
   };

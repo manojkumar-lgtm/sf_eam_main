@@ -1,46 +1,59 @@
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import React from 'react';
-import {useTranslation} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
-import {Card} from 'react-native-paper';
+import { Card } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/AntDesign';
 import { fontScale, wp } from '../../constants/Styles';
 
-const Notifications = ({navigation}) => {
-  const {t, i18n} = useTranslation();
+const parseResponse = (response) => {
+  const rows = response.data.OutputParameters.LIST_OF_WO_RELEASE_NOTIF.Row;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
 
-  const NotificationDetails = () => {
-    navigation.navigate('Details');
+const Notifications = ({ navigation, route }) => {
+  const parsedData = parseResponse({ data: route.params.Data });
+  const { t, i18n } = useTranslation();
+  const NotificationDetails = (data) => {
+    navigation.navigate('Details', { data });
   };
-
   return (
-    <View style={styles.container}>
-      <View style={styles.cardContainer} >
-      <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Work Order')}</Text>
-          <Text style={styles.textValue}>501891</Text>
-        </View>
-       
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Description')}</Text>
-          <Text style={styles.textValue}>{t('AK98 NO.19 BYPASS')}</Text>
-        </View>
-            
-             {/* From */}
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('From')}</Text>
-          <Text style={styles.textValue}>{t('Abduljabar Ansari')}</Text>
-        </View>
-         {/* Date */}
-         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Date')}</Text>
-          <Text style={styles.textValue}>{t('17-Oct-2023 15:18:05')}</Text>
-        </View>
-
-    
-
+    <ScrollView>
+      <View style={styles.container}>
+        {parsedData.map((item, index) => (
+          <View style={styles.cardContainer} key={index}>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Work Order')}</Text>
+              <Text style={styles.textValue}>{item.WO}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Description')}</Text>
+              <Text style={styles.textValue}>{item.SUBJECT}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('From')}</Text>
+              <Text style={styles.textValue}>{item.FROM_USER}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('From')}</Text>
+              <Text style={styles.textValue}>{item.TO_USER}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Date')}</Text>
+              <Text style={styles.textValue}>{item.SENT_DATE}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Notification Id')}</Text>
+              <Text style={styles.textValue}>{item.NOTIFICATION_ID}</Text>
+            </View>
             <TouchableOpacity
-              onPress={NotificationDetails}>
+              onPress={() => NotificationDetails(item)}>
               <Card.Content
                 style={{
                   flexDirection: 'row',
@@ -50,7 +63,7 @@ const Notifications = ({navigation}) => {
                 <Text
                   style={{
                     fontSize: fontScale(13),
-                    fontFamily:'Mulish-Bold',
+                    fontFamily: 'Mulish-Bold',
                     color: '#000000',
                     flexShrink: 1,
                     marginRight: 10,
@@ -63,14 +76,17 @@ const Notifications = ({navigation}) => {
                   name={i18n.language === 'en' ? 'arrowright' : 'arrowleft'}
                   size={wp(7)}
                   style={{
-                    marginTop:3
+                    marginTop: 3
                   }}
                   color="#008AA9"
                 />
               </Card.Content>
             </TouchableOpacity>
+
           </View>
-    </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 };
 
@@ -78,12 +94,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding:10
+    padding: 10
   },
   cardContainer: {
     marginTop: 10,
     // backgroundColor: Colors.CardBackground2,
-    backgroundColor:'white',
+    backgroundColor: 'white',
     margin: 5,
     borderRadius: 10,
     borderColor: Colors.BlueLagoon,
@@ -98,20 +114,20 @@ const styles = StyleSheet.create({
       height: 5,
     },
   },
-  textContainer: {flexDirection: 'row', justifyContent: 'space-between',marginVertical:3},
+  textContainer: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 3 },
 
   textTitle: {
-      fontSize: fontScale(11),
-      color: Colors.Black,
-      width: '35%',
-      fontFamily: 'Mulish-Bold',
-    },
-    textValue: {
-      fontSize: fontScale(11),
-      color: Colors.Black,
-      width: '65%',
-      textAlign:'left',
-      fontFamily: 'Mulish-Bold',
-    },
+    fontSize: fontScale(11),
+    color: Colors.Black,
+    width: '35%',
+    fontFamily: 'Mulish-Bold',
+  },
+  textValue: {
+    fontSize: fontScale(11),
+    color: Colors.Black,
+    width: '65%',
+    textAlign: 'left',
+    fontFamily: 'Mulish-Bold',
+  },
 });
 export default Notifications;
