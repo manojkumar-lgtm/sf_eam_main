@@ -4,41 +4,56 @@ import Colors from '../../constants/Colors';
 import {fontScale, hp, wp} from '../../constants/Styles';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Fontisto from 'react-native-vector-icons/Fontisto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storeResponsibilityData ,getResponsibilityData} from '../../StoreData/Storage';
+const parseResponse = (response) => {
+  const rows = response.data.OutputParameters.GET_USER_RESP.Row;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
 
-const Responsibility = ({navigation}) => {
-  const [checkEnterprice, setCheckEnterprice] = useState(false);
-  const [checkMaintaince, setCheckMaintaince] = useState(false);
 
-  const handleClick = () => {
-    navigation.navigate('Menu');
-  };
-  const handleCheckEnterprice= (checkEnterprice) => {
-    setCheckEnterprice(!checkEnterprice);
-    setCheckMaintaince(checkEnterprice);
-  };
+const Responsibility = ({navigation,route}) => {
+  const parsedData = parseResponse({ data: route.params.Data });
+  const [selectedData, setSelectedData] = useState('');
 
-  const handleCheckMaintaince= (checkEnterprice) => {
-    setCheckEnterprice(checkEnterprice);
-    setCheckMaintaince(!checkEnterprice);
+  const handleClick = async(item,index) => {
+    setSelectedData(item);
+    console.log('selectedData ****',item,item.RESPONSIBILITY_NAME)
+    const itemData = JSON.stringify(item);
+    
+    await storeResponsibilityData(itemData);
+    const ResponsiblityData = await getResponsibilityData();
+    console.log('Responsibility Stored in Storage **',ResponsiblityData,JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
+   navigation.navigate('Menu');
   };
+  
+
   return (
     <View style={styles.container}>
+         {parsedData.map((item, index) => (
       <TouchableOpacity
-      onPress={handleClick}
-      style={styles.cardContainer}>
+      onPress={()=>handleClick(item,index)}
+      style={styles.cardContainer} key={index}>
         <TouchableOpacity
-          onPress={() => handleCheckEnterprice(checkEnterprice)}
+        //  onPress={() => handleCheckEnterprice(checkEnterprice)}
+      //  onPress={()=>handleClick(item)}
           style={{
             marginEnd: 10,
           }}>
           <Fontisto
-            name={checkEnterprice ? 'radio-btn-active' : 'radio-btn-passive'}
+            name={selectedData?.RESPONSIBILITY_NAME === item.RESPONSIBILITY_NAME ? 'radio-btn-active' : 'radio-btn-passive'}
             color={Colors.white}
             size={wp(6)}
             // style={styles.icon}
           />
         </TouchableOpacity>
-        <Text style={styles.cardText}>Enterprice Asset Management</Text>
+        <Text style={styles.cardText}>{item.RESPONSIBILITY_NAME}</Text>
 
         <AntDesign
           name={'arrowright'}
@@ -47,8 +62,8 @@ const Responsibility = ({navigation}) => {
           style={styles.icon}
         />
       </TouchableOpacity>
-
-      <TouchableOpacity 
+))}
+      {/* <TouchableOpacity 
       onPress={handleClick}
       style={styles.cardContainer}>
         <TouchableOpacity
@@ -71,7 +86,7 @@ const Responsibility = ({navigation}) => {
           size={wp(7)}
           style={styles.icon}
         />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };

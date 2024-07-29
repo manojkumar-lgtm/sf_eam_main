@@ -11,7 +11,7 @@ import axios from 'axios';
 import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
-
+import Icon from 'react-native-vector-icons/AntDesign';
 
 const OperationSearchWorkOrder = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -76,6 +76,9 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const handleCancel =()=>{
     navigation.navigate('Menu')
   }
+  const handleAddOperation =()=>{
+    navigation.navigate('Work Order Add Operation');
+  }
   return (
     <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
       <CustomProgressBar visible={loading}/>
@@ -124,11 +127,17 @@ const OperationSearchWorkOrder = ({ navigation }) => {
               responseKey={'LIST_OF_STATUS'}
             />
 
-
+   
         <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
           <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleOperationSearch} />
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel}/>
+        </View> 
+        <View>
+        <TouchableOpacity onPress={handleAddOperation} >
+      <Icon name = "pluscircle" size ={50} style ={{alignSelf:"flex-end",marginRight:hp(3),marginTop:hp(3),marginBottom:hp(2)}} color={'#008AA9'} />
+      </TouchableOpacity>
         </View>
+       
       </View>
       {/* </ScrollView> */}
     </View>

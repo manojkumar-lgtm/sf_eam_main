@@ -67,3 +67,36 @@ export const removeUserCredentials = async () => {
     console.error('Error removing user credentials', error);
   }
 };
+
+export const storeUserId = async (userId) => {
+  try {
+    await AsyncStorage.setItem('userId', userId);
+    console.log('User ID saved successfully');
+  } catch (error) {
+    console.error('Error saving user ID:', error);
+  }
+};
+export const getUserId = async () => {
+  try {
+    const userID = await AsyncStorage.getItem('userId');
+    return { userID};
+  } catch (error) {
+    console.error('Error retrieving userId', error);
+  }
+};
+export const storeResponsibilityData = async (responsibilityData)=>{
+  try {
+    await AsyncStorage.setItem('responsibilityData', responsibilityData);
+    console.log('Responsiblity Data saved successfully');
+  } catch (error) {
+    console.error('Error saving Responsiblity Data:', error);
+  }
+};
+export const getResponsibilityData = async () => {
+  try {
+    const responsibilityData = await AsyncStorage.getItem('responsibilityData');
+    return { responsibilityData};
+  } catch (error) {
+    console.error('Error retrieving userId', error);
+  }
+};

@@ -1,21 +1,26 @@
-import React, {useState,useEffect} from 'react';
-import {useTranslation} from 'react-i18next';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import CommonButton from '../../components/CommonButton';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
 import Colors from '../../constants/Colors';
-import {fontScale, hp, wp} from '../../constants/Styles';
+import { fontScale, hp, wp } from '../../constants/Styles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError } from '../../utils/Utils';
 
-
-const WorkOrderAddOperation = ({navigation}) => {
+const WorkOrderAddOperation = ({ navigation }) => {
   const [docName, setDocName] = useState('');
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   // const [workOrder, setWorkOrder] = useState(null);
-  const [operation , setOperation  ] = useState('');
-  const [description, setDescription] = useState(''); 
-   const [department, setDepartment] = useState('');
+  const [operation, setOperation] = useState('');
+  const [description, setDescription] = useState('');
+  const [department, setDepartment] = useState('');
+  const [departmentId, setDepartmentId] =  useState('');
   const [resourceSequence, setResourceSequence] = useState('');
   const [resource, setResource] = useState('');
   const [resourceCode, setResourceCode] = useState('');
@@ -25,58 +30,100 @@ const WorkOrderAddOperation = ({navigation}) => {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [duration, setDuration] = useState('');
-  const [longDescription, setLongDescription ] = useState('');
+  const [longDescription, setLongDescription] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-            navigation.setOptions({
-              headerTitle: t('Operation'),
-            });
-          });
+    navigation.setOptions({
+      headerTitle: t('Operation'),
+    });
+  });
 
-  const handleOperation =(value)=>{
-    setOperation(value);
+  const handleOperation = (operation) => {
+    setOperation(operation);
   };
-  const handleDescription =(value)=>{
+  const handleDescription = (value) => {
     setDescription(value);
   };
-  const handleDepartment =(option)=>{
-    setDepartment(option);
+  const handleDepartment = (option) => {
+    setDepartment(option.DEPARTMENT_CODE);
+    setDepartmentId(option.DEPARTMENT_ID);
   };
-  const handleResourceSequence =(value)=>{
+  const handleResourceSequence = (value) => {
     setResourceSequence(value);
   };
-  const handleResource =(option)=>{
-    setResource(option);
-    setResourceCode(option.RESOURCE_CODE);
+  const handleResource = (option) => {   
+    setResource(option.RESOURCE_CODE);
   };
-  const handleNumberOfHours =(value)=>{
+  const handleNumberOfHours = (value) => {
     setNumberOfHours(value);
   };
-  const handleNumberOfEmployee =(value)=>{
+  const handleNumberOfEmployee = (value) => {
     setNumberOfEmployee(value);
   };
-  const handlePersonOrEquipment =(option)=>{
+  const handlePersonOrEquipment = (option) => {
     setPersonOrEquipment(option);
   };
-  const handleStartTime =(time)=>{
+  const handleStartTime = (time) => {
     setStartTime(time);
   };
-  const handleEndTime =(time)=>{
-    setEndTime(time);
+  const handleEndTime = (value) => {
+    setEndTime(value);
   };
-  const handleDuration =(value)=>{
+  const handleDuration = (value) => {
     setDuration(value);
   };
-  const handleLongDescription =(value)=>{
+  const handleLongDescription = (value) => {
     setLongDescription(value);
   };
- 
-  const handleAdd = () => {
-    // Add Button function 
-  }
+
+  const handleAdd = async () => {
+    console.log("HandleCreateWorkOrder ===> ");
+    // api integrate
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    await storeUserCredentials(credentials.username, credentials.password);
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const payload = {
+      "XX_CREATE_OPERATION_Input": {
+        "InputParameters": {
+          "P_WIP_ENTITY_ID": 800125,
+          "P_ORG_ID": 3201,
+          "P_DESCRIPTION": description,
+          "P_USER_ID": 40590,
+          "P_DEPARTMENT_ID": departmentId,
+          "P_RESOURCE_SEQ": resourceSequence,
+          "P_RESOURCE_ID": 5019,
+          "P_EMPLOYEE": numberOfEmployee,
+          "P_HOURS": numberOfHours,
+          "P_PERSON_EQU": personOrEquipment,
+          "P_OP_SEQ_NUMBER": 70,
+          "P_LONG_DESCRIPTION": longDescription,
+          "P_START_DATE": startTime,
+          "P_COMPLETION_DATE": endTime
+        }
+      }
+    };
+    console.log("Payload ===******> ", payload, `${baseURL}/woOpraction/xx_create_operation/`);
+    try {
+      console.log("Inside Try ===> ");
+      const response = await axios.post(`${baseURL}/woOpraction/xx_create_operation/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
+
+      });
+      console.log('response =====>***', response, response.data);
+    } catch (error) {
+      console.log('Error =====>', error);
+      //  Alert.alert('Error', 'Something went wrong');
+    }
+  };
+  
   const handleCancelButton = () => {
-   // cancel button 
+    // cancel button 
   }
 
   const RenderPageContent = page => {
@@ -84,114 +131,108 @@ const WorkOrderAddOperation = ({navigation}) => {
       case 1:
         return (
           <ScrollView style={{
-            marginBottom:hp(6),
+            marginBottom: hp(6),
           }}
-          showsVerticalScrollIndicator={false}
-          > 
-           <TextInputField
+            showsVerticalScrollIndicator={false}
+          >
+            <TextInputField
               value={operation}
               label={t('Operation')}
               onChangeText={handleOperation}
             />
-            
+
             <TextInputField
               value={description}
               label={t('Description')}
               onChangeText={handleDescription}
             />
-             <TextInputField
-              value={description}
-              label={t('Description')}
-              onChangeText={handleDescription}
-            />
-           
-           
-           <SelectBox
+            
+
+
+            <SelectBox
               value={department}
               label={t('Department')}
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
-              // isRequired="Required"
+              OrgId={"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
+            // isRequired="Required"
+           
             />
-           <TextInputField
+            <TextInputField
               value={resourceSequence}
               label={t('Resource Sequence')}
               onChangeText={handleResourceSequence}
             />
-           <SelectBox  
+            <SelectBox
               value={resource}
               label={t('Resource')}
               onSelect={handleResource}
               endPoint={'/woOpraction/list_of_resource/'}
               responseKey={'LIST_OF_RESOURCE'}
-              //OrgId = {"?P_ORGANIZATION_ID=366&P_RESOURCE="}
-              // isRequired="Required"
+            OrgId = {"?P_ORGANIZATION_ID=366&P_RESOURCE="}
+            // isRequired="Required"
             />
-             <TextInputField
+            <TextInputField
               value={numberOfHours}
               label={t('Number of Hours')}
               onChangeText={handleNumberOfHours}
             />
-              <TextInputField
+            <TextInputField
               value={numberOfEmployee}
               label={t('Number of Employee')}
               onChangeText={handleNumberOfEmployee}
             />
-          
-          <SelectBox
+
+            <SelectBox
               value={personOrEquipment}
               label={t('Person Or Equipment')}
               onSelect={handlePersonOrEquipment}
               endPoint={'/woOpraction/list_of_equipment/'}
               responseKey={'LIST_OF_EQUIPMENT'}
-           //   OrgId = {"?P_ORGANIZATION_ID=366&P_EQUIPMENT_NAME="}
-             
+            //   OrgId = {"?P_ORGANIZATION_ID=366&P_EQUIPMENT_NAME="}
+
             />
-           
-          
-            
+
+
+
           </ScrollView>
         );
       case 2:
         return (
           <ScrollView style={{
-            marginBottom:hp(6),
+            marginBottom: hp(6),
           }}
-          showsVerticalScrollIndicator={false}
-          >  
-           <TextInputField
+            showsVerticalScrollIndicator={false}
+          >
+            <TextInputField
               value={startTime}
               label={t('Start Time')}
               onChangeText={handleStartTime}
             />
-          <TextInputField
-              value={endTime}
-              label={t('End Time')}
-              onChangeText={handleEndTime}
-            />  
-            <TextInputField
-              value={endTime}
-              label={t('End Time')}
-              onChangeText={handleEndTime}
-            /> 
+           
+           
              <TextInputField
+              value={endTime}
+              label={t('End Time')}
+              onChangeText={handleEndTime}
+            />
+            <TextInputField
               value={duration}
               label={t('Duration')}
               onChangeText={handleDuration}
             />
-             <TextInputField
+            <TextInputField
               value={longDescription}
               label={t('Long Description')}
               onChangeText={handleLongDescription}
             />
-           
-            <View style={{flexDirection: 'row', marginBottom: 20,justifyContent:'space-between'}}>
-                <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
+
+            <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-between' }}>
+              <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
-              </View>
-          
+            </View>
+
           </ScrollView>
         );
       default:
@@ -206,24 +247,24 @@ const WorkOrderAddOperation = ({navigation}) => {
     <View style={styles.container}>
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
-      {currentPage > 1 && (
-         <TouchableOpacity
-         onPress={() => GoToPage(currentPage - 1)}
-           style={[styles.arrowContainer,{ alignSelf: 'flex-start',}]}>
-           <MaterialIcons name={i18n.language === 'en'?"keyboard-arrow-left":"keyboard-arrow-right"} size={30} color="white" />
-         </TouchableOpacity>
-        
-      )}
+        {currentPage > 1 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage - 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
+          </TouchableOpacity>
 
-      {currentPage < 2 && (
-       <TouchableOpacity
-       onPress={() => GoToPage(currentPage + 1)}
-         style={[styles.arrowContainer,{ alignSelf: 'flex-end',}]}>
-         <MaterialIcons name={i18n.language === 'en'?"keyboard-arrow-right":'keyboard-arrow-left'} size={30} color="white" />
-       </TouchableOpacity>
-      )}
+        )}
+
+        {currentPage < 2 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage + 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : 'keyboard-arrow-left'} size={30} color="white" />
+          </TouchableOpacity>
+        )}
       </View>
-     
+
     </View>
   );
 };
@@ -234,27 +275,27 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     padding: 20,
   },
-  bottomView:{
-    backgroundColor:'white',
-    position:'absolute',
-    bottom:0,
-    left:0,
-    right:0,
-    height:hp(8),
+  bottomView: {
+    backgroundColor: 'white',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: hp(8),
     shadowColor: 'black',
-    alignItems:'center',
+    alignItems: 'center',
     shadowRadius: 10,
     shadowOpacity: 0.3,
     elevation: 10,
-    paddingVertical:10,
-    paddingHorizontal:20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     shadowOffset: {
       width: -5,
       height: -5,
     },
-    
+
   },
-  arrowContainer:{
+  arrowContainer: {
     backgroundColor: Colors.BlueLagoon,
     height: hp(6),
     width: hp(6),
@@ -263,7 +304,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
-  attachmentContainer:{
+  attachmentContainer: {
     flexDirection: 'row',
     gap: wp(3),
     borderWidth: 1,

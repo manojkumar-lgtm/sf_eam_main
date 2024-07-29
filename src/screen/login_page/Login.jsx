@@ -21,7 +21,7 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import {languageChange} from '../../assets/images/SvgImages/ChangeLang';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials,storeUserId,getUserId } from '../../StoreData/Storage';
 
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
@@ -41,7 +41,7 @@ const LoginPage = ({navigation}) => {
 
   const getURL = async () => {
     const baseURL = await AsyncStorage.getItem('instance_url');
-    //console.log('baseURL', baseURL);
+    console.log('baseURL', baseURL);
     if (!baseURL) {
       navigation.navigate('Instance');
     } else {
@@ -61,7 +61,7 @@ const LoginPage = ({navigation}) => {
     setIsloading(true);
     await storeUserCredentials(username, password);
     const credentials = await getUserCredentials();
-    //alert('Credentials stored');
+   console.log('credentials',credentials)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "VALIDATE_LOGIN_Input": {
@@ -84,6 +84,10 @@ const LoginPage = ({navigation}) => {
       // console.log("Response ==> ", response);
       if (response.status === 200) {
         const { X_RET_STATUS } = response.data.OutputParameters;
+        const {X_USER_ID}  = response.data.OutputParameters;
+        await storeUserId(X_USER_ID);
+        const GetUserId = await getUserId();
+        console.log('GetUserId =>>>>',GetUserId,GetUserId.userID)
         if ("Y" === X_RET_STATUS) {
           try {
             const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`,
@@ -103,7 +107,9 @@ const LoginPage = ({navigation}) => {
               if (isValueIncluded === true) {
                 setIsloading(false);
                 // navigation.navigate('Menu');
-                navigation.navigate('Responsibility');
+                const Data = ResponsiblityResponse.data;
+                console.log('Data====>',Data)
+                navigation.navigate('Responsibility',{Data});
                 ToastSuccess("Successfully logged in");
               } else {
                 setIsloading(false);
