@@ -15,30 +15,29 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 import CustomSwitch from '../../components/CustomSwitch';
 
 const InstanceDetails = ({ navigation, route }) => {
-  console.log('route', route)
+  // console.log('route', route)
   const { t, i18n } = useTranslation();
-  const [urlInput, setUrlInput] = useState('');
+  const [urlInput, setUrlInput] = useState(route.params.baseURL);
   const [loading, setIsloading] = useState(false);
   const [isSwitchOn, setIsSwitchOn] = useState('');
   const baseURL = route.params.URL;
   console.log('baseURL0', baseURL)
 
-  const handleURLChange = (value) => { setUrlInput(value) }
-  const onToggleSwitch = (value) => {
-    console.log("Switch clicked",value);
-    setIsSwitchOn(value);
-    console.log('isSwitchOn',value)
+  // const handleURLChange = (value) => { setUrlInput(value) }
+  const onToggleSwitch = () => {
+    console.log("Switch clicked");
+    setIsSwitchOn(!isSwitchOn);
   }
 
-  useEffect(() => {
-    getURL();
-  }, []);
+  // useEffect(() => {
+  //   getURL();
+  // }, []);
 
-  const getURL = async () => {
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    console.log("baseURL ===>", baseURL);
-    setUrlInput(baseURL);
-  }
+  // const getURL = async () => {
+  //   const baseURL = await AsyncStorage.getItem('instance_url');
+  //   console.log("baseURL ===>", baseURL);
+  //   setUrlInput(baseURL);
+  // }
 
   const GoBackToLoginPage = () => {
     navigation.navigate('LoginPage')
@@ -66,17 +65,17 @@ const InstanceDetails = ({ navigation, route }) => {
       <CustomProgressBar visible={loading} />
       <Image source={images.loginLogo} style={styles.logo} />
 
-      <View style={styles.switchContainer}>
+      {/* <View style={styles.switchContainer}>
         <Text style={styles.switchText}>Reset Default Responsibility</Text>
         <CustomSwitch value={isSwitchOn} onChange={onToggleSwitch} containerStyle={{
           marginStart: wp(3)
         }} />
-      </View>
+      </View> */}
 
       <TextInputField
         label={t('Instance URL')}
-        value={urlInput ? urlInput : baseURL}
-        onChangeText={(value) => handleURLChange(value)}
+        value={urlInput}
+        onChangeText={setUrlInput}
       />
       {/* <Text>{baseURL}</Text> */}
 

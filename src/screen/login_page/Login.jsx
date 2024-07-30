@@ -26,13 +26,15 @@ import { storeUserCredentials, getUserCredentials,storeUserId,getUserId } from '
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState('NIKHILESH'); //NIKHILESH
-  const [password, setPassword] = useState('123456'); //123456
+  const [username, setUsername] = useState(''); //NIKHILESH
+  const [password, setPassword] = useState(''); //123456
   const [baseURL, setBaseURL] = useState('');
 
-  const GoToInstancePage = () => {
-    let URL = baseURL;
-    navigation.navigate('Instance',{URL});
+  const GoToInstancePage = async () => {
+    // let URL = baseURL;
+    // navigation.navigate('Instance',{URL});
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    navigation.navigate('Instance',{baseURL});
   };
 
   useEffect(() => {
@@ -41,9 +43,10 @@ const LoginPage = ({navigation}) => {
 
   const getURL = async () => {
     const baseURL = await AsyncStorage.getItem('instance_url');
-    console.log('baseURL', baseURL);
+    //console.log('baseURL', baseURL);
     if (!baseURL) {
-      navigation.navigate('Instance');
+      GoToInstancePage();
+      // navigation.navigate('Instance');
     } else {
       setBaseURL(baseURL);
     }
@@ -72,7 +75,7 @@ const LoginPage = ({navigation}) => {
       }
     };
    // navigation.navigate('Menu');
-  //  console.log("Payload  ===> ", payload, baseURL);
+   console.log("Payload  ===> ", payload, baseURL);
     try {
       const response = await axios.post(`${baseURL}/userDetails/validate_login/`,
         payload, {
@@ -81,7 +84,7 @@ const LoginPage = ({navigation}) => {
           'Content-Type': 'application/json'
         }
       });
-      // console.log("Response ==> ", response);
+      console.log("Login Response ==> ", response);
       if (response.status === 200) {
         const { X_RET_STATUS } = response.data.OutputParameters;
         const {X_USER_ID}  = response.data.OutputParameters;
@@ -98,7 +101,7 @@ const LoginPage = ({navigation}) => {
                 }
               }
             );
-            // console.log("ResponsiblityResponse ==> ", ResponsiblityResponse);
+            console.log("ResponsiblityResponse ==> ", ResponsiblityResponse);
             if (ResponsiblityResponse.status === 200) {
               const Res = JSON.stringify(ResponsiblityResponse.data);
               const valueToFind = '"Maintenance Super User"';
@@ -106,10 +109,10 @@ const LoginPage = ({navigation}) => {
               console.log('Check Response', isValueIncluded);
               if (isValueIncluded === true) {
                 setIsloading(false);
-                // navigation.navigate('Menu');
-                const Data = ResponsiblityResponse.data;
-                console.log('Data====>',Data)
-                navigation.navigate('Responsibility',{Data});
+                navigation.navigate('Menu');
+                // const Data = ResponsiblityResponse.data;
+                // console.log('Data====>',Data)
+                // navigation.navigate('Responsibility',{Data});
                 ToastSuccess("Successfully logged in");
               } else {
                 setIsloading(false);
