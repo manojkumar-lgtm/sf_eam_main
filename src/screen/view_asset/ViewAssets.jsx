@@ -1,38 +1,136 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
 import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import CommonButton from '../../components/CommonButton';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials, storeUserCredentials, getUserId } from '../../StoreData/Storage';
+import { ToastError } from '../../utils/Utils';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { hp, fontScale } from '../../constants/Styles';
 
-const ViewAssets = ({navigation}) => {
-    const {t, i18n} = useTranslation();
-    const GoToViewAssetResultPage = () => {
-        navigation.navigate('ViewAssetBottomSheet');
-      };
+
+
+const ViewAssets = ({ navigation }) => {
+  const { t, i18n } = useTranslation();
+  const [loading, setIsloading] = useState(false);
+  const GoToViewAssetResultPage = () => {
+    navigation.navigate('ViewAssetBottomSheet');
+  };
+  const [assetNumber, setAssetNumber] = useState('');
+  const [category, setCategory] = useState('');
+  const [assetRoute, setAssetRoute] = useState('');
+  const [assetStatus, setAssetStatus] = useState('');
+
+  const handleAssetNumber = (value) => {
+    setAssetNumber(value);
+  };
+  const handleCategory = (option) => {
+    setCategory(option.CATEGORY_NAME);
+    console.log('option', option)
+  };
+  const handleAssetRoute = (option) => {
+    setAssetRoute(option)
+  };
+  const handleAssetStatus = (option) => {
+    setAssetStatus(option.INSTANCESTATUS);
+  };
+  
+  const handleSearch = async() => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    try{
+      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER=&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
+        {
+          headers:{
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }       
+      )
+      const Data = response.data;
+      console.log('data view asset',Data)
+      setIsloading(false);
+      
+      navigation.navigate('Asset Result',{Data});
+    
+    }
+    
+     catch (error){
+      setIsloading(false);
+      ToastError("Error", error);
+      // console.log('response catch', error)
+
+
+     }
+   
+  };
   return (
     <View style={styles.container}>
-      <TextInputField label={t('Asset Number')} />
-        <SelectBox label={t('Category')} />
-        <SelectBox label={t('Asset Route')} />
-        <SelectBox label={t('Asset Status')} />
+      <CustomProgressBar visible={loading} />
+      <TextInputField
+        label="Asset Number"
+        value={assetNumber}
+        onChangeText={handleAssetNumber}
+      />
+      <SelectBox
+        label={t('Category')}
+        value={category}
+        onSelect={handleCategory}
+        endPoint={'/viewAssets/get_asset_category/'}
+        responseKey={'GET_ASSET_CATEGORY'}
+        OrgId={'?P_CATEGORY='}
+      />
+      <SelectBox
+        label={t('Asset Route')}
+        value={assetRoute}
+        onSelect={handleAssetRoute}
+        endPoint={''}
+        responseKey={''}
+        OrgId={''}
+      />
+       <SelectBox
+        label={t('Asset Status')}
+        value={assetStatus}
+        onSelect={handleAssetStatus}
+        endPoint={'/viewAssets/get_asset_status/'}
+        responseKey={'GET_ASSET_STATUS'}
+        OrgId={'?P_STATUS='}
+      />
 
 
-        <View style={{flexDirection: 'row',justifyContent:'space-between',marginTop:30}}>
-              <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={GoToViewAssetResultPage}/>
-            <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
-          </View>
+      <View style={{  flexDirection: 'row',
+          justifyContent: 'space-around',
+          marginTop: hp(2) }}>
+        <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
+        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-    container:{
-        flex:1,
-        backgroundColor:Colors.white,
-        padding:20
-    }
-})
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    padding: 20,
+  },
+  bottomView: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'space-around',
+    position: 'absolute',
+    bottom: 10,
+    left: 0,
+    right: 0,
+
+  },
+  bottomText: { color: 'black', fontSize: fontScale(14), fontFamily: 'Mulish-Medium' }
+});
 
 export default ViewAssets

@@ -33,6 +33,10 @@ const Menu = ({navigation}) => {
     navigation.navigate('Work Order Completion');
     console.log('goes');
   };
+  const ViewAssets  = () => {
+    navigation.navigate('View Asset');
+    console.log('goes');
+  };
 
   const cardList = [
     {
@@ -69,7 +73,7 @@ const Menu = ({navigation}) => {
       id: '7',
       title: 'View Assets',
       icon: ViewAssetsIcon,
-      onPress: WorkOrder,
+      onPress: ViewAssets,
     },
     // Add more items as needed
   ];

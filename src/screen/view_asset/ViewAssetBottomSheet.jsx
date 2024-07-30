@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import React ,{useState}from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { fontScale, hp, wp } from '../../constants/Styles';
@@ -10,15 +10,18 @@ import NotificationIcon from '../../components/NotificationIcon';
 import ArrowBack from 'react-native-vector-icons/Ionicons';
 import WorkOrderResult from '../work_order/WorkOrderResult';
 import WorkRequestDetails from '../work_req/WorkRequestDetails';
+import AssetDetails from './ViewAssetsDetails';
 
 
-const ViewAssetBottomSheet = ({navigation}) => {
 
+
+const ViewAssetBottomSheet = ({navigation,route}) => {
+console.log('bottomRoute',route)
     const Tab = createBottomTabNavigator();
 
     const HeaderRight = () => {
         return (
-          <View style={{flexDirection: 'row', gap: 5}}>
+          <View style={{flexDirection: 'row', gap: 5, marginRight:10}}>
             <LogoutIcon Logout="Reset" />
             <NotificationIcon Notification="Menu" />
           </View>
@@ -26,12 +29,14 @@ const ViewAssetBottomSheet = ({navigation}) => {
       };
       const HeaderLeft = () => {
         return (
+          <View style ={{marginLeft:10}}>
           <ArrowBack
             name={'arrow-back'}
             size={30}
             color="#008AA9"
-            onPress={() => navigation.goBack()}
+            onPress={() => navigation.goBack()}          
           />
+          </View>
         );
       };
       const commonOptions = {
@@ -48,6 +53,7 @@ const ViewAssetBottomSheet = ({navigation}) => {
     <View style={styles.container}>
        <Tab.Navigator
         initialRouteName="Summary"
+      
         screenOptions={{
           tabBarLabelStyle: {
             fontSize: fontScale(12),
@@ -62,8 +68,9 @@ const ViewAssetBottomSheet = ({navigation}) => {
           tabBarInactiveTintColor: 'black',
         }}>
         <Tab.Screen
-          name="Summary"
-          component={ViewAssetResult}
+          name="Summary"         
+          component={AssetDetails}
+          initialParams={{ route  }}
           options={{
             ...commonOptions,
             tabBarIcon: ({color, size}) => (

@@ -41,8 +41,7 @@ const Responsibility = ({navigation,route}) => {
       onPress={()=>handleClick(item,index)}
       style={styles.cardContainer} key={index}>
         <TouchableOpacity
-        //  onPress={() => handleCheckEnterprice(checkEnterprice)}
-      //  onPress={()=>handleClick(item)}
+        onPress={()=>handleClick(item)}
           style={{
             marginEnd: 10,
           }}>
