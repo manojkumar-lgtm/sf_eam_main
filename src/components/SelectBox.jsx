@@ -220,6 +220,27 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.PRC_CONTEXT_CODE}</Text>
                 </TouchableOpacity>
               );
+              case "GET_ASSET_CATEGORY":
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    onSelect(item);
+                    setClicked(false);
+                  }}>
+                  <Text style={styles.item}>{item.CATEGORY_NAME}</Text>
+                </TouchableOpacity>
+              );
+              case "GET_ASSET_STATUS":
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    onSelect(item);
+                    setClicked(false);
+                  }}>
+                  <Text style={styles.item}>{item.INSTANCESTATUS}</Text>
+                </TouchableOpacity>
+              );
+              //GET_ASSET_STATUS
            
       default:
         return null; // Return null or a default case if needed

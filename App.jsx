@@ -38,6 +38,7 @@ import AddWorkReq from './src/screen/work_req/AddWorkReq';
 import WorkReqResult from './src/screen/work_req/WorkReqResult';
 import WorkOrderCompletion from './src/screen/work_order_competion/WorkOrderCompletion';
 import Responsibility from './src/screen/responsibility/Responsibility';
+import AssetDetails from './src/screen/view_asset/ViewAssetsDetails';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -194,6 +195,10 @@ const App = () => {
           options={{ headerShown: false }}
           name="ViewAssetBottomSheet"
           component={ViewAssetBottomSheet}></Stack.Screen>
+           <Stack.Screen
+         // options={{  }}
+          name="ViewAssetDetails"
+          component={AssetDetails}></Stack.Screen>
 
         <Stack.Screen
           options={({ navigation }) => commonOptions(navigation, 'Asset Result')}

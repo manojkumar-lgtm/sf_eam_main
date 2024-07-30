@@ -14,7 +14,11 @@ import CommonButton from '../../components/CommonButton';
 import { useTranslation } from 'react-i18next';
 import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials,storeUserCredentials } from '../../StoreData/Storage';
+import { ToastError } from '../../utils/Utils';
+import CustomProgressBar from '../../components/CustomProgressBar';
 const WorkOrderAddMaterial = ({ navigation }) => {
   const { t, i18n } = useTranslation();
 
@@ -24,6 +28,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const [itemType, setItemType] = useState('');
   const [lineType, setLineType] = useState('');
   const [item, setItem] = useState('');
+  const [itemId, setItemId] = useState('');
   const [itemDescription, setItemDescription] = useState('');
   const [quantityAmount, setQuantityAmount] = useState('');
   const [UOM, setUOM] = useState('');
@@ -39,7 +44,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const [itemCost, setItemCost] = useState('');
   const [autoRequestMaterial, setAutoRequestMaterial] = useState('');
   const [comment, setComment] = useState('');
-
+  const [loading, setIsloading] = useState(false);
   const GoToPage = page => {
     setCurrentPage(page);
   };
@@ -56,6 +61,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   const handleItem = (option) => {
     setItem(option);
+    setItemId(option.INVENTORY_ITEM_ID);
   };
   const handleItemDescription = (value) => {
     setItemDescription(value);
@@ -102,9 +108,47 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const handleComment = (value) => {
     setComment(value);
   };
-  const handleAdd =()=>{
+  const handleAdd = async () => {
+    setIsloading(true);
+    // api integrate
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    await storeUserCredentials(credentials.username, credentials.password);
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const payload = {
+        "XX_ADD_MATERIAL_Input": {
+            "InputParameters": {
+                "P_INVENTORY_ITEM_ID": itemId,
+                "P_REQUIRED_QUANTITY": 1,
+                "P_OPERATION_SEQ_NUM": 10,
+                "P_WIP_ENTITY_ID": 4862399,
+                 "P_ITEM_TYPE": itemType,
+                "P_REQ_DATE" : requiredDate,
+                "P_SUBINV" :"",
+                "P_LOCATOR_ID" : "",
+                "P_AUTO_REQUEST_MATERIAL7": "",
+                "P_COMMENTS": "TEST"
+            }
+        }
+    }
+    console.log("Payload ===******> ", payload, `${baseURL}/woMaterial/xx_add_material/`);
+    try {
+      console.log("Inside Try ===> ");
+      const response = await axios.post(`${baseURL}/woMaterial/xx_add_material/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
 
-  }
+      });
+      console.log(' Add Material response =====>***', response, response.data);
+      setIsloading(false);
+    } catch (error) {
+      setIsloading(false);
+      ToastError("Error", error);
+    }
+  };
   const RenderPageContent = page => {
     switch (page) {
       case 1:
@@ -233,17 +277,24 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               onChangeText={handleItemCost}
             />
              <SelectBox
-              value={locator}
+              value={autoRequestMaterial}
               label={t('Auto Request Material')}
-              onSelect={handleLocator}
+              onSelect={handleAutoRequestMaterial}
               endPoint={'/woMaterial/list_auto_request_mtl/'}
               responseKey={'LIST_AUTO_REQUEST_MTL'}
               OrgId={"??P_ORGANIZATION_ID=366&P_ITEM_NUMBER="}
             />
+            
           <TextInputField
-              value={currency}
+              value={comment}
+              numberOfLines={5}
+              multiline={true}
+              textInputStyle={{
+                maxHeight: hp(14),
+                height: hp(14),
+              }}
               label={t('Comment')}
-              onChangeText={handleCurrency}
+              onChangeText={handleComment}
             />
           
             <View
@@ -265,6 +316,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   return (
     <View style={styles.container}>
+       <CustomProgressBar visible={loading}/>
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage === 1 && (
