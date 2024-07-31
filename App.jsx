@@ -126,7 +126,7 @@ const App = () => {
           component={NotificationDescription}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptions(navigation, 'Search Work Order')}
           name="Search Request"
           component={SearchWorkOrderRequest}></Stack.Screen>
         <Stack.Screen
@@ -231,7 +231,7 @@ const App = () => {
           component={Responsibility}></Stack.Screen>
 
         <Stack.Screen
-          options={({navigation}) => commonOptions(navigation, 'Search Work Request')}
+          options={({navigation}) => commonOptions(navigation, 'Search Work Order')}
           name="Create Work Order"
           component={AddEditWorkOrder}></Stack.Screen>
       </Stack.Navigator>
