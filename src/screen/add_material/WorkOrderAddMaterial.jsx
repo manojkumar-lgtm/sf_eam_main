@@ -36,6 +36,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const [operationDescription, setOperationDescription] = useState('');
   const [subinventory, setSubinventory] = useState('');
   const [locator, setLocator] = useState('');
+  const [locatorId, setLocatorId] = useState('');
   const [onHand, setOnHand] = useState('');
   const [available, setAvailable] = useState('');
   const [issuedQuantity, setIssuedQuantity] = useState('');
@@ -83,6 +84,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   const handleLocator = (option) => {
     setLocator(option);
+    setLocatorId(option);
   };
   const handleOnHand = (value) => {
     setOnHand(value);
@@ -111,26 +113,39 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const handleAdd = async () => {
     setIsloading(true);
     // api integrate
+    setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
-        "XX_ADD_MATERIAL_Input": {
-            "InputParameters": {
-                "P_INVENTORY_ITEM_ID": itemId,
-                "P_REQUIRED_QUANTITY": 1,
-                "P_OPERATION_SEQ_NUM": 10,
-                "P_WIP_ENTITY_ID": 4862399,
-                 "P_ITEM_TYPE": itemType,
-                "P_REQ_DATE" : requiredDate,
-                "P_SUBINV" :"",
-                "P_LOCATOR_ID" : "",
-                "P_AUTO_REQUEST_MATERIAL7": "",
-                "P_COMMENTS": "TEST"
-            }
-        }
-    }
+      "XX_ADD_MATERIAL_Input": {
+          "InputParameters": {
+              "P_INVENTORY_ITEM_ID": itemId,
+              "P_REQUIRED_QUANTITY": quantityAmount,
+              "P_OPERATION_SEQ_NUM": 10,
+              "P_WIP_ENTITY_ID": 4565439,
+              "P_ITEM_TYPE": itemType,
+              "P_REQ_DATE": requiredDate,
+              "P_SUBINV": subinventory,
+              "P_LOCATOR_ID": locatorId,
+              "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial,
+              "P_COMMENTS": comment
+              //Sample Text Data Payload
+              // "P_INVENTORY_ITEM_ID": 17101,
+              // "P_REQUIRED_QUANTITY": 1,
+              // "P_OPERATION_SEQ_NUM": 10,
+              // "P_WIP_ENTITY_ID": 4565441,
+              // "P_ITEM_TYPE": 1,
+              // "P_REQ_DATE": "28-07-2024",
+              // "P_SUBINV": "",
+              // "P_LOCATOR_ID": "",
+              // "P_AUTO_REQUEST_MATERIAL": "",
+              // "P_COMMENTS": "TEST"
+  
+          }
+      }
+  }
     console.log("Payload ===******> ", payload, `${baseURL}/woMaterial/xx_add_material/`);
     try {
       console.log("Inside Try ===> ");
@@ -301,7 +316,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               style={{
                 flexDirection: 'row',
                 marginVertical: hp(3),
-                justifyContent: 'space-between',
+                justifyContent: 'space-around',
               }}>
               <TouchableOpacity >
                 <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd}/>

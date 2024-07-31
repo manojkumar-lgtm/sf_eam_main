@@ -1,0 +1,325 @@
+import {
+    View,
+    Text,
+    StyleSheet,
+    ScrollView,
+    Modal,
+    TouchableOpacity,
+} from 'react-native';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import Colors from '../../constants/Colors';
+import { Card, RadioButton } from 'react-native-paper';
+import SelectBox from '../../components/SelectBox';
+import CommonButton from '../../components/CommonButton';
+import { fontScale, hp, wp } from '../../constants/Styles';
+import TextInputField from '../../components/TextInputField';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials, storeUserCredentials } from '../../StoreData/Storage';
+import { ToastError } from '../../utils/Utils';
+import CustomProgressBar from '../../components/CustomProgressBar';
+
+
+const ReassignModal = (props) => {
+    const NotificationDetails = props.Data;
+    const NoteData = props.Note;
+    console.log('NoteData',NoteData)
+    const [loading, setIsloading] = useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
+    const [assignFirst, setAssignFirst] = useState('');
+    const [assignSecond, setAssignSecond] = useState('');
+    const [value, setValue] = useState('');
+    const [comment, setComments] = useState('');
+    const { t, i18n } = useTranslation();
+    const handleFirstAssign = (option) => {
+        setAssignFirst(option);
+    };
+    const handleSecondAssign = (option) => {
+        setAssignSecond(option);
+    }
+    const handleApprove = async () => {
+        setIsloading(true);
+        const baseURL = await AsyncStorage.getItem('instance_url');
+        const credentials = await getUserCredentials();
+        await storeUserCredentials(credentials.username, credentials.password);
+        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const NotificationId = NotificationDetails.NOTIFICATION_ID
+        const payload = {
+            "APPROVE_REJECT_NOTIF_Input": {
+                "InputParameters": {
+                    "p_person_id": "",
+                    "p_action": "",
+                    "p_notification_id": NotificationId,
+                    "p_notes": ""
+                }
+            }
+        }
+        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/approve_reject_notif/`);
+        try {
+            console.log("Inside Try ===> ");
+            const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
+                payload, {
+                headers: {//
+                    'Authorization': authHeader,
+                    'Content-Type': 'application/json'
+                },
+
+            });
+            console.log('Approve response =====>***', response);
+            setIsloading(false);
+        } catch (error) {
+            setIsloading(false);
+            ToastError("Error", error);
+        };
+
+    };
+    const handleReject = async () => {
+        setIsloading(true);
+        const baseURL = await AsyncStorage.getItem('instance_url');
+        const credentials = await getUserCredentials();
+        await storeUserCredentials(credentials.username, credentials.password);
+        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const Note = NoteData.Note;
+        const NotificationId = NotificationDetails.NOTIFICATION_ID
+        const payload = {
+            "APPROVE_REJECT_NOTIF_Input": {
+                "InputParameters": {
+                    "p_person_id": "",
+                    "p_action": "",
+                    "p_notification_id": NotificationId,
+                    "p_notes": ""
+                }
+            }
+        }
+        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/approve_reject_notif/`);
+        try {
+            console.log("Inside Try ===> ");
+            const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
+                payload, {
+                headers: {//
+                    'Authorization': authHeader,
+                    'Content-Type': 'application/json'
+                },
+
+            });
+            console.log('Reject response =====>***', response);
+            setIsloading(false);
+        } catch (error) {
+            setIsloading(false);
+            ToastError("Error", error);
+        };
+
+    };
+    const handleReassignModal = async () => {
+        setIsloading(true);
+        setModalVisible(!modalVisible);
+        const baseURL = await AsyncStorage.getItem('instance_url');
+        const credentials = await getUserCredentials();
+        await storeUserCredentials(credentials.username, credentials.password);
+        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        console.log('AssignData', NotificationDetails)
+        const NotificationId = NotificationDetails.NOTIFICATION_ID
+        const payload = {
+            "REASSIGN_NOTIF_Output": {
+                "InputParameters": {
+                    "p_notification_id": NotificationId,
+                    "p_mode": "",
+                    "p_new_role": "",
+                    "p_comments": "",
+                    "p_person_id": ""
+                }
+            }
+        }
+        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/reassign_notif/`);
+        try {
+            console.log("Inside Try ===> ");
+            const response = await axios.post(`${baseURL}/woNotifications/reassign_notif/`,
+                payload, {
+                headers: {
+                    'Authorization': authHeader,
+                    'Content-Type': 'application/json'
+                },
+
+            });
+            console.log('response Reassign =====>***', response, response.data);
+            setIsloading(false);
+        } catch (error) {
+            setIsloading(false);
+            ToastError("Error", error);
+        }
+    };
+
+    return (
+        <View>
+            <CustomProgressBar visible={loading} />
+            <Modal
+                animationType="fade"
+                visible={modalVisible}
+                backdropColor={'white'}
+                transparent={true}
+                onRequestClose={() => {
+                    setModalVisible(!modalVisible);
+                }}>
+                <View
+                    style={{
+                        flex: 1,
+                        backgroundColor: 'rgba(0, 0, 0, 0.25)',
+                    }}>
+                    <View style={styles.modalView}>
+                        {/* <View style={{marginLeft: 10, flexDirection: 'column'}}> */}
+                        <SelectBox
+                            value={assignFirst}
+                            placeHolder={t('Assignee')}
+                            onSelect={handleFirstAssign}
+                        />
+                        <SelectBox
+                            value={assignSecond}
+                            placeHolder={t('Assignee 2')}
+                            onSelect={handleSecondAssign}
+                        />
+
+                        <View style={{ marginTop: 20, marginLeft: 4 }}>
+                            <RadioButton.Group
+                                onValueChange={newValue => setValue(newValue)}
+                                value={value}
+                            >
+                                <View style={{ flexDirection: 'row', gap: 5 }}>
+                                    <RadioButton value="first" color="#008AA9" />
+                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: 5 }}>
+                                        {t('Delegate your response')}
+                                    </Text>
+                                </View>
+                                <View style={{ flexDirection: 'row', gap: 5 }}>
+                                    <RadioButton value="second" color="#008AA9" />
+                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: 5 }}>
+                                        {t('Transfer notification ownership')}
+                                    </Text>
+                                </View>
+                            </RadioButton.Group>
+                        </View>
+                        <View style={{ marginLeft: 8 }}>
+                            <TextInputField label={t('Comments')} value={comment} onChangeText={() => handleComments()} />
+                        </View>
+
+                        <View
+                            style={{
+                                flexDirection: 'row',
+                                marginTop: 30,
+                                justifyContent: 'space-around',
+                            }}>
+                            <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={() => handleSubmit()} />
+
+                            <CommonButton
+                                label={t('Cancel')}
+                                btnField="isCancelBtn"
+                                onPress={() => setModalVisible(!modalVisible)}
+                            />
+                        </View>
+                    </View>
+                </View>
+            </Modal>
+
+            {modalVisible ? null : (
+                <View
+                    style={{
+                        position: 'absolute',
+                        bottom: hp(5),
+                        left: 15,
+                        right: 15,
+                    }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <CommonButton label={t('Approve')} btnField="isNotCancelBtn" onPress={(item) => handleApprove(item,'id')} />
+                        <CommonButton label={t('Reject')} btnField="isNotCancelBtn" onPress={() => handleReject()} />
+                    </View>
+
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <CommonButton
+                            label={t('Reassign')}
+                            btnField="isNotCancelBtn"
+                            onPress={() => handleReassignModal()}
+                        />
+                        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+                    </View>
+                </View>
+            )}
+        </View>
+    )
+
+};
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: Colors.white,
+    },
+    cardContainer: {
+        marginTop: 10,
+        backgroundColor: Colors.CardBackground2,
+        margin: 15,
+        borderRadius: 10,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: Colors.BlueLagoon
+        // shadowColor: 'black',
+        // shadowRadius: 10,
+        // shadowOpacity: 0.3,
+        // elevation: 5,
+        // shadowOffset: {
+        //   width: 0,
+        //   height: 5,
+        // },
+    },
+    textContainer: { flexDirection: 'row', justifyContent: 'space-between' },
+
+    textTitle: {
+        fontSize: fontScale(11),
+        color: Colors.Black,
+        width: '35%',
+        fontFamily: 'Mulish-Bold',
+    },
+    textValue: {
+        fontSize: fontScale(11),
+        color: Colors.Black,
+        width: '65%',
+        textAlign: 'left',
+        fontFamily: 'Mulish-Bold',
+    },
+    centeredView: {
+        alignSelf: 'center',
+        justifyContent: 'center',
+        marginBottom: hp(10),
+    },
+    modalView: {
+        marginTop: hp(5),
+        width: '100%',
+        height: '70%',
+        backgroundColor: Colors.white,
+        borderRadius: 15,
+        padding: 25,
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+    },
+    button: {
+        borderRadius: 20,
+        padding: 10,
+        elevation: 2,
+    },
+    buttonOpen: {
+        backgroundColor: '#F194FF',
+    },
+    buttonClose: {
+        backgroundColor: '#2196F3',
+    },
+    textStyle: {
+        color: 'white',
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    modalText: {
+        marginBottom: 15,
+        textAlign: 'center',
+    },
+});
+export default ReassignModal
