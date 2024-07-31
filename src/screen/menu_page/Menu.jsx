@@ -21,7 +21,7 @@ const Menu = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
 
-  const getWorkOrders = async(navigateTo) => {
+  const getWorkOrders = async(navigateTo, navigatedFrom) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -35,11 +35,12 @@ const Menu = ({navigation}) => {
           }
         }       
       )
-      const Data = response.data;
-      console.log('data work order',Data)
+    
+     
+      // console.log('data work order',Data)
 
       setIsloading(false);
-      navigation.navigate('Work Orders',{Data});
+      navigation.navigate(navigateTo,{"data":response.data, "from":navigatedFrom});
     
     }
     
@@ -56,12 +57,13 @@ const Menu = ({navigation}) => {
     navigation.navigate('Search Work Request');
   };
   const WorkOrder = () => {
-    getWorkOrders("Work Orders");
+    getWorkOrders("Work Orders","FROM_WORK_ORDER");
   //  navigation.navigate('Search Work Order', "FROM_WORK_ORDER");  //need to change
     // navigation.navigate('Create Work Order');
   };
   const AddOperation = () => {
-    navigation.navigate('Operation Details');
+    getWorkOrders("Work Orders","FROM_ADD_OPERATION");
+  //  navigation.navigate('Operation Details');
   };
   const AddMaterial = () => {
     navigation.navigate('Work Order Add Material');
@@ -77,42 +79,42 @@ const Menu = ({navigation}) => {
   };
 
   const cardList = [
-    // {
-    //   id: '1',
-    //   title: 'Work Request',
-    //   icon: WorkRequest,
-    //   onPress: WorkReq,
-    // },
+    {
+      id: '1',
+      title: 'Work Request',
+      icon: WorkRequest,
+      onPress: WorkReq,
+    },
     {
       id: '2',
       title: 'Work Order',
       icon: WorkOrderIcon,
       onPress: WorkOrder,
     },
-    // {
-    //   id: '3',
-    //   title: 'Add Operation',
-    //   icon: AddOperationIcon,
-    //   onPress: AddOperation,
-    // },
-    // {
-    //   id: '4',
-    //   title: 'Add Material',
-    //   icon: AddMaterialIcon,
-    //   onPress: AddMaterial,
-    // },
-    // {
-    //   id: '5',
-    //   title: 'Work Order Completion',
-    //   icon: WorkOrderCompletionIcon,
-    //   onPress: WorkOrderCompletion,
-    // },
-    // {
-    //   id: '7',
-    //   title: 'View Assets',
-    //   icon: ViewAssetsIcon,
-    //   onPress: ViewAssets,
-    // },
+    {
+      id: '3',
+      title: 'Add Operation',
+      icon: AddOperationIcon,
+      onPress: AddOperation,
+    },
+    {
+      id: '4',
+      title: 'Add Material',
+      icon: AddMaterialIcon,
+      onPress: AddMaterial,
+    },
+    {
+      id: '5',
+      title: 'Work Order Completion',
+      icon: WorkOrderCompletionIcon,
+      onPress: WorkOrderCompletion,
+    },
+    {
+      id: '7',
+      title: 'View Assets',
+      icon: ViewAssetsIcon,
+      onPress: ViewAssets,
+    },
     // Add more items as needed
   ];
 

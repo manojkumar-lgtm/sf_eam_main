@@ -70,6 +70,17 @@ const App = () => {
         <HeaderLeft onPress={() => navigation.navigate(goToScreenName)} />
       ),
     });
+    const commonOptionsGoBack =(navigation)=>({
+      headerTitleStyle: {
+        fontSize: fontScale(16),
+      },
+      headerShown: true,
+      headerTitleAlign: 'center',
+      headerRight: () => <HeaderRight />,
+      headerLeft: () => (
+        <HeaderLeft onPress={() => navigation.goBack()} />
+      ),
+    })
 
     return (
       <Stack.Navigator
@@ -106,12 +117,12 @@ const App = () => {
           component={SearchWorkOrder}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Order')}
+          options={({ navigation }) => commonOptions(navigation, 'Menu')}
           name="Work Orders"
           component={SearchWorkOrdersListPage}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Order')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Details"
           component={WorkOrderResult}></Stack.Screen>
 
@@ -126,7 +137,7 @@ const App = () => {
           component={NotificationDescription}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Order')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Request"
           component={SearchWorkOrderRequest}></Stack.Screen>
         <Stack.Screen
@@ -140,8 +151,8 @@ const App = () => {
           component={RequestDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Order')}
-          name="Add/Edit Work Order"
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          name="Create Work Order"
           component={AddEditWorkOrder}></Stack.Screen>
 
         <Stack.Screen
@@ -230,10 +241,7 @@ const App = () => {
           name="Responsibility"
           component={Responsibility}></Stack.Screen>
 
-        <Stack.Screen
-          options={({navigation}) => commonOptions(navigation, 'Search Work Order')}
-          name="Create Work Order"
-          component={AddEditWorkOrder}></Stack.Screen>
+        
       </Stack.Navigator>
     );
   };

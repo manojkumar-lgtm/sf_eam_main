@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 const WorkOrderResult = ({route}) => {
     const {t, i18n} = useTranslation();
     const WorkOrderDetails = route.params.data;
+  //  console.log('WorkOrder Details',route.params.data)
 
   return (
     <View style={styles.container}>
@@ -16,24 +17,28 @@ const WorkOrderResult = ({route}) => {
           <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_NAME}</Text>
         </View>
         <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Work Order Id')}</Text>
+          <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_ID}</Text>
+        </View>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Asset Number')}</Text>
           <Text style={styles.textValue}>{WorkOrderDetails.ASSET_NUMBER}</Text>
         </View>
        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Department')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.OWNING_DEPARTMENT_CODE}</Text>
+          <Text style={styles.textValue}>{WorkOrderDetails.OWNING_DEPARTMENT}</Text>
         </View>
        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Description')}</Text>
           <Text style={styles.textValue}>{WorkOrderDetails.DESCRIPTION}</Text>
         </View>
        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Scheduled Start Date')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.SCHEDULED_START_DATE}</Text>
+          <Text style={styles.textTitle}>{t('Asset Group')}</Text>
+          <Text style={styles.textValue}>{WorkOrderDetails.ASSET_GROUP}</Text>
         </View>
        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Status')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.MEANING}</Text>
+          <Text style={styles.textValue}>{WorkOrderDetails.STATUS}</Text>
         </View>
     </View>
   )
