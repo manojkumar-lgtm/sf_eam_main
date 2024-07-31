@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Card } from 'react-native-paper';
@@ -11,15 +11,53 @@ import {WorkOrderCompletionIcon} from '../../assets/images/SvgImages/WorkOrderCo
 import {ViewAssetsIcon} from '../../assets/images/SvgImages/ViewAssets';
 import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials } from '../../StoreData/Storage';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError } from '../../utils/Utils';
 
 const Menu = ({navigation}) => {
   const {t, i18n} = useTranslation();
+  const [loading, setIsloading] = useState(false);
+
+  const getWorkOrders = async(navigateTo) => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    try{
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=366&P_PERSON_ID=1994`,
+        {
+          headers:{
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }       
+      )
+      const Data = response.data;
+      console.log('data work order',Data)
+
+      setIsloading(false);
+      navigation.navigate('Work Orders',{Data});
+    
+    }
+    
+     catch (error){
+      setIsloading(false);
+      ToastError("Error", error);
+
+
+     }
+  }
+
 
   const WorkReq = () => {
     navigation.navigate('Search Work Request');
   };
   const WorkOrder = () => {
-   navigation.navigate('Search Work Order', "FROM_WORK_ORDER");  //need to change
+    getWorkOrders("Work Orders");
+  //  navigation.navigate('Search Work Order', "FROM_WORK_ORDER");  //need to change
     // navigation.navigate('Create Work Order');
   };
   const AddOperation = () => {
@@ -79,6 +117,7 @@ const Menu = ({navigation}) => {
   ];
 
   const renderItem = ({item,index}) => (
+    
     <TouchableOpacity
     onPress={item.onPress}
     style={[styles.CardDesignStyle, styles.shadow, {marginEnd: index % 2 === 0 ? wp(6) : 0, marginStart: index % 2 === 1 ? wp(6) : 0}]}>
@@ -113,6 +152,7 @@ const Menu = ({navigation}) => {
 
   return (
     <View style={styles.container}>
+      <CustomProgressBar visible={loading}/>
       <FlatList
         style={{ width: '100%',marginTop:hp(3.5) }}
         data={cardList}

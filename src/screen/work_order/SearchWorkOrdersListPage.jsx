@@ -13,7 +13,7 @@ import Icon from 'react-native-vector-icons/Foundation';
 import {fontScale, wp} from '../../constants/Styles';
 
 const parseResponse = (response) => {
-  const rows = response.data.OutputParameters.WORK_ORDER_SEARCH.Row;
+  const rows = response.data.OutputParameters.GET_WORK_ORDER.Row;
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {

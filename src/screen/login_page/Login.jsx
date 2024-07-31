@@ -26,8 +26,8 @@ import { storeUserCredentials, getUserCredentials,storeUserId,getUserId } from '
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState(''); //NIKHILESH
-  const [password, setPassword] = useState(''); //123456
+  const [username, setUsername] = useState('NIKHILESH'); //NIKHILESH
+  const [password, setPassword] = useState('123456'); //123456
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
