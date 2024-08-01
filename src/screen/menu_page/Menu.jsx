@@ -13,7 +13,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials } from '../../StoreData/Storage';
+import { getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -26,8 +26,11 @@ const Menu = ({navigation}) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const getOrgID = await getOrgId();
+      const orgIDString = JSON.parse(getOrgID.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
     try{
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=366&P_PERSON_ID=1994`,
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID}&P_PERSON_ID=1994`,
         {
           headers:{
             'Authorization': authHeader,

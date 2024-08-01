@@ -83,4 +83,4 @@ const WorkRequestDetails = ({navigation}) => {
       },
  })
 
-export default WorkRequestDetails
+export default WorkRequestDetails;

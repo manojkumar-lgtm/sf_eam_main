@@ -115,4 +115,4 @@ const styles = StyleSheet.create({
     
 })
 
-export default ViewAssetBottomSheet
+export default ViewAssetBottomSheet;

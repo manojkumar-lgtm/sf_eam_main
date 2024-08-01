@@ -45,4 +45,4 @@ outlineStylet:{
 textInputStyle:{marginTop: hp(1.5), backgroundColor: Colors.white,height:hp(5),maxHeight:hp(14),textAlignVertical:'top'}
 })
 
-export default TextInputField
+export default TextInputField;

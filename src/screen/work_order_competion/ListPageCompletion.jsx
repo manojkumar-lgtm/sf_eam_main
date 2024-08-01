@@ -122,4 +122,4 @@ const ListPageCompletion = ({navigation}) => {
         fontFamily: 'Mulish-Bold',
       },
     });
-export default ListPageCompletion
+export default ListPageCompletion;
