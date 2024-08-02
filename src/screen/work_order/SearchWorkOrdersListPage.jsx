@@ -5,7 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import Colors from '../../constants/Colors';
 import {useTranslation} from 'react-i18next';
 import {Card, shadow} from 'react-native-paper';
@@ -25,7 +25,8 @@ const parseResponse = (response) => {
 };
 
 const SearchWorkOrdersListPage = ({navigation, route}) => {
-  console.log('route.params',route.params)
+  // console.log('route.params',route.params)
+  const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "FROM_WORK_ORDER");
   const parsedData = parseResponse({ data: route.params.data });
   const {t, i18n} = useTranslation();
 
@@ -33,12 +34,15 @@ const SearchWorkOrdersListPage = ({navigation, route}) => {
   const goToWorkOrderDetails = async (data) => {
     navigation.navigate('Work Order Details', { data });
   };
-  const GoToSearchWorkOrderPage = () => {
+
+  const loadWorkOrderRequestSearchScreen = () => {
     navigation.navigate('Search Request');
   };
+  
   const GoToCreateWorkOrderPage = () => {
    navigation.navigate('Create Work Order');
   };
+
   return (
     <View style ={{flex:1}}>
     <ScrollView>
@@ -102,54 +106,36 @@ const SearchWorkOrdersListPage = ({navigation, route}) => {
      
       </View>
     </ScrollView>
-    <View
-        style={{
-          flexDirection: 'row',
-       //   marginTop: hp(1),
-          marginBottom:hp(0),
-          backgroundColor: '#FFFFFF',
-         // paddingTop:300
-        }}>
-        <View
-          style={{
-           // alignSelf: 'flex-start',
-            marginLeft: wp(20)
-          }}>
-          <TouchableOpacity onPress={GoToSearchWorkOrderPage}>
+      {fromWorkOrder && (
+        <View style={styles.bottomView}>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={loadWorkOrderRequestSearchScreen}
+          >
             <Icon
               name="page-search"
               size={30}
               color="#008AA9"
-              style={{ left: wp(4),
-               }}
             />
-            <Text style={{color: 'black', fontSize: 14, left:wp(2)}}> {t('Search Request')}</Text>
+            <Text style={styles.bottomText}>
+              {t("Search Request")}
+            </Text>
           </TouchableOpacity>
-        </View>
-        <View
-          style={{marginLeft: wp(20), flexDirection: 'column', }}>
-          <TouchableOpacity onPress={GoToCreateWorkOrderPage}>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={GoToCreateWorkOrderPage}
+          >
             <Icon
               name="page-add"
               size={30}
               color="#008AA9"
-              style={{
-                marginLeft: wp(8),
-              //  marginRight: i18n.language === 'en' ? 0 : 10,
-              }}
             />
-            <Text
-              style={{
-                color: 'black',
-                fontSize: 14,
-               left:wp(6)
-              }}>
-              {' '}
-              {t('Add')}
+            <Text style={styles.bottomText}>
+              {t("Create Work Order")}
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      )}
     </View>
   );
 };
@@ -163,21 +149,10 @@ const styles = StyleSheet.create({
   cardContainer: {
     marginTop: 10,
     backgroundColor: Colors.CardBackground2,
-    // backgroundColor:'white',
-    // margin: 20,
     borderRadius: 10,
     borderColor: Colors.BlueLagoon,
     borderWidth: 1,
     padding: 15,
-    // margin:20
-    // shadowColor: 'black',
-    // shadowRadius: 10,
-    // shadowOpacity: 0.3,
-    // elevation: 5,
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 5,
-    // },
   },
   textContainer: {
     flexDirection: 'row',
@@ -203,6 +178,21 @@ const styles = StyleSheet.create({
     top: wp(3),
     right: wp(3),
   },
+  bottomView: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'space-around',
+    position:'absolute',
+    bottom:0,
+    left:0,
+    right:0,
+    
+  },
+  bottomText: {
+    color: 'black', 
+    fontSize: fontScale(14),
+    fontFamily:'Mulish-Medium'
+  }
 });
 
 export default SearchWorkOrdersListPage;
