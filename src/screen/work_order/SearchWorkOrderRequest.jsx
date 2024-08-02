@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
+import { View, Text, StyleSheet,TouchableOpacity } from 'react-native'
+import React, { useState,useEffect } from 'react'
 import Colors from '../../constants/Colors'
 import { useTranslation } from 'react-i18next';
 import SelectBox from '../../components/SelectBox';
@@ -12,6 +12,7 @@ import {  getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
+
 
 const SearchWorkOrderRequest = ({navigation}) => {
   // const navigation = useNavigation();
@@ -76,7 +77,9 @@ const SearchWorkOrderRequest = ({navigation}) => {
       const credentials = await getUserCredentials();
       const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);     
       try{
-        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+        //?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}
+      // ?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=Capital&P_DEPARTMENT_CODE=ENDO DIAB&P_ASSET_NUMBER=THAG00707&P_REPORTED_DATE=&P_EXP_RESOLUTION_DATE=&P_REQUEST_NUMBER=4325121
+        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
         console.log("Work Order Request URL =====> ", webserviceURL);
         const response = await axios.get(webserviceURL,
           {
@@ -95,6 +98,9 @@ const SearchWorkOrderRequest = ({navigation}) => {
         ToastError("Error", error);
        };   
       };
+      const goToCreateWorkOrder = ()=>{
+        navigation.navigate('Create Work Order');
+      }
 
   return (
     <View style={styles.container}>
@@ -113,7 +119,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleSelectDepartment}
             endPoint={"/workReq/assigned_dep/"}
             responseKey = {"ASSIGNED_DEP"}
-            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+            OrgId = {`?P_ORGANIZATION_ID=3201&P_DEPARTMENT=`}
           />
           <SelectBox   
             value={assetGroup}
@@ -121,7 +127,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetGroup} 
             endPoint={"/workOrder/get_asset_group/"}
             responseKey = {"GET_ASSET_GROUP"}
-            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
+            OrgId = {`?P_ORGANIZATION_ID=3201&P_ASSET_GROUP=`}
             //isRequired="Required"
           />
           <SelectBox   
@@ -130,7 +136,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetNumber} 
             endPoint={"/workReq/asset_number/"}
             responseKey = {"ASSET_NUMBER"}
-            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+            OrgId = {`?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER=`}
           />
 
           <DateAndTime
@@ -153,7 +159,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
               <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={getWorkOrderResults}/>
             <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton}/>
           </View>
-     
+         
     </View>
   )
 }

@@ -4,7 +4,7 @@ import { Button, TextInput } from 'react-native-paper';
 import Colors from '../constants/Colors';
 import { hp } from '../constants/Styles';
 
-const TextInputField = ({label,Required=false,onChangeText,right,left,value,secureTextEntry=false,textInputStyle,numberOfLines,multiline=false}) => {
+const TextInputField = ({label,Required=false,onChangeText,right,left,value,onContentSizeChange,secureTextEntry=false,textInputStyle,numberOfLines,multiline=false}) => {
   const [text, setText] = useState(value);
 
   const onTextChange = (value)=>{
@@ -28,6 +28,7 @@ const TextInputField = ({label,Required=false,onChangeText,right,left,value,secu
     right={right}
     left={left}
     secureTextEntry={secureTextEntry}
+     onContentSizeChange={onContentSizeChange}
     />
     </View>
   )

@@ -6,11 +6,17 @@ import moment from 'moment';
 import Colors from '../constants/Colors';
 import {hp} from '../constants/Styles';
 
-const DateAndTime = ({label, Required = false, onSelect}) => {
+const DateAndTime = ({label, Required = false, onSelect,value}) => {
+ // console.log('date and time',value)
+   
   const [text, setText] = useState('');
 
   const [show, setShow] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
+  const [description, setDescription] = useState('');
+  const handleDescriptionChange = (text) => {
+    setDescription(text);
+  };
 
   const showDatepicker = () => {
     setShow(true);
@@ -41,7 +47,7 @@ const DateAndTime = ({label, Required = false, onSelect}) => {
       <TextInput
         label={Required === 'Required' ? label + ' *' : label}
         value={selectedDate ? moment(selectedDate).format('DD-MMM-YYYY') : null}
-        onChangeText={text => setText(text)}
+        onChangeText={handleDescriptionChange}
         mode="outlined"
         editable={false}
         style={styles.textInputStyle}

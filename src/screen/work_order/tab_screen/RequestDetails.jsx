@@ -1,12 +1,17 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet,TouchableOpacity } from 'react-native'
 import React from 'react'
 import Colors from '../../../constants/Colors'
 import { useTranslation } from 'react-i18next';
 import { fontScale } from '../../../constants/Styles';
+import Icon from 'react-native-vector-icons/AntDesign';
+import { hp,wp } from '../../../constants/Styles';
+
 const RequestDetails = ({navigation, route}) => {   //{route}
     const {t, i18n} = useTranslation();
     const RequestDetails = route.params.data;
-  
+    const goToCreateWorkOrder = ()=>{
+      navigation.navigate('Create Work Order',{RequestDetails});
+    };
     return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
@@ -41,6 +46,12 @@ const RequestDetails = ({navigation, route}) => {   //{route}
           <Text style={styles.textTitle}>{t('Status')}</Text>
           <Text style={styles.textValue}>{RequestDetails.STATUS}</Text>
         </View>
+       
+       
+        
+        <TouchableOpacity onPress={goToCreateWorkOrder} style={{ marginTop: hp(40),alignSelf:'flex-end', position:'absolute'}}>
+        <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: wp(4),marginTop:hp(5) }} color={'#008AA9'} />
+      </TouchableOpacity>
     </View>
   )
 }

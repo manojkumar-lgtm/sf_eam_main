@@ -8,6 +8,7 @@ const WorkOrderResult = ({route}) => {
     const {t, i18n} = useTranslation();
     const WorkOrderDetails = route.params.data;
   //  console.log('WorkOrder Details',route.params.data)
+  
 
   return (
     <View style={styles.container}>

@@ -141,12 +141,12 @@ const App = () => {
           name="Search Request"
           component={SearchWorkOrderRequest}></Stack.Screen>
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Work Orders')}
+          options={({ navigation }) =>  commonOptionsGoBack(navigation)}
           name="Request"
           component={Request}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) =>  commonOptionsGoBack(navigation)}
           name="Request Details"
           component={RequestDetails}></Stack.Screen>
 

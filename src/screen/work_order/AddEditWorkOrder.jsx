@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { startTransition, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -14,8 +14,12 @@ import axios from 'axios';
 import { storeUserCredentials, getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import DocsPicker from './DocsPicker';
+import CustomProgressBar from '../../components/CustomProgressBar';
 
-const AddEditWorkOrder = ({ navigation }) => {
+const AddEditWorkOrder = ({ navigation, route }) => {
+ // console.log('route from Request Details***', route.params.RequestDetails)
+  const fromRequestDetails = route?.params?.RequestDetails || {};
+ // console.log('fromRequestDetails', fromRequestDetails.ASSET_NUMBER)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
   // const [workOrder, setWorkOrder] = useState(null);
@@ -43,7 +47,8 @@ const AddEditWorkOrder = ({ navigation }) => {
   const [completionDate, setCompletionDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [orgId, setOrgId] = useState('');
-
+  const [height, setHeight] = useState(40);
+  const [loading, setIsloading] = useState(false);
 
 
   useEffect(() => {
@@ -120,8 +125,16 @@ const AddEditWorkOrder = ({ navigation }) => {
     setDuration(duration);
   }
 
-  const handleStartDate = date => {
-    setStartDate(date);
+  const handleStartDate = StartDate => {
+
+    // const date = new Date(fromRequestDetails.REPORTED_DATE);
+    // const day = String(date.getDate()).padStart(2, '0');
+    // const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+    // const year = date.getFullYear();
+    // const formattedDate = `${day}-${month}-${year}`;
+    // let reportDate = formattedDate ? formattedDate : StartDate;
+    // setStartDate(reportDate);
+    // console.log('date field',startDate)
   };
 
   const handleCompletionDate = date => {
@@ -134,6 +147,7 @@ const AddEditWorkOrder = ({ navigation }) => {
 
   const HandleCreateWorkOrder = async () => {
     console.log("HandleCreateWorkOrder ===> ");
+    setIsloading(true);
     // api integrate
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -194,6 +208,7 @@ const AddEditWorkOrder = ({ navigation }) => {
 
       });
       console.log('response =====>', response, response.data);
+      setIsloading(false);
     } catch (error) {
       console.log('Error =====>', error);
       //  Alert.alert('Error', 'Something went wrong');
@@ -265,7 +280,7 @@ const AddEditWorkOrder = ({ navigation }) => {
               responseKey={'LIST_OF_PLANNER'}
             />
             <SelectBox
-              value={assetNumber}
+              value={assetNumber ? assetNumber : fromRequestDetails.ASSET_NUMBER}
               label={t('Asset Number')}
               onSelect={handleSelectAssetNumber}
               endPoint={'/workReq/asset_number/'}
@@ -273,12 +288,23 @@ const AddEditWorkOrder = ({ navigation }) => {
               OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
             />
             <TextInputField
-              value={description}
+              value={description ? description : fromRequestDetails.DESCRIPTION}
               label={t('Description')}
               onChangeText={handleDescription}
+              multiline={true}
+              textInputStyle={{
+                //maxHeight: hp(14),
+                height: height,
+               
+    
+              }}
+            //  numberOfLines={5}
+              onContentSizeChange={(event) => {
+                setHeight(event.nativeEvent.contentSize.height);
+              }}
             />
             <SelectBox
-              value={assetGroup}
+              value={assetGroup ? assetGroup : fromRequestDetails.ASSET_GROUP}
               label={t('Asset Group')}
               onSelect={handleAssetGroup}
               endPoint={'/workOrder/get_asset_group/'}
@@ -299,7 +325,7 @@ const AddEditWorkOrder = ({ navigation }) => {
             {/* added new filed */}
 
             <SelectBox
-              value={department}
+              value={department ? department : fromRequestDetails.DEPARTMENT_CODE}
               label={t('Department')}
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
@@ -311,7 +337,9 @@ const AddEditWorkOrder = ({ navigation }) => {
             {/* <TextInputField label={t('Department Description')} /> */}
             <DateAndTime
               label={t('Scheduled Start Date')}
+              // onSelect={}
               onSelect={handleStartDate}
+           // value = {startDate}         
             />
 
             <DateAndTime
@@ -335,7 +363,7 @@ const AddEditWorkOrder = ({ navigation }) => {
           >
 
             <SelectBox
-              value={requestNum}
+              value={requestNum ? requestNum : fromRequestDetails.REQUEST_NUMBER}
               label={t('Request Number')}
               onSelect={handleReqNum}
               endPoint={'/workOrder/get_request_number/'}
@@ -361,7 +389,7 @@ const AddEditWorkOrder = ({ navigation }) => {
             {/* Added new filed  */}
 
             <SelectBox
-              value={status}
+              value={status ? status : fromRequestDetails.STATUS}
               label={t('Status')}
               onSelect={handleStatus}
               endPoint={'/workReq/list_of_status/'}
@@ -481,6 +509,7 @@ const AddEditWorkOrder = ({ navigation }) => {
   };
   return (
     <View style={styles.container}>
+       <CustomProgressBar visible={loading}/>
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage > 1 && (
