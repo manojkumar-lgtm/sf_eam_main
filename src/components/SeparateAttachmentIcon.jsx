@@ -35,4 +35,4 @@ const SeparateAttachmentIcon = () => {
   )
 }
 
-export default SeparateAttachmentIcon
+export default SeparateAttachmentIcon;

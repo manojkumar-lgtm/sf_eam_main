@@ -18,4 +18,4 @@ const LogoutIcon = (props) => {
   )
 }
 
-export default LogoutIcon
+export default LogoutIcon;

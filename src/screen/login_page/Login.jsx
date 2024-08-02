@@ -21,7 +21,7 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import {languageChange} from '../../assets/images/SvgImages/ChangeLang';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { storeUserCredentials, getUserCredentials,storeUserId,getUserId } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials,storeUserId,getUserId,getIsResetResponsibility,getResponsibilityData,getOrgId } from '../../StoreData/Storage';
 
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
@@ -64,7 +64,9 @@ const LoginPage = ({navigation}) => {
     setIsloading(true);
     await storeUserCredentials(username, password);
     const credentials = await getUserCredentials();
-   console.log('credentials',credentials)
+    const defaultIsResetToggle = await getIsResetResponsibility();
+    const responsibilitiesData = await getResponsibilityData();
+   console.log('Check both Default and ResponsiblityData',defaultIsResetToggle,responsibilitiesData.data)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "VALIDATE_LOGIN_Input": {
@@ -92,37 +94,44 @@ const LoginPage = ({navigation}) => {
         const GetUserId = await getUserId();
         console.log('GetUserId =>>>>',GetUserId,GetUserId.userID)
         if ("Y" === X_RET_STATUS) {
-          try {
-            const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`,
-              {
-                headers: {
-                  'Authorization': authHeader,
-                  'Content-Type': 'application/json'
+          if( (defaultIsResetToggle === false)  && responsibilitiesData.data)
+          { navigation.navigate('Menu');}
+          else{
+            try {
+              const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`,
+                {
+                  headers: {
+                    'Authorization': authHeader,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+             
+              console.log("ResponsiblityResponse ==> ", ResponsiblityResponse);
+              if (ResponsiblityResponse.status === 200) {
+                const Res = JSON.stringify(ResponsiblityResponse.data);
+                const valueToFind = '"Maintenance Super User"';
+                const isValueIncluded = includesValueInArrays(Res, valueToFind);
+                console.log('Check Response', isValueIncluded);
+                if (isValueIncluded === true) {
+                  setIsloading(false);
+                 // navigation.navigate('Menu');
+                  const Data = ResponsiblityResponse.data;
+                  console.log('Data====>',Data)
+                  navigation.navigate('Responsibility',{Data});
+                  ToastSuccess("Successfully logged in");
+                } else {
+                  setIsloading(false);
+                  ToastError("You can not access this application. Please contact your system administrator");
                 }
               }
-            );
-            console.log("ResponsiblityResponse ==> ", ResponsiblityResponse);
-            if (ResponsiblityResponse.status === 200) {
-              const Res = JSON.stringify(ResponsiblityResponse.data);
-              const valueToFind = '"Maintenance Super User"';
-              const isValueIncluded = includesValueInArrays(Res, valueToFind);
-              console.log('Check Response', isValueIncluded);
-              if (isValueIncluded === true) {
-                setIsloading(false);
-                navigation.navigate('Menu');
-                // const Data = ResponsiblityResponse.data;
-                // console.log('Data====>',Data)
-                // navigation.navigate('Responsibility',{Data});
-                ToastSuccess("Successfully logged in");
-              } else {
-                setIsloading(false);
-                ToastError("You can not access this application. Please contact your system administrator");
-              }
+            } catch {
+              setIsloading(false);
+              ToastError('Failed to get user responsibilities');
             }
-          } catch {
-            setIsloading(false);
-            ToastError('Failed to get user responsibilities');
           }
+         
+          
         } else {
           setIsloading(false);
           ToastError('Error', 'Invalid credentials');

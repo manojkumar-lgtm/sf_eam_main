@@ -133,4 +133,4 @@ const styles = StyleSheet.create({
   bottomText: { color: 'black', fontSize: fontScale(14), fontFamily: 'Mulish-Medium' }
 });
 
-export default ViewAssets
+export default ViewAssets;

@@ -62,8 +62,11 @@ const SearchWorkOrderRequest = ({navigation}) => {
       const baseURL = await AsyncStorage.getItem('instance_url');
       const credentials = await getUserCredentials();
       const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+      const getOrgID = await getOrgId();
+      const orgIDString = JSON.parse(getOrgID.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
       try{
-        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=366&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgID}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
         console.log("Work Order Request URL =====> ", webserviceURL);
         const response = await axios.get(webserviceURL,
           {
@@ -153,4 +156,4 @@ const styles = StyleSheet.create({
     }
 })
 
-export default SearchWorkOrderRequest
+export default SearchWorkOrderRequest;

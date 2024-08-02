@@ -48,4 +48,4 @@ const NotificationIcon = (props) => {
   )
 }
 
-export default NotificationIcon
+export default NotificationIcon;

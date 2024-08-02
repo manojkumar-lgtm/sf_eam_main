@@ -12,4 +12,4 @@ const SeparateEditIcon = () => {
   )
 }
 
-export default SeparateEditIcon
+export default SeparateEditIcon;

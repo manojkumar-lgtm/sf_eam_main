@@ -8,7 +8,7 @@ import CommonButton from '../../components/CommonButton';
 import { hp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 import Icon from 'react-native-vector-icons/AntDesign';
@@ -48,13 +48,13 @@ const OperationSearchWorkOrder = ({ navigation }) => {
     console.log('search click ')
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
- //   console.log('credientials',credentials)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-//    console.log('authheader',authHeader)
+    const getOrgID = await getOrgId();
+    const orgIDString = JSON.parse(getOrgID.orgID);
+    const orgID = orgIDString.map(org => org.ORG_ID);
     try{
       // ** Url  woOpraction/work_order_search/?P_ORGANIZATION_ID=366&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${startDateFrom}&P_TO_DATE=${toDate}&P_DEPARTMENT=${department}&P_STATUS=${status}`
-       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=366&P_ASSET_NUMBER=04-42058`,
+       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgID}&P_ASSET_NUMBER=04-42058`,
         {
           headers:{
             'Authorization': authHeader,

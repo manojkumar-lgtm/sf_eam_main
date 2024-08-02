@@ -67,4 +67,4 @@ const styles = StyleSheet.create({
       },
 })
 
-export default WorkOrderResult
+export default WorkOrderResult;
