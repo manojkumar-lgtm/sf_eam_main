@@ -5,7 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
@@ -16,13 +16,12 @@ import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,storeUserCredentials,getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, storeUserCredentials, getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
+
 const WorkOrderAddMaterial = ({ navigation }) => {
   const { t, i18n } = useTranslation();
-
-
   const [currentPage, setCurrentPage] = useState(1);
   const [operation, setOperation] = useState('');
   const [itemType, setItemType] = useState('');
@@ -46,6 +45,22 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const [autoRequestMaterial, setAutoRequestMaterial] = useState('');
   const [comment, setComment] = useState('');
   const [loading, setIsloading] = useState(false);
+  const [orgId, setOrgId] = useState('');
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
+
+
+
   const GoToPage = page => {
     setCurrentPage(page);
   };
@@ -116,36 +131,35 @@ const WorkOrderAddMaterial = ({ navigation }) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "XX_ADD_MATERIAL_Input": {
-          "InputParameters": {
-              "P_INVENTORY_ITEM_ID": itemId,
-              "P_REQUIRED_QUANTITY": quantityAmount,
-              "P_OPERATION_SEQ_NUM": 10,
-              "P_WIP_ENTITY_ID": 4565439,
-              "P_ITEM_TYPE": itemType,
-              "P_REQ_DATE": requiredDate,
-              "P_SUBINV": subinventory,
-              "P_LOCATOR_ID": locatorId,
-              "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial,
-              "P_COMMENTS": comment
-              //Sample Text Data Payload
-              // "P_INVENTORY_ITEM_ID": 17101,
-              // "P_REQUIRED_QUANTITY": 1,
-              // "P_OPERATION_SEQ_NUM": 10,
-              // "P_WIP_ENTITY_ID": 4565441,
-              // "P_ITEM_TYPE": 1,
-              // "P_REQ_DATE": "28-07-2024",
-              // "P_SUBINV": "",
-              // "P_LOCATOR_ID": "",
-              // "P_AUTO_REQUEST_MATERIAL": "",
-              // "P_COMMENTS": "TEST"
-  
-          }
+        "InputParameters": {
+          "P_INVENTORY_ITEM_ID": itemId,
+          "P_REQUIRED_QUANTITY": quantityAmount,
+          "P_OPERATION_SEQ_NUM": 10,
+          "P_WIP_ENTITY_ID": 4565439,
+          "P_ITEM_TYPE": itemType,
+          "P_REQ_DATE": requiredDate,
+          "P_SUBINV": subinventory,
+          "P_LOCATOR_ID": locatorId,
+          "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial,
+          "P_COMMENTS": comment
+          //Sample Text Data Payload
+          // "P_INVENTORY_ITEM_ID": 17101,
+          // "P_REQUIRED_QUANTITY": 1,
+          // "P_OPERATION_SEQ_NUM": 10,
+          // "P_WIP_ENTITY_ID": 4565441,
+          // "P_ITEM_TYPE": 1,
+          // "P_REQ_DATE": "28-07-2024",
+          // "P_SUBINV": "",
+          // "P_LOCATOR_ID": "",
+          // "P_AUTO_REQUEST_MATERIAL": "",
+          // "P_COMMENTS": "TEST"
+
+        }
       }
-  }
+    }
     console.log("Payload ===******> ", payload, `${baseURL}/woMaterial/xx_add_material/`);
     try {
       console.log("Inside Try ===> ");
@@ -196,7 +210,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               onSelect={handleItem}
               endPoint={'/woMaterial/list_of_item/'}
               responseKey={'LIST_OF_ITEM'}
-              OrgId={"?P_ORGANIZATION_ID=366&P_ITEM_NUMBER="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
             />
             <TextInputField
               value={itemDescription}
@@ -239,7 +253,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               onSelect={handleSubinventory}
               endPoint={'/woMaterial/list_of_subinventory/'}
               responseKey={'LIST_OF_SUBINVENTORY'}
-              OrgId={"?P_ORGANIZATION_ID=366&P_SUBINVENTORY_NAME="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINVENTORY_NAME=`}
             />
             <SelectBox
               value={locator}
@@ -247,7 +261,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               onSelect={handleLocator}
               endPoint={'/woMaterial/list_of_locator/'}
               responseKey={'LIST_OF_LOCATOR'}
-              OrgId={"?P_ORGANIZATION_ID=366&P_SUBINV_CODE=&P_LOCATOR_NAME="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINV_CODE=&P_LOCATOR_NAME=`}
             />
 
             <TextInputField
@@ -286,21 +300,21 @@ const WorkOrderAddMaterial = ({ navigation }) => {
           }}
             showsVerticalScrollIndicator={false}
           >
-             <TextInputField
+            <TextInputField
               value={itemCost}
               label={t('Item Cost')}
               onChangeText={handleItemCost}
             />
-             <SelectBox
+            <SelectBox
               value={autoRequestMaterial}
               label={t('Auto Request Material')}
               onSelect={handleAutoRequestMaterial}
               endPoint={'/woMaterial/list_auto_request_mtl/'}
               responseKey={'LIST_AUTO_REQUEST_MTL'}
-              OrgId={"??P_ORGANIZATION_ID=366&P_ITEM_NUMBER="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
             />
-            
-          <TextInputField
+
+            <TextInputField
               value={comment}
               numberOfLines={5}
               multiline={true}
@@ -311,7 +325,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               label={t('Comment')}
               onChangeText={handleComment}
             />
-          
+
             <View
               style={{
                 flexDirection: 'row',
@@ -319,7 +333,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
                 justifyContent: 'space-around',
               }}>
               <TouchableOpacity >
-                <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd}/>
+                <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
               </TouchableOpacity>
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
             </View>
@@ -331,7 +345,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   return (
     <View style={styles.container}>
-       <CustomProgressBar visible={loading}/>
+      <CustomProgressBar visible={loading} />
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage === 1 && (
@@ -342,23 +356,25 @@ const WorkOrderAddMaterial = ({ navigation }) => {
           </TouchableOpacity>
 
         )}
-        {currentPage === 2 &&(
-          <View style ={{flexDirection: 'row',
+        {currentPage === 2 && (
+          <View style={{
+            flexDirection: 'row',
             marginHorizontal: hp(3),
-            justifyContent: 'space-between',gap:200}}>
-          <TouchableOpacity
-            onPress={() => GoToPage(currentPage - 1)}
-            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
-            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
-          </TouchableOpacity>
-           
-        
-        
-          <TouchableOpacity
-            onPress={() => GoToPage(currentPage + 1)}
-            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
-            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : "keyboard-arrow-left"} size={30} color="white" />
-          </TouchableOpacity>
+            justifyContent: 'space-between', gap: 200
+          }}>
+            <TouchableOpacity
+              onPress={() => GoToPage(currentPage - 1)}
+              style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+              <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
+            </TouchableOpacity>
+
+
+
+            <TouchableOpacity
+              onPress={() => GoToPage(currentPage + 1)}
+              style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+              <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : "keyboard-arrow-left"} size={30} color="white" />
+            </TouchableOpacity>
           </View>
         )
         }
@@ -416,10 +432,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.BlueLagoon,
     height: hp(6),
     width: hp(6),
-   // borderRadius: hp(6 / 2),
-   // alignItems: 'flex-start',
-  //  justifyContent: 'center',
- ///   alignSelf: 'flex-start',
+    // borderRadius: hp(6 / 2),
+    // alignItems: 'flex-start',
+    //  justifyContent: 'center',
+    ///   alignSelf: 'flex-start',
   },
 
 });

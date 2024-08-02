@@ -16,7 +16,7 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, storeUserCredentials } from '../../StoreData/Storage';
+import { getUserCredentials,} from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
@@ -42,7 +42,6 @@ const ReassignModal = (props) => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
-        await storeUserCredentials(credentials.username, credentials.password);
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
         const NotificationId = NotificationDetails.NOTIFICATION_ID
         const payload = {
@@ -78,7 +77,6 @@ const ReassignModal = (props) => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
-        await storeUserCredentials(credentials.username, credentials.password);
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
         const Note = NoteData.Note;
         const NotificationId = NotificationDetails.NOTIFICATION_ID
@@ -116,7 +114,6 @@ const ReassignModal = (props) => {
         setModalVisible(!modalVisible);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
-        await storeUserCredentials(credentials.username, credentials.password);
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
         console.log('AssignData', NotificationDetails)
         const NotificationId = NotificationDetails.NOTIFICATION_ID

@@ -1,6 +1,6 @@
-import React, {useState} from 'react';
-import {useTranslation} from 'react-i18next';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import CommonButton from '../../components/CommonButton';
@@ -8,16 +8,16 @@ import DateAndTime from '../../components/DateAndTime';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
 import Colors from '../../constants/Colors';
-import {fontScale, hp, wp} from '../../constants/Styles';
+import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import DocsPicker from './DocsPicker';
 
-const AddEditWorkOrder = ({navigation}) => {
+const AddEditWorkOrder = ({ navigation }) => {
   const [docName, setDocName] = useState('');
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   // const [workOrder, setWorkOrder] = useState(null);
   const [planner, setPlanner] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
@@ -42,20 +42,30 @@ const AddEditWorkOrder = ({navigation}) => {
   const [startDate, setStartDate] = useState('');
   const [completionDate, setCompletionDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [orgId, setOrgId] = useState('');
 
-  //function Defined
-  // const handleInputWorkOrder = value => {
-  //   setWorkOrder(value);
-  // };
+
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
 
   const handlePlanner = option => {
-    setPlanner(value);
+    setPlanner(option);
   };
 
   const handleSelectAssetNumber = option => {
     setAssetNumber(option.INSTANCE_NUMBER);
   };
-  
+
   const handleDescription = description => {
     setDescription(description);
   }
@@ -96,7 +106,7 @@ const AddEditWorkOrder = ({navigation}) => {
     setWorkOrderType(option.MEANING);
     setWorkOrderTypeID(option.LOOKUP_CODE);
   };
-  
+
   const handleShutdownType = option => {
     setShutdownType(option.MEANING);
   };
@@ -110,94 +120,92 @@ const AddEditWorkOrder = ({navigation}) => {
     setDuration(duration);
   }
 
-  const handleStartDate = date  => {
+  const handleStartDate = date => {
     setStartDate(date);
   };
 
-  const handleCompletionDate = date  => {
+  const handleCompletionDate = date => {
     setCompletionDate(date);
   };
 
   const handleCancelButton = () => {
-    navigation.navigate('Search Work Order');
+
   }
 
-
-  const HandleCreateWorkOrder = async() => {
+  const HandleCreateWorkOrder = async () => {
     console.log("HandleCreateWorkOrder ===> ");
     // api integrate
-    const baseURL = await AsyncStorage.getItem('instance_url'); 
+    const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    const payload = {     
-        // "XX_CREATE_WO_Input": {
-        //     "InputParameters": {
-        //     "P_ORG_ID": 366,
-        //     "P_ASSET_GROUP_ID": 38,
-        //     "P_ASSET_NUMBER": "0000100-000212",
-        //     "P_USER_NAME": "U2069",
-        //     "P_OWNING_DEPARTMENT": 3,
-        //     "P_CLASS_CODE": "G1010101",
-        //     "P_STATUS_TYPE": 3,
-        //     "P_PRIORITY": 40,
-        //     "P_DESCRIPTION": "TEST API WITH WS",
-        //     "P_ASSET_ACTIVITY_ID": "",
-        //     "P_WORK_ORDER_TYPE": 60,
-        //     "P_PLANNER": "",
-        //     "P_FIRM": "Firm",
-        //     "P_SHUTDOWN_TYPE": "",
-        //     "P_REQUEST": "",
-        //     "P_SCHEDULED_START_DATE": "",
+    const payload = {
+      // "XX_CREATE_WO_Input": {
+      //     "InputParameters": {
+      //     "P_ORG_ID": ${orgId},
+      //     "P_ASSET_GROUP_ID": 38,
+      //     "P_ASSET_NUMBER": "0000100-000212",
+      //     "P_USER_NAME": "U2069",
+      //     "P_OWNING_DEPARTMENT": 3,
+      //     "P_CLASS_CODE": "G1010101",
+      //     "P_STATUS_TYPE": 3,
+      //     "P_PRIORITY": 40,
+      //     "P_DESCRIPTION": "TEST API WITH WS",
+      //     "P_ASSET_ACTIVITY_ID": "",
+      //     "P_WORK_ORDER_TYPE": 60,
+      //     "P_PLANNER": "",
+      //     "P_FIRM": "Firm",
+      //     "P_SHUTDOWN_TYPE": "",
+      //     "P_REQUEST": "",
+      //     "P_SCHEDULED_START_DATE": "",
 
-        //   }
-        // } 
+      //   }
+      // } 
 
-        "XX_CREATE_WO_Input": {
-          "InputParameters": {
-              "P_ORG_ID": 366,
-              "P_ASSET_GROUP_ID": assetGroupID,
-              "P_ASSET_NUMBER": assetNumber,
-              "P_USER_NAME": "U2069",
-              "P_OWNING_DEPARTMENT": departmentID,
-              "P_CLASS_CODE": wipAccount,
-              "P_STATUS_TYPE": statusID,
-              "P_PRIORITY": priorityID,
-              "P_DESCRIPTION": description,
-              "P_ASSET_ACTIVITY_ID": assetActivityID,
-              "P_WORK_ORDER_TYPE": workOrderTypeID,
-              "P_PLANNER": planner,
-              "P_FIRM": firm,
-              "P_SHUTDOWN_TYPE": shutdownType,
-              "P_REQUEST": requestNum,
-              "P_SCHEDULED_START_DATE": startDate,
-            }
-          }
-   };
-   console.log("Payload ===> ", payload, `${baseURL}/workOrder/xx_create_wo/`);
-   try {
-    console.log("Inside Try ===> ");
-     const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
-       payload, {
-       headers: {
-         'Authorization': authHeader,
-         'Content-Type': 'application/json'
-       },
-      
-     });  
-     console.log('response =====>',response, response.data);
-   } catch (error) {  
-    console.log('Error =====>',error);
-    //  Alert.alert('Error', 'Something went wrong');
-   }
- }; 
+      "XX_CREATE_WO_Input": {
+        "InputParameters": {
+          "P_ORG_ID": orgId,
+          "P_ASSET_GROUP_ID": assetGroupID,
+          "P_ASSET_NUMBER": assetNumber,
+          "P_USER_NAME": "U2069",
+          "P_OWNING_DEPARTMENT": departmentID,
+          "P_CLASS_CODE": wipAccount,
+          "P_STATUS_TYPE": statusID,
+          "P_PRIORITY": priorityID,
+          "P_DESCRIPTION": description,
+          "P_ASSET_ACTIVITY_ID": assetActivityID,
+          "P_WORK_ORDER_TYPE": workOrderTypeID,
+          "P_PLANNER": planner,
+          "P_FIRM": firm,
+          "P_SHUTDOWN_TYPE": shutdownType,
+          "P_REQUEST": requestNum,
+          "P_SCHEDULED_START_DATE": startDate,
+        }
+      }
+    };
+    console.log("Payload ===> ", payload, `${baseURL}/workOrder/xx_create_wo/`);
+    try {
+      console.log("Inside Try ===> ");
+      const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
+
+      });
+      console.log('response =====>', response, response.data);
+    } catch (error) {
+      console.log('Error =====>', error);
+      //  Alert.alert('Error', 'Something went wrong');
+    }
+  };
   //post ws create button onclick Payload
   const HandleAttachment = async () => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader =
       "Basic " + btoa(credentials.username + ":" + credentials.password);
-//[{"fileCopyUri": null, "name": "istockphoto-481846818-1024x1024.jpg", "size": 225625, "type": "image/jpeg", "uri": "content://com.android.providers.media.documents/document/image%3A1000000035"}]   
+    //[{"fileCopyUri": null, "name": "istockphoto-481846818-1024x1024.jpg", "size": 225625, "type": "image/jpeg", "uri": "content://com.android.providers.media.documents/document/image%3A1000000035"}]   
     const payload = {
       XX_UPLOAD_ATTCHMENT_WO_Input: {
         InputParameters: {
@@ -212,7 +220,7 @@ const AddEditWorkOrder = ({navigation}) => {
         },
       },
     };
-  
+
     try {
       const response = await axios.post(
         `${baseURL}/xx_upload_attchment_wo/`,
@@ -224,7 +232,7 @@ const AddEditWorkOrder = ({navigation}) => {
           },
         }
       );
-       console.log('Attachment Response ====>',response)
+      console.log('Attachment Response ====>', response)
       if (response.status === 200) {
       } else {
         Alert.alert("Error", "Invalid credentials");
@@ -240,9 +248,9 @@ const AddEditWorkOrder = ({navigation}) => {
       case 1:
         return (
           <ScrollView style={{
-            marginBottom:hp(6),
+            marginBottom: hp(6),
           }}
-          showsVerticalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
           >
             {/* <TextInputField
               label={t('Work Order')}
@@ -262,7 +270,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleSelectAssetNumber}
               endPoint={'/workReq/asset_number/'}
               responseKey={'ASSET_NUMBER'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
             />
             <TextInputField
               value={description}
@@ -275,8 +283,8 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleAssetGroup}
               endPoint={'/workOrder/get_asset_group/'}
               responseKey={'GET_ASSET_GROUP'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_GROUP='}
-              //isRequired="Required"
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
+            //isRequired="Required"
             />
             <SelectBox
               value={wipAccount}
@@ -284,8 +292,8 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleWIPAccount}
               endPoint={'/workOrder/wip_accounting/'}
               responseKey={'WIP_ACCOUNTING'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_WIP_ACCOUNTING='}
-              // isRequired="Required"
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WIP_ACCOUNTING=`}
+            // isRequired="Required"
             />
 
             {/* added new filed */}
@@ -296,8 +304,8 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
-              // isRequired="Required"
+              OrgId={"?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT="}
+            // isRequired="Required"
             />
 
             {/* <TextInputField label={t('Department Description')} /> */}
@@ -307,8 +315,8 @@ const AddEditWorkOrder = ({navigation}) => {
             />
 
             <DateAndTime
-             label={t('Scheduled Completion Date')}
-             onSelect={handleCompletionDate}
+              label={t('Scheduled Completion Date')}
+              onSelect={handleCompletionDate}
             />
 
             <TextInputField
@@ -321,18 +329,18 @@ const AddEditWorkOrder = ({navigation}) => {
       case 2:
         return (
           <ScrollView style={{
-            marginBottom:hp(6),
+            marginBottom: hp(6),
           }}
-          showsVerticalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
           >
-            
+
             <SelectBox
               value={requestNum}
               label={t('Request Number')}
               onSelect={handleReqNum}
               endPoint={'/workOrder/get_request_number/'}
               responseKey={'GET_REQUEST_NUMBER'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_WORK_REQ_NUM='}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WORK_REQ_NUM=`}
             />
             <SelectBox
               value={assetActivity}
@@ -340,7 +348,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleAssetActivity}
               endPoint={'/workOrder/get_asset_activity/'}
               responseKey={'GET_ASSET_ACTIVITY'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_ACTIVITY='}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
             />
             <SelectBox
               value={firm}
@@ -358,7 +366,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleStatus}
               endPoint={'/workReq/list_of_status/'}
               responseKey={'LIST_OF_STATUS'}
-              // OrgId={'?P_MEANING='}
+            // OrgId={'?P_MEANING='}
             />
             <SelectBox
               value={workOrderType}
@@ -366,8 +374,8 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleWorkOrderType}
               endPoint={'/workOrder/work_order_type/'}
               responseKey={'WORK_ORDER_TYPE'}
-              // OrgId={'?P_MEANING='}
-              // isRequired="Required"
+            // OrgId={'?P_MEANING='}
+            // isRequired="Required"
             />
             <SelectBox
               value={shutdownType}
@@ -375,7 +383,7 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handleShutdownType}
               endPoint={'/workOrder/shutdown_type/'}
               responseKey={'SHUTDOWN_TYPE'}
-              // isRequired="Required"
+            // isRequired="Required"
             />
 
             <SelectBox
@@ -384,13 +392,13 @@ const AddEditWorkOrder = ({navigation}) => {
               onSelect={handlePriority}
               endPoint={'/workReq/list_of_priority/'}
               responseKey={'LIST_OF_PRIORITY'}
-              // OrgId={'?P_MEANING='}
-              // isRequired="Required"
+            // OrgId={'?P_MEANING='}
+            // isRequired="Required"
             />
-             
-            <View style={{flexDirection: 'row', gap: 10}}>
 
-            {/* <DocsPicker/> */}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+
+              {/* <DocsPicker/> */}
               <TouchableOpacity onPress={selectDoc}>
                 <View
                   style={styles.attachmentContainer}>
@@ -398,7 +406,7 @@ const AddEditWorkOrder = ({navigation}) => {
                     name="cloud-upload"
                     size={30}
                     color="#008AA9"
-                    style={{marginLeft: 12, marginTop: 10}}
+                    style={{ marginLeft: 12, marginTop: 10 }}
                   />
                   <Text
                     style={{
@@ -410,8 +418,8 @@ const AddEditWorkOrder = ({navigation}) => {
                   </Text>
                 </View>
               </TouchableOpacity>
-              <View style={{marginTop: hp(5.5)}}>
-                <Text style={{fontSize: fontScale(14), color: '#008AA9'}}>{docName}</Text>
+              <View style={{ marginTop: hp(5.5) }}>
+                <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
               </View>
             </View>
             <View
@@ -424,7 +432,7 @@ const AddEditWorkOrder = ({navigation}) => {
               {/* <TouchableOpacity onPress={HandleCreateWorkOrder}> */}
               <CommonButton onPress={HandleCreateWorkOrder} label={t('Create')} btnField="isNotCancelBtn" />
               {/* </TouchableOpacity> */}
-              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton}/>
+              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
             </View>
           </ScrollView>
         );
@@ -437,7 +445,7 @@ const AddEditWorkOrder = ({navigation}) => {
   };
   // {t('  ')}  i18n.language === 'ar'
   const convertToBlob = async (uri) => {
-    console.log('function call URI =>>',uri)
+    console.log('function call URI =>>', uri)
     // try {
     //   const response = await fetch(uri);
     //   const blob = await response.blob();
@@ -449,7 +457,7 @@ const AddEditWorkOrder = ({navigation}) => {
     // }
   };
   const selectDoc = async () => {
-   
+
     try {
       // const doc = await DocumentPicker.pick({
       //   type: [DocumentPicker.types.pdf],
@@ -459,12 +467,12 @@ const AddEditWorkOrder = ({navigation}) => {
       const doc = await DocumentPicker.pick({
         type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
       });
-      console.log('doc =====>', doc, doc,doc[0].name);
+      console.log('doc =====>', doc, doc, doc[0].name);
       const uri = doc.uri;
       const ConvertURI = convertToBlob(uri);
-      console.log('ConvertedData Blob URI ===>',ConvertURI)
+      console.log('ConvertedData Blob URI ===>', ConvertURI)
       setDocName(doc);
- //     HandleAttachment();
+      //     HandleAttachment();
     } catch (err) {
       if (DocumentPicker.isCancel(err))
         console.log('User cancelled the upload', err);
@@ -475,24 +483,24 @@ const AddEditWorkOrder = ({navigation}) => {
     <View style={styles.container}>
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
-      {currentPage > 1 && (
-         <TouchableOpacity
-         onPress={() => GoToPage(currentPage - 1)}
-           style={[styles.arrowContainer,{ alignSelf: 'flex-start',}]}>
-           <MaterialIcons name={i18n.language === 'en'?"keyboard-arrow-left":"keyboard-arrow-right"} size={30} color="white" />
-         </TouchableOpacity>
-        
-      )}
+        {currentPage > 1 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage - 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
+          </TouchableOpacity>
 
-      {currentPage < 2 && (
-       <TouchableOpacity
-       onPress={() => GoToPage(currentPage + 1)}
-         style={[styles.arrowContainer,{ alignSelf: 'flex-end',}]}>
-         <MaterialIcons name={i18n.language === 'en'?"keyboard-arrow-right":'keyboard-arrow-left'} size={30} color="white" />
-       </TouchableOpacity>
-      )}
+        )}
+
+        {currentPage < 2 && (
+          <TouchableOpacity
+            onPress={() => GoToPage(currentPage + 1)}
+            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+            <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : 'keyboard-arrow-left'} size={30} color="white" />
+          </TouchableOpacity>
+        )}
       </View>
-     
+
     </View>
   );
 };
@@ -503,27 +511,27 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     padding: 20,
   },
-  bottomView:{
-    backgroundColor:'white',
-    position:'absolute',
-    bottom:0,
-    left:0,
-    right:0,
-    height:hp(8),
+  bottomView: {
+    backgroundColor: 'white',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: hp(8),
     shadowColor: 'black',
-    alignItems:'center',
+    alignItems: 'center',
     shadowRadius: 10,
     shadowOpacity: 0.3,
     elevation: 10,
-    paddingVertical:10,
-    paddingHorizontal:20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     shadowOffset: {
       width: -5,
       height: -5,
     },
-    
+
   },
-  arrowContainer:{
+  arrowContainer: {
     backgroundColor: Colors.BlueLagoon,
     height: hp(6),
     width: hp(6),
@@ -532,7 +540,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
-  attachmentContainer:{
+  attachmentContainer: {
     flexDirection: 'row',
     gap: wp(3),
     borderWidth: 1,

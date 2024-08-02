@@ -11,7 +11,7 @@ import { fontScale, hp } from '../../constants/Styles';
 // import {useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials } from '../../StoreData/Storage';
+import { getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -27,10 +27,23 @@ const SearchWorkOrder = ({navigation, route}) => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [fromWorkOrder, setFromWorkOrder] = useState(false);
+  const [orgId, setOrgId]   = useState('');
 
   useEffect(() => {
     console.log("ROUTE =====> ", route.params);
     setFromWorkOrder(route.params === "FROM_WORK_ORDER");
+  }, []);
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
   }, []);
 
   const handleInputWorkOrder = workOrderNumber => {
@@ -78,7 +91,7 @@ const SearchWorkOrder = ({navigation, route}) => {
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try{
-      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=3201&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
+      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
         {
           headers:{
             'Authorization': authHeader,
@@ -118,7 +131,7 @@ const SearchWorkOrder = ({navigation, route}) => {
         onSelect={handleSelectAssetNumber}
         endPoint={'/workReq/asset_number/'}
         responseKey={'ASSET_NUMBER'}
-        OrgId={'?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER='}
+        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
       />
 
       <DateAndTime
@@ -137,7 +150,7 @@ const SearchWorkOrder = ({navigation, route}) => {
         onSelect={handleSelectDepartment}
         endPoint={'/workReq/assigned_dep/'}
         responseKey={'ASSIGNED_DEP'}
-        OrgId={'?P_ORGANIZATION_ID=3201&P_DEPARTMENT='}
+        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
       />
 
       <SelectBox

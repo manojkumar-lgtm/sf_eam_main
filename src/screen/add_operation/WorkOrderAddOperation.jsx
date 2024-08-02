@@ -9,7 +9,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials, getOrgId,getUserId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -20,7 +20,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
   const [operation, setOperation] = useState('');
   const [description, setDescription] = useState('');
   const [department, setDepartment] = useState('');
-  const [departmentId, setDepartmentId] =  useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const [resourceSequence, setResourceSequence] = useState('');
   const [resource, setResource] = useState('');
   const [resourceCode, setResourceCode] = useState('');
@@ -32,12 +32,32 @@ const WorkOrderAddOperation = ({ navigation }) => {
   const [duration, setDuration] = useState('');
   const [longDescription, setLongDescription] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [orgId, setOrgId] = useState('');
+  const [userId, setUserId] = useState('');
 
   useEffect(() => {
     navigation.setOptions({
       headerTitle: t('Operation'),
     });
   });
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    const getUserID = async()=>{
+      const userIdData = await getUserId();
+      const getUserId = userIdData.userID;
+      if(userIdData)
+      {setUserId(getUserId);}
+    }
+    getOrgID();
+    getUserID();
+  }, []);
 
   const handleOperation = (operation) => {
     setOperation(operation);
@@ -52,7 +72,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
   const handleResourceSequence = (value) => {
     setResourceSequence(value);
   };
-  const handleResource = (option) => {   
+  const handleResource = (option) => {
     setResource(option.RESOURCE_CODE);
   };
   const handleNumberOfHours = (value) => {
@@ -82,15 +102,14 @@ const WorkOrderAddOperation = ({ navigation }) => {
     // api integrate
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "XX_CREATE_OPERATION_Input": {
         "InputParameters": {
           "P_WIP_ENTITY_ID": 800125,
-          "P_ORG_ID": 3201,
+          "P_ORG_ID": orgId,
           "P_DESCRIPTION": description,
-          "P_USER_ID": 40590,
+          "P_USER_ID": userId,
           "P_DEPARTMENT_ID": departmentId,
           "P_RESOURCE_SEQ": resourceSequence,
           "P_RESOURCE_ID": 5019,
@@ -121,7 +140,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
       //  Alert.alert('Error', 'Something went wrong');
     }
   };
-  
+
   const handleCancelButton = () => {
     // cancel button 
   }
@@ -146,7 +165,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Description')}
               onChangeText={handleDescription}
             />
-            
+
 
 
             <SelectBox
@@ -155,9 +174,9 @@ const WorkOrderAddOperation = ({ navigation }) => {
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId={"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
             // isRequired="Required"
-           
+
             />
             <TextInputField
               value={resourceSequence}
@@ -170,7 +189,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
               onSelect={handleResource}
               endPoint={'/woOpraction/list_of_resource/'}
               responseKey={'LIST_OF_RESOURCE'}
-            OrgId = {"?P_ORGANIZATION_ID=366&P_RESOURCE="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
             // isRequired="Required"
             />
             <TextInputField
@@ -190,12 +209,9 @@ const WorkOrderAddOperation = ({ navigation }) => {
               onSelect={handlePersonOrEquipment}
               endPoint={'/woOpraction/list_of_equipment/'}
               responseKey={'LIST_OF_EQUIPMENT'}
-            //   OrgId = {"?P_ORGANIZATION_ID=366&P_EQUIPMENT_NAME="}
+            //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
 
             />
-
-
-
           </ScrollView>
         );
       case 2:
@@ -210,9 +226,9 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Start Time')}
               onChangeText={handleStartTime}
             />
-           
-           
-             <TextInputField
+
+
+            <TextInputField
               value={endTime}
               label={t('End Time')}
               onChangeText={handleEndTime}

@@ -1,19 +1,33 @@
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import React, {useState} from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
-import {useTranslation} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import Icon from 'react-native-vector-icons/AntDesign';
 import CommonButton from '../../components/CommonButton';
 import { fontScale, hp } from '../../constants/Styles';
-const SearchWorkReq = ({navigation}) => {
-  const {t, i18n} = useTranslation();
-  const [status, setStatus] = useState(null);
-  const [reqNum, setRequestNum] = useState(null);
-  const [assetType, setAssetType] = useState(null);
-  const [assetNumber, setAssetNumber] = useState(null);
-  const [assignedDepartment, setAssignedDepartment] = useState(null);
+import { getOrgId } from '../../StoreData/Storage';
+const SearchWorkReq = ({ navigation }) => {
+  const { t, i18n } = useTranslation();
+  const [status, setStatus] = useState('');
+  const [reqNum, setRequestNum] = useState('');
+  const [assetType, setAssetType] = useState('');
+  const [assetNumber, setAssetNumber] = useState('');
+  const [assignedDepartment, setAssignedDepartment] = useState('');
+  const [orgId, setOrgId] = useState('');
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
 
   const GoToAddWorkReqPage = () => {
     navigation.navigate('Add Work Request');
@@ -39,7 +53,7 @@ const SearchWorkReq = ({navigation}) => {
 
   return (
     <View style={styles.container}>
-      <TextInputField label={t('Request Number')} onChangeText={value=>''} />
+      <TextInputField label={t('Request Number')} onChangeText={value => ''} />
       <SelectBox
         value={status}
         label={t('Status')}
@@ -61,7 +75,7 @@ const SearchWorkReq = ({navigation}) => {
         onSelect={handleAssetNumber}
         endPoint={'/workReq/asset_number/'}
         responseKey={'ASSET_NUMBER'}
-        OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
+        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
       />
       <SelectBox
         value={assignedDepartment}
@@ -69,10 +83,10 @@ const SearchWorkReq = ({navigation}) => {
         onSelect={handleAssignedDepartment}
         endPoint={'/workReq/assigned_dep/'}
         responseKey={'ASSIGNED_DEP'}
-        OrgId={'?P_ORGANIZATION_ID=366&P_DEPARTMENT='}
+        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
       />
 
-      <View style={{flexDirection: 'row',  justifyContent: 'space-around', marginTop: hp(2)}}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: hp(2) }}>
         <CommonButton
           label={t('Search')}
           btnField="isNotCancelBtn"
@@ -81,8 +95,8 @@ const SearchWorkReq = ({navigation}) => {
         <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
       </View>
 
-      <TouchableOpacity onPress={GoToAddWorkReqPage} style={{marginBottom:40}}>
-      <Icon name = "pluscircle" size ={50} style ={{alignSelf:"flex-end",marginRight:20,marginTop:25,marginBottom:30}} color={'#008AA9'} />
+      <TouchableOpacity onPress={GoToAddWorkReqPage} style={{ marginBottom: 40 }}>
+        <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: 20, marginTop: 25, marginBottom: 30 }} color={'#008AA9'} />
       </TouchableOpacity>
     </View>
   );
@@ -92,7 +106,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding:20
+    padding: 20
   },
 });
 

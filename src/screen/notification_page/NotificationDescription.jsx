@@ -179,7 +179,7 @@ const NotificationDescription = ({ navigation, route }) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
+    
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const NotificationId = NotificationDetails.NOTIFICATION_ID
     const payload = {
@@ -215,7 +215,6 @@ const NotificationDescription = ({ navigation, route }) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const NotificationId = NotificationDetails.NOTIFICATION_ID
     const payload = {

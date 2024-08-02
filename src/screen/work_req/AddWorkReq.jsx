@@ -5,7 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
@@ -14,6 +14,7 @@ import CommonButton from '../../components/CommonButton';
 import { useTranslation } from 'react-i18next';
 import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { getOrgId } from '../../StoreData/Storage';
 
 const AddWorkReq = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -37,7 +38,19 @@ const AddWorkReq = ({ navigation }) => {
   const [status, setStatus] = useState('');
   const [requestStartDate, setRequestStartDate] = useState('');
   const [requestCompletionDate, setRequestCompletionDate] = useState('');
+  const [orgId, setOrgId] = useState('');
 
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
 
   const handleRequestNumber = (value) => {
     setAssetNumber(value);
@@ -85,7 +98,7 @@ const AddWorkReq = ({ navigation }) => {
   const handleAssignedDepartment = (option) => {
     console.log('object')
     setAssignedDepartment(option.DEPARTMENT_CODE);
- 
+
   };
   const handlePriority = (option) => {
     setPriority(option.MEANING);
@@ -188,7 +201,7 @@ const AddWorkReq = ({ navigation }) => {
               onSelect={handleAssetNumber}
               endPoint={'/workReq/asset_number/'}
               responseKey={'ASSET_NUMBER'}
-              OrgId={'?P_ORGANIZATION_ID=366&P_ASSET_NUMBER='}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
             />
             <TextInputField
               value={description}
@@ -206,7 +219,7 @@ const AddWorkReq = ({ navigation }) => {
               onSelect={handleAssignedDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId={"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
             />
             <SelectBox
               value={priority}

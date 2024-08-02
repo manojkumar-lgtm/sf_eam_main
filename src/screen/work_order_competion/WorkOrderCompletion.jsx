@@ -9,7 +9,7 @@ import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, storeUserCredentials, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials,  getUserId,getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
@@ -21,6 +21,20 @@ const WorkOrderCompletion = ({ navigation }) => {
   const [contextValue, setContextValue] = useState('');
   const [satisfactionComments, setSatisfactionComments] = useState('');
   const [loading, setIsloading] = useState(false);
+  const [orgId, setOrgId]   = useState('');
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
+
   const handleActualStartDateTime = (date) => {
     setActualStartDateTime(date);
   };
@@ -43,7 +57,6 @@ const WorkOrderCompletion = ({ navigation }) => {
     const credentials = await getUserCredentials();
     const userId = await getUserId();
     console.log('userId',userId)
-    await storeUserCredentials(credentials.username, credentials.password);
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "XX_COMPLET_WO_Input": {
@@ -52,7 +65,7 @@ const WorkOrderCompletion = ({ navigation }) => {
           "P_WIP_ENTITY_ID": 601965,
           "P_CONTEXT_VALUE": contextValue,
           "P_COMMENTS": satisfactionComments,
-          "P_ORGANIZATION_ID": 3201,
+          "P_ORGANIZATION_ID": orgId,
           "P_ACTUAL_START_DATE": actualStartDateTime,
           "P_ACTUAL_END_DATE": actualEndDateTime,
           "P_ACTUAL_DURATION": actualDuration

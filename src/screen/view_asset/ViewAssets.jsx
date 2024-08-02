@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
 import TextInputField from '../../components/TextInputField';
@@ -7,7 +7,7 @@ import SelectBox from '../../components/SelectBox';
 import CommonButton from '../../components/CommonButton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, storeUserCredentials, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, storeUserCredentials, getUserId,getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp, fontScale } from '../../constants/Styles';
@@ -24,6 +24,19 @@ const ViewAssets = ({ navigation }) => {
   const [category, setCategory] = useState('');
   const [assetRoute, setAssetRoute] = useState('');
   const [assetStatus, setAssetStatus] = useState('');
+  const [orgId, setOrgId]   = useState('');
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      if (orgIDData) {
+        setOrgId(orgID);
+      }
+    };
+    getOrgID();
+  }, []);
 
   const handleAssetNumber = (value) => {
     setAssetNumber(value);
@@ -45,7 +58,7 @@ const ViewAssets = ({ navigation }) => {
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try{
-      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER=&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
+      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
         {
           headers:{
             'Authorization': authHeader,

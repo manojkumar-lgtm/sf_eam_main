@@ -8,7 +8,7 @@ import DateAndTime from '../../components/DateAndTime';
 import TextInputField from '../../components/TextInputField';
 import axios from 'axios';
 // import {useNavigation} from '@react-navigation/native';
-import { storeUserCredentials, getUserCredentials } from '../../StoreData/Storage';
+import {  getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
@@ -24,7 +24,20 @@ const SearchWorkOrderRequest = ({navigation}) => {
     const [dateFrom, setDateFrom] = useState('');
     const [dateTo, setDateTo] = useState('');
     const [requestNumber, setRequestNumber] = useState('');
+    const [orgId, setOrgId]   = useState('');
     
+    useEffect(() => {
+      const getOrgID = async () => {
+        const orgIDData = await getOrgId();
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
+        if (orgIDData) {
+          setOrgId(orgID);
+        }
+      };
+      getOrgID();
+    }, []);
+
     const handleAssetType = (option) => {
       setAssetType(option.MEANING);
     };
@@ -61,12 +74,9 @@ const SearchWorkOrderRequest = ({navigation}) => {
       setIsloading(true);
       const baseURL = await AsyncStorage.getItem('instance_url');
       const credentials = await getUserCredentials();
-      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-      const getOrgID = await getOrgId();
-      const orgIDString = JSON.parse(getOrgID.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
+      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);     
       try{
-        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgID}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
         console.log("Work Order Request URL =====> ", webserviceURL);
         const response = await axios.get(webserviceURL,
           {
@@ -103,7 +113,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleSelectDepartment}
             endPoint={"/workReq/assigned_dep/"}
             responseKey = {"ASSIGNED_DEP"}
-            OrgId = {"?P_ORGANIZATION_ID=366&P_DEPARTMENT="}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
           />
           <SelectBox   
             value={assetGroup}
@@ -111,7 +121,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetGroup} 
             endPoint={"/workOrder/get_asset_group/"}
             responseKey = {"GET_ASSET_GROUP"}
-            OrgId = {"?P_ORGANIZATION_ID=366&P_ASSET_GROUP="}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
             //isRequired="Required"
           />
           <SelectBox   
@@ -120,7 +130,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetNumber} 
             endPoint={"/workReq/asset_number/"}
             responseKey = {"ASSET_NUMBER"}
-            OrgId = {"?P_ORGANIZATION_ID=366&P_ASSET_NUMBER="}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
           />
 
           <DateAndTime
