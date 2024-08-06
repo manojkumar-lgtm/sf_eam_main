@@ -5,21 +5,20 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import Colors from '../../constants/Colors';
-import {useTranslation} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
-import {fontScale, hp} from '../../constants/Styles';
+import { fontScale, hp } from '../../constants/Styles';
+import { ToastError } from '../../utils/Utils';
 
-
-const OperationResult = ({navigation,route}) => {
-  const {t, i18n} = useTranslation();
-  //const WorkOrderDetails = route.params.data;
-
+const OperationResult = ({ navigation, route }) => {
+  const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [docName, setDocName] = useState('');
+
   const getCurrentTime = () => {
     const now = new Date();
     const hours = now.getHours();
@@ -33,23 +32,18 @@ const OperationResult = ({navigation,route}) => {
   };
 
   useEffect(() => {
-    // Update the time every second
     const intervalId = setInterval(() => {
       getCurrentTime();
     }, 1000);
-
-    // Cleanup the interval when the component unmounts
     return () => clearInterval(intervalId);
   }, []);
   const GoToAddMaterial = () => {
     navigation.navigate('Work Order Add Material');
-    console.log('goes');
   };
   const closeModal = () => {
     setModalVisible(false);
   };
   const EditIconClick = () => {
-    console.log('I am clicked Edit Icon');
   };
   const selectDoc = async () => {
     try {
@@ -61,19 +55,16 @@ const OperationResult = ({navigation,route}) => {
       const doc = await DocumentPicker.pick({
         type: [DocumentPicker.types.pdf, DocumentPicker.types.allFiles],
       });
-      console.log('doc', doc, doc[0].name);
       setDocName(doc[0].name);
     } catch (err) {
-      if (DocumentPicker.isCancel(err))
-        console.log('User cancelled the upload', err);
-      else console.log(err);
+      ToastError("Error", err);
     }
   };
 
   return (
     <View style={styles.container}>
-    <View>
-    <View style={styles.textContainer}>
+      <View>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Work Order')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
@@ -81,49 +72,43 @@ const OperationResult = ({navigation,route}) => {
           <Text style={styles.textTitle}>{t('Asset Number')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
-        <View style={{alignSelf: 'flex-end'}}>
-        <TouchableOpacity onPress={EditIconClick}>
-          <SeparateEditIcon />
-        </TouchableOpacity>
-      </View>
-       <View style={styles.textContainer}>
+        <View style={{ alignSelf: 'flex-end' }}>
+          <TouchableOpacity onPress={EditIconClick}>
+            <SeparateEditIcon />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Department')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
-       <View style={styles.textContainer}>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Description')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
-       <View style={styles.textContainer}>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Scheduled Start Date')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
-       <View style={styles.textContainer}>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Status')}</Text>
           <Text style={styles.textValue}>WorkOrder</Text>
         </View>
-
-     
-
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}> {t('Department')}</Text>
-        <Text style={styles.textValue}>WorkOrderDetails</Text>
-      </View>
-P
-    
-
-      <View style={{flexDirection: 'row', gap: 10}}>
-        <TouchableOpacity onPress={selectDoc}>
-          <SeparateAttachmentIcon />
-        </TouchableOpacity>
-        <View style={{marginTop: hp(5.5)}}>
-          <Text
-            style={{fontSize: fontScale(10), color: '#008AA9', flexShrink: 1}}>
-            {docName}
-          </Text>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}> {t('Department')}</Text>
+          <Text style={styles.textValue}>WorkOrderDetails</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <TouchableOpacity onPress={selectDoc}>
+            <SeparateAttachmentIcon />
+          </TouchableOpacity>
+          <View style={{ marginTop: hp(5.5) }}>
+            <Text
+              style={{ fontSize: fontScale(10), color: '#008AA9', flexShrink: 1 }}>
+              {docName}
+            </Text>
+          </View>
         </View>
       </View>
-    </View>
 
       {/* <View
         style={{
@@ -195,9 +180,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  textContainer: {flexDirection: 'row', flexGrow: 1, marginVertical: 3},
-  textTitle: {fontSize: fontScale(12), color: '#000000', width: '45%'},
-  textValue: {fontSize: fontScale(12), color: '#000000', width: '55%'},
+  textContainer: { flexDirection: 'row', flexGrow: 1, marginVertical: 3 },
+  textTitle: { fontSize: fontScale(12), color: '#000000', width: '45%' },
+  textValue: { fontSize: fontScale(12), color: '#000000', width: '55%' },
 });
 
 export default OperationResult;

@@ -7,15 +7,12 @@ import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import TextInputField from '../../components/TextInputField';
 import axios from 'axios';
-// import {useNavigation} from '@react-navigation/native';
 import {  getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
-
 const SearchWorkOrderRequest = ({navigation}) => {
-  // const navigation = useNavigation();
     const {t, i18n} = useTranslation();
     const [loading, setIsloading] = useState(false);
     const [assetType, setAssetType] = useState('');
@@ -42,45 +39,34 @@ const SearchWorkOrderRequest = ({navigation}) => {
     const handleAssetType = (option) => {
       setAssetType(option.MEANING);
     };
-  
     const handleSelectDepartment = (option) => {
       setDepartment(option.DEPARTMENT_CODE);
     };
-
     const handleAssetGroup = (option) => {    
       setAssetGroup(option.SEGMENT1);
     };
-
     const handleAssetNumber = (option) => {  
       setAssetNumber(option.INSTANCE_NUMBER);
     };
-
     const handleDateFrom = date => {  
       setDateFrom(date);
     };
-
     const handleDateTo = date => {  
       setDateTo(date);
     };
-
     const handleRequestNumber = requestNumber => {
       setRequestNumber(requestNumber);
-    }
-
+    };
     const handleCancelButton = () => {
       navigation.navigate('Search Work Order');
-    }
-
+    };
     const getWorkOrderResults = async() => {
       setIsloading(true);
       const baseURL = await AsyncStorage.getItem('instance_url');
       const credentials = await getUserCredentials();
       const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);     
-      try{
-        //?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}
-      // ?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=Capital&P_DEPARTMENT_CODE=ENDO DIAB&P_ASSET_NUMBER=THAG00707&P_REPORTED_DATE=&P_EXP_RESOLUTION_DATE=&P_REQUEST_NUMBER=4325121
-        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=3201&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
-        console.log("Work Order Request URL =====> ", webserviceURL);
+      try{    
+        const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
         const response = await axios.get(webserviceURL,
           {
             headers:{
@@ -119,7 +105,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleSelectDepartment}
             endPoint={"/workReq/assigned_dep/"}
             responseKey = {"ASSIGNED_DEP"}
-            OrgId = {`?P_ORGANIZATION_ID=3201&P_DEPARTMENT=`}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
           />
           <SelectBox   
             value={assetGroup}
@@ -127,7 +113,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetGroup} 
             endPoint={"/workOrder/get_asset_group/"}
             responseKey = {"GET_ASSET_GROUP"}
-            OrgId = {`?P_ORGANIZATION_ID=3201&P_ASSET_GROUP=`}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
             //isRequired="Required"
           />
           <SelectBox   
@@ -136,7 +122,7 @@ const SearchWorkOrderRequest = ({navigation}) => {
             onSelect={handleAssetNumber} 
             endPoint={"/workReq/asset_number/"}
             responseKey = {"ASSET_NUMBER"}
-            OrgId = {`?P_ORGANIZATION_ID=3201&P_ASSET_NUMBER=`}
+            OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
           />
 
           <DateAndTime
@@ -154,7 +140,6 @@ const SearchWorkOrderRequest = ({navigation}) => {
             label={t("Request Number")} 
             onChangeText={handleRequestNumber}
           />     
-
           <View style={{flexDirection: 'row',justifyContent:'space-around',marginTop:20}}>
               <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={getWorkOrderResults}/>
             <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton}/>

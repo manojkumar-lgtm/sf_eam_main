@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import TextInputField from '../../components/TextInputField';
@@ -13,6 +13,7 @@ import { getUserCredentials,  getUserId,getOrgId } from '../../StoreData/Storage
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
+
 const WorkOrderCompletion = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const [actualStartDateTime, setActualStartDateTime] = useState('');
@@ -22,6 +23,7 @@ const WorkOrderCompletion = ({ navigation }) => {
   const [satisfactionComments, setSatisfactionComments] = useState('');
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId]   = useState('');
+  const [entityId, setEntityId] =useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -52,17 +54,15 @@ const WorkOrderCompletion = ({ navigation }) => {
   };
   const handleSubmit = async () => {
     setIsloading(true);
-    // api integrate
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const userId = await getUserId();
-    console.log('userId',userId)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "XX_COMPLET_WO_Input": {
         "InputParameters": {
           "P_USER_ID": userId.userID,
-          "P_WIP_ENTITY_ID": 601965,
+          "P_WIP_ENTITY_ID": entityId,
           "P_CONTEXT_VALUE": contextValue,
           "P_COMMENTS": satisfactionComments,
           "P_ORGANIZATION_ID": orgId,
@@ -72,9 +72,7 @@ const WorkOrderCompletion = ({ navigation }) => {
         }
       }
     }
-    console.log("Payload ===******> ", payload, `${baseURL}/woCompleted/xx_complet_wo/`);
     try {
-      console.log("Inside Try ===> ");
       const response = await axios.post(`${baseURL}woCompleted/xx_complet_wo/`,
         payload, {
         headers: {
@@ -83,7 +81,6 @@ const WorkOrderCompletion = ({ navigation }) => {
         },
 
       });
-      console.log(' Wo Completion response =====>', response, response.data);
       if (response.status === 200) {
         const { X_ERR_MESG } = response.data.OutputParameters;
         if (X_ERR_MESG)

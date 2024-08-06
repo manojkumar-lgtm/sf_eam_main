@@ -248,7 +248,6 @@ const SelectBox = ({
   };
 
   const parseResponse = (response) => {
-    // console.log("parseResponse========> ",response);
     if(responseKey === "ASSET_TYPE" || responseKey === "LIST_OF_FIRM" || responseKey === "SHUTDOWN_TYPE" || responseKey ==="LIST_OF_ITEM_TYPE") {
       return response.map(item => {
         const column = item.Column;

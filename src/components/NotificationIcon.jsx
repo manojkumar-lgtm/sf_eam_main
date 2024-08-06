@@ -1,17 +1,16 @@
 import { View, Text, TouchableOpacity } from 'react-native'
-import React,{useState} from 'react'
+import React,{useState,useEffect} from 'react'
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import CustomProgressBar from './CustomProgressBar';
 import Colors from '../constants/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials } from '../StoreData/Storage';
+import { getUserCredentials,} from '../StoreData/Storage';
 import { ToastError } from '../utils/Utils';
 const NotificationIcon = (props) => {
   const navigation = useNavigation();
-  const [loading, setIsloading] = useState(false);
- 
+  const [loading, setIsloading] = useState(false);     
   const getNotification = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -27,15 +26,12 @@ const NotificationIcon = (props) => {
         }
       )
       const Data = response.data;
-      console.log('Notification Data', Data)
       setIsloading(false);
       navigation.navigate('Notifications',{Data});
     }
-
     catch (error) {
       setIsloading(false);
       ToastError("Error", error);
-      // console.log('response catch', error)
     }
   };
   return (

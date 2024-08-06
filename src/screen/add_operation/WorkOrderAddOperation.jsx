@@ -9,21 +9,20 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { storeUserCredentials, getUserCredentials, getOrgId,getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
 const WorkOrderAddOperation = ({ navigation }) => {
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
-  // const [workOrder, setWorkOrder] = useState(null);
   const [operation, setOperation] = useState('');
   const [description, setDescription] = useState('');
   const [department, setDepartment] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [resourceSequence, setResourceSequence] = useState('');
   const [resource, setResource] = useState('');
-  const [resourceCode, setResourceCode] = useState('');
+  const [resourceId, setResourceId] = useState('');
   const [numberOfHours, setNumberOfHours] = useState('');
   const [numberOfEmployee, setNumberOfEmployee] = useState('');
   const [personOrEquipment, setPersonOrEquipment] = useState('');
@@ -34,6 +33,10 @@ const WorkOrderAddOperation = ({ navigation }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [orgId, setOrgId] = useState('');
   const [userId, setUserId] = useState('');
+  const [loading, setIsloading] = useState(false);
+  const [entityId, setEntityId] = useState('');
+  const [operationSequenceNumber, setOperationSequenceNumber] = useState('');
+
 
   useEffect(() => {
     navigation.setOptions({
@@ -49,11 +52,10 @@ const WorkOrderAddOperation = ({ navigation }) => {
         setOrgId(orgID);
       }
     };
-    const getUserID = async()=>{
+    const getUserID = async () => {
       const userIdData = await getUserId();
-      const getUserId = userIdData.userID;
-      if(userIdData)
-      {setUserId(getUserId);}
+      const getUserID = userIdData.userID;
+      if (userIdData) { setUserId(getUserID); }
     }
     getOrgID();
     getUserID();
@@ -74,6 +76,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
   };
   const handleResource = (option) => {
     setResource(option.RESOURCE_CODE);
+    setResourceId(option.RESOURCE_ID);
   };
   const handleNumberOfHours = (value) => {
     setNumberOfHours(value);
@@ -98,34 +101,31 @@ const WorkOrderAddOperation = ({ navigation }) => {
   };
 
   const handleAdd = async () => {
-    console.log("HandleCreateWorkOrder ===> ");
-    // api integrate
+    setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "XX_CREATE_OPERATION_Input": {
         "InputParameters": {
-          "P_WIP_ENTITY_ID": 800125,
+          "P_WIP_ENTITY_ID": entityId,
           "P_ORG_ID": orgId,
           "P_DESCRIPTION": description,
           "P_USER_ID": userId,
           "P_DEPARTMENT_ID": departmentId,
           "P_RESOURCE_SEQ": resourceSequence,
-          "P_RESOURCE_ID": 5019,
+          "P_RESOURCE_ID": resourceId, 
           "P_EMPLOYEE": numberOfEmployee,
           "P_HOURS": numberOfHours,
           "P_PERSON_EQU": personOrEquipment,
-          "P_OP_SEQ_NUMBER": 70,
+          "P_OP_SEQ_NUMBER": operationSequenceNumber,
           "P_LONG_DESCRIPTION": longDescription,
           "P_START_DATE": startTime,
           "P_COMPLETION_DATE": endTime
         }
       }
     };
-    console.log("Payload ===******> ", payload, `${baseURL}/woOpraction/xx_create_operation/`);
     try {
-      console.log("Inside Try ===> ");
       const response = await axios.post(`${baseURL}/woOpraction/xx_create_operation/`,
         payload, {
         headers: {
@@ -134,17 +134,16 @@ const WorkOrderAddOperation = ({ navigation }) => {
         },
 
       });
-      console.log('response =====>***', response, response.data);
+      setIsloading(false);
     } catch (error) {
-      console.log('Error =====>', error);
-      //  Alert.alert('Error', 'Something went wrong');
+      setIsloading(false);
+      ToastError("Error", error);
     }
   };
 
   const handleCancelButton = () => {
-    // cancel button 
-  }
 
+  };
   const RenderPageContent = page => {
     switch (page) {
       case 1:
@@ -159,15 +158,11 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Operation')}
               onChangeText={handleOperation}
             />
-
             <TextInputField
               value={description}
               label={t('Description')}
               onChangeText={handleDescription}
             />
-
-
-
             <SelectBox
               value={department}
               label={t('Department')}
@@ -176,7 +171,6 @@ const WorkOrderAddOperation = ({ navigation }) => {
               responseKey={'ASSIGNED_DEP'}
               OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
             // isRequired="Required"
-
             />
             <TextInputField
               value={resourceSequence}
@@ -202,7 +196,6 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Number of Employee')}
               onChangeText={handleNumberOfEmployee}
             />
-
             <SelectBox
               value={personOrEquipment}
               label={t('Person Or Equipment')}
@@ -210,7 +203,6 @@ const WorkOrderAddOperation = ({ navigation }) => {
               endPoint={'/woOpraction/list_of_equipment/'}
               responseKey={'LIST_OF_EQUIPMENT'}
             //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
-
             />
           </ScrollView>
         );
@@ -226,8 +218,6 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Start Time')}
               onChangeText={handleStartTime}
             />
-
-
             <TextInputField
               value={endTime}
               label={t('End Time')}
@@ -243,12 +233,10 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Long Description')}
               onChangeText={handleLongDescription}
             />
-
             <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-between' }}>
               <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
             </View>
-
           </ScrollView>
         );
       default:
@@ -261,6 +249,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
+      <CustomProgressBar visible={loading} />
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage > 1 && (
@@ -269,9 +258,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
             style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
           </TouchableOpacity>
-
         )}
-
         {currentPage < 2 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage + 1)}
@@ -280,7 +267,6 @@ const WorkOrderAddOperation = ({ navigation }) => {
           </TouchableOpacity>
         )}
       </View>
-
     </View>
   );
 };

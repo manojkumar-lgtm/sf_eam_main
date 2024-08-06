@@ -13,13 +13,10 @@ import { setLocalVariable, } from '../../StoreData/Storage';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import CustomSwitch from '../../components/CustomSwitch';
-
 import { getResponsibilityData, getIsResetResponsibility, storeIsResetResponsibility, } from '../../StoreData/Storage';
-
 
 const InstanceDetails = ({ navigation, route }) => {
   const { t, i18n } = useTranslation();
-
   const [urlInput, setUrlInput] = useState(route.params.baseURL);
   const [loading, setIsloading] = useState(false);
   const [isSwitchOn, setIsSwitchOn] = useState(false);
@@ -35,44 +32,18 @@ const InstanceDetails = ({ navigation, route }) => {
       }
       console.log('Initial getIsResetON/Off', storedValue);
     };
-
     initializeSwitchState();
   }, []);
 
   const onToggleSwitch = async (value) => {
     setIsSwitchOn(value);
-    console.log('value', value);
     await storeIsResetResponsibility(value.toString());
     const getIsResetResponse = await getIsResetResponsibility();
     console.log('getIsResetON/Off New', getIsResetResponse);
   };
-
-  // useEffect(() => {
-  //   const initializeSwitchState = async () => {
-  //     await storeIsResetResponsibility(isSwitchOn.toString());
-  //     setIsSwitchOn(false);
-  //     const getIsResetResponse = await getIsResetResponsibility();
-  //     console.log('getIsResetON/Off', getIsResetResponse);
-  //     // setStoreSwitchOn(getIsResetResponse);
-  //   };
-
-  //   if (isFocused) {
-  //     initializeSwitchState();
-  //   }
-  // }, [isFocused]);
-  // const onToggleSwitch = async (value) => {
-  //   setIsSwitchOn(value);
-  //   console.log('value', value)
-  //   await storeIsResetResponsibility(value.toString());
-  //   const getIsResetResponseNew = await getIsResetResponsibility();
-  //   console.log('getIsResetON/Off New', getIsResetResponseNew);
-  //   // setStoreSwitchOn(getIsResetResponseNew)
-  //   // setIsSwitchOn(true)
-
-  // };
   const GoBackToLoginPage = () => {
     navigation.navigate('LoginPage')
-  }
+  };
   const handleSetURL = async () => {
     setIsloading(true);
     if (urlInput) {
@@ -84,12 +55,11 @@ const InstanceDetails = ({ navigation, route }) => {
       setIsloading(false);
       ToastError('Please enter a valid URL');
     }
-  }
+  };
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <Image source={images.loginLogo} style={styles.logo} />
-
       <View style={styles.switchContainer}>
         <Text style={styles.switchText}>Reset Default Responsibility</Text>
         <CustomSwitch
@@ -100,14 +70,11 @@ const InstanceDetails = ({ navigation, route }) => {
           }}
         />
       </View>
-
       <TextInputField
         label={t('Instance URL')}
         value={urlInput}
         onChangeText={setUrlInput}
       />
-
-
       <TouchableOpacity onPress={handleSetURL}>
         <Button
           mode="contained"
@@ -120,7 +87,6 @@ const InstanceDetails = ({ navigation, route }) => {
           </Text>
         </Button>
       </TouchableOpacity>
-
       <TouchableOpacity onPress={GoBackToLoginPage} style={{ alignSelf: i18n.language === 'en' ? 'flex-start' : 'flex-end', marginTop: hp(22) }}>
         <Icon name={i18n.language === 'en' ? 'arrow-back' : 'arrow-forward'} size={wp(8)} color={Colors.BlueLagoon} />
       </TouchableOpacity>

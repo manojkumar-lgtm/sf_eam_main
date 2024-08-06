@@ -4,68 +4,65 @@ import Colors from '../../constants/Colors'
 import { fontScale } from '../../constants/Styles'
 import { useTranslation } from 'react-i18next'
 
-const WorkOrderResult = ({route}) => {
-    const {t, i18n} = useTranslation();
-    const WorkOrderDetails = route.params.data;
-  //  console.log('WorkOrder Details',route.params.data)
-  
+const WorkOrderResult = ({ route }) => {
+  const { t, i18n } = useTranslation();
+  const WorkOrderDetails = route.params.data;
 
   return (
     <View style={styles.container}>
-    {/* {WorkOrderDetails.MEANING}  */}
-       <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Work Order')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_NAME}</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Work Order Id')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_ID}</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Asset Number')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.ASSET_NUMBER}</Text>
-        </View>
-       <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Department')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.OWNING_DEPARTMENT}</Text>
-        </View>
-       <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Description')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.DESCRIPTION}</Text>
-        </View>
-       <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Asset Group')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.ASSET_GROUP}</Text>
-        </View>
-       <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Status')}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails.STATUS}</Text>
-        </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Work Order')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_NAME}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Work Order Id')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_ID}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Asset Number')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.ASSET_NUMBER}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Department')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.OWNING_DEPARTMENT}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Description')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.DESCRIPTION}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Asset Group')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.ASSET_GROUP}</Text>
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Status')}</Text>
+        <Text style={styles.textValue}>{WorkOrderDetails.STATUS}</Text>
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-    container:{
-        flex:1,
-        backgroundColor:Colors.white,
-        padding:20
-    },
-    textContainer: {flexDirection: 'row', justifyContent: 'space-between',marginVertical:5},
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    padding: 20
+  },
+  textContainer: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 5 },
 
-    textTitle: {
-        fontSize: fontScale(12),
-        color: Colors.Black,
-        width: '50%',
-        fontFamily: 'Mulish-Bold',
-      },
-      textValue: {
-        fontSize: fontScale(12),
-        color: Colors.Black,
-        width: '50%',
-        textAlign:'left',
-        fontFamily: 'Mulish-Bold',
-      },
+  textTitle: {
+    fontSize: fontScale(12),
+    color: Colors.Black,
+    width: '50%',
+    fontFamily: 'Mulish-Bold',
+  },
+  textValue: {
+    fontSize: fontScale(12),
+    color: Colors.Black,
+    width: '50%',
+    textAlign: 'left',
+    fontFamily: 'Mulish-Bold',
+  },
 })
 
 export default WorkOrderResult;

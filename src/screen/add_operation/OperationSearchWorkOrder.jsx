@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from 'react-native'
 import React, { useState,useEffect } from 'react'
-import { useSSR, useTranslation } from 'react-i18next';
+import {  useTranslation } from 'react-i18next';
 import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import DateAndTime from '../../components/DateAndTime';
@@ -57,14 +57,12 @@ const OperationSearchWorkOrder = ({ navigation }) => {
     setStatus(option.MEANING);
   };
   const handleOperationSearch = async() => {
-    console.log('search click ')
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try{
-      
-       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=04-42058`,
+       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`,
         {
           headers:{
             'Authorization': authHeader,
@@ -73,22 +71,20 @@ const OperationSearchWorkOrder = ({ navigation }) => {
         }       
       )
       const Data = response.data;
-      console.log('operation data',Data)
       setIsloading(false);
       navigation.navigate('Operation Order Result',{Data});
     }
      catch (error){
       setIsloading(false);
       ToastError("Error", error);
-      // console.log('response catch', error)
      }
   };
   const handleCancel =()=>{
     navigation.navigate('Menu')
-  }
+  };
   const handleAddOperation =()=>{
     navigation.navigate('Work Order Add Operation');
-  }
+  };
   return (
     <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
       <CustomProgressBar visible={loading}/>
@@ -136,8 +132,6 @@ const OperationSearchWorkOrder = ({ navigation }) => {
               endPoint={'/workReq/list_of_status/'}
               responseKey={'LIST_OF_STATUS'}
             />
-
-   
         <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
           <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleOperationSearch} />
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel}/>
@@ -147,9 +141,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
       <Icon name = "pluscircle" size ={50} style ={{alignSelf:"flex-end",marginRight:hp(3),marginTop:hp(3),marginBottom:hp(2)}} color={'#008AA9'} />
       </TouchableOpacity>
         </View>
-       
       </View>
-      {/* </ScrollView> */}
     </View>
   )
 }

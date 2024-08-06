@@ -7,21 +7,16 @@ import Colors from '../constants/Colors';
 import {hp} from '../constants/Styles';
 
 const DateAndTime = ({label, Required = false, onSelect,value}) => {
- // console.log('date and time',value)
-   
   const [text, setText] = useState('');
-
   const [show, setShow] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [description, setDescription] = useState('');
   const handleDescriptionChange = (text) => {
     setDescription(text);
   };
-
   const showDatepicker = () => {
     setShow(true);
   };
-
   const onChange = (event, date) => {
     if (event.type === 'set') {
       setSelectedDate(date || selectedDate);
@@ -30,7 +25,6 @@ const DateAndTime = ({label, Required = false, onSelect,value}) => {
     }
     setShow(false);
   };
-
   return (
     <View>
       {show && (

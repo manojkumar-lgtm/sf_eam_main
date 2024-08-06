@@ -16,7 +16,7 @@ import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, storeUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials,  getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
@@ -46,6 +46,8 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   const [comment, setComment] = useState('');
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
+  const [operationSequenceNumber,setOperationSequenceNumber]= useState('');
+  const [entityId, setEntityId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -69,8 +71,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   const handleItemType = (option) => {
     setItemType(option);
-    console.log('optoin', option)
-
   };
   const handleLineType = (value) => {
     setLineType(value);
@@ -127,8 +127,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
   };
   const handleAdd = async () => {
     setIsloading(true);
-    // api integrate
-    setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -137,32 +135,18 @@ const WorkOrderAddMaterial = ({ navigation }) => {
         "InputParameters": {
           "P_INVENTORY_ITEM_ID": itemId,
           "P_REQUIRED_QUANTITY": quantityAmount,
-          "P_OPERATION_SEQ_NUM": 10,
-          "P_WIP_ENTITY_ID": 4565439,
+          "P_OPERATION_SEQ_NUM": operationSequenceNumber,//need to get value
+          "P_WIP_ENTITY_ID": entityId,  //need to get value
           "P_ITEM_TYPE": itemType,
           "P_REQ_DATE": requiredDate,
           "P_SUBINV": subinventory,
           "P_LOCATOR_ID": locatorId,
           "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial,
           "P_COMMENTS": comment
-          //Sample Text Data Payload
-          // "P_INVENTORY_ITEM_ID": 17101,
-          // "P_REQUIRED_QUANTITY": 1,
-          // "P_OPERATION_SEQ_NUM": 10,
-          // "P_WIP_ENTITY_ID": 4565441,
-          // "P_ITEM_TYPE": 1,
-          // "P_REQ_DATE": "28-07-2024",
-          // "P_SUBINV": "",
-          // "P_LOCATOR_ID": "",
-          // "P_AUTO_REQUEST_MATERIAL": "",
-          // "P_COMMENTS": "TEST"
-
         }
       }
     }
-    console.log("Payload ===******> ", payload, `${baseURL}/woMaterial/xx_add_material/`);
     try {
-      console.log("Inside Try ===> ");
       const response = await axios.post(`${baseURL}/woMaterial/xx_add_material/`,
         payload, {
         headers: {
@@ -171,7 +155,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
         },
 
       });
-      console.log(' Add Material response =====>***', response, response.data);
       setIsloading(false);
     } catch (error) {
       setIsloading(false);

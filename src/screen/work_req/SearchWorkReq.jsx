@@ -53,7 +53,7 @@ const SearchWorkReq = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <TextInputField label={t('Request Number')} onChangeText={value => ''} />
+      <TextInputField label={t('Request Number')} onChangeText={()=>handleReqNum()} />
       <SelectBox
         value={status}
         label={t('Status')}

@@ -8,16 +8,13 @@ import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
 import Colors from '../../constants/Colors';
 import { fontScale, hp } from '../../constants/Styles';
-// import {useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials,getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
-
 const SearchWorkOrder = ({navigation, route}) => {
-  // const navigation = useNavigation();
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [workOrder, setWorkOrder] = useState('');
@@ -30,7 +27,6 @@ const SearchWorkOrder = ({navigation, route}) => {
   const [orgId, setOrgId]   = useState('');
 
   useEffect(() => {
-    console.log("ROUTE =====> ", route.params);
     setFromWorkOrder(route.params === "FROM_WORK_ORDER");
   }, []);
 
@@ -51,7 +47,6 @@ const SearchWorkOrder = ({navigation, route}) => {
   };
 
   const handleSelectAssetNumber = option => {
-    // console.log("OPTIONS  ======>   ",option);
     setAssetNumber(option.INSTANCE_NUMBER);
   };
 
@@ -72,19 +67,14 @@ const SearchWorkOrder = ({navigation, route}) => {
   };
 
   const loadWorkOrderRequestSearchScreen = () => {
-    // navigation.navigate('Request');
     navigation.navigate('Search Request');
   };
-
   const GoToCreateWorkOrderPage = () => {
     navigation.navigate('Create Work Order');
-    console.log('goes');
   };
-
   const handleCancelButton = () => {
     navigation.navigate('Menu');
-  }
-
+  };
   const getSearchWorkOrder = async() => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -100,21 +90,13 @@ const SearchWorkOrder = ({navigation, route}) => {
         }       
       )
       const Data = response.data;
-      console.log('data work order',Data)
-
       setIsloading(false);
       navigation.navigate('Work Orders',{Data});
-    
     }
-    
      catch (error){
       setIsloading(false);
       ToastError("Error", error);
-      // console.log('response catch', error)
-
-
      }
-   
   };
   return (
     <View style={styles.container}>
@@ -124,7 +106,6 @@ const SearchWorkOrder = ({navigation, route}) => {
         value={workOrder}
         onChangeText={handleInputWorkOrder}
       />
-
       <SelectBox
         label={t('Asset Number')}
         value={assetNumber}
@@ -133,17 +114,14 @@ const SearchWorkOrder = ({navigation, route}) => {
         responseKey={'ASSET_NUMBER'}
         OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
       />
-
       <DateAndTime
         label={t('Start Date From')}
         onSelect={handleInputDateFrom}
       />
-
       <DateAndTime 
         label={t('To')} 
         onSelect={handleInputDateTo} 
       />
-
       <SelectBox
         label={t('Department')}
         value={department}
@@ -152,7 +130,6 @@ const SearchWorkOrder = ({navigation, route}) => {
         responseKey={'ASSIGNED_DEP'}
         OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
       />
-
       <SelectBox
         value={status}
         label={t('Status')}
@@ -161,7 +138,6 @@ const SearchWorkOrder = ({navigation, route}) => {
         responseKey={'LIST_OF_STATUS'}
         // OrgId={'?P_MEANING='}
       />
-
       <View
         style={{
           flexDirection: 'row',
@@ -179,7 +155,6 @@ const SearchWorkOrder = ({navigation, route}) => {
           onPress={handleCancelButton}
         />
       </View>
-
       {fromWorkOrder && (
         <View style={styles.bottomView}>
           <TouchableOpacity

@@ -6,7 +6,7 @@ import {
     Modal,
     TouchableOpacity,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
 import { Card, RadioButton } from 'react-native-paper';
@@ -16,7 +16,7 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,} from '../../StoreData/Storage';
+import { getUserCredentials, getPersonId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
@@ -24,14 +24,28 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 const ReassignModal = (props) => {
     const NotificationDetails = props.Data;
     const NoteData = props.Note;
-    console.log('NoteData',NoteData)
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [assignFirst, setAssignFirst] = useState('');
     const [assignSecond, setAssignSecond] = useState('');
     const [value, setValue] = useState('');
     const [comment, setComments] = useState('');
+    const [personId, setPersonId] = useState('');
     const { t, i18n } = useTranslation();
+    const [notes, setNotes] = useState('');
+    const [action ,setAction] = useState('');
+
+    useEffect(() => {
+        const getPersonID = async () => {
+            const personIDData = await getPersonId();
+            if (personIDData) {
+                setPersonId(personIDData.personID);
+            }
+        };
+        getPersonID();
+    }, []);
+
+
     const handleFirstAssign = (option) => {
         setAssignFirst(option);
     };
@@ -43,20 +57,18 @@ const ReassignModal = (props) => {
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-        const NotificationId = NotificationDetails.NOTIFICATION_ID
+        const NotificationId = NotificationDetails.NOTIFICATION_ID;
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
-                    "p_person_id": "",
-                    "p_action": "",
+                    "p_person_id": personId,
+                    "p_action": action,  // this action Goes Accept/ Reject when button (Accept/Reject ) onClick
                     "p_notification_id": NotificationId,
-                    "p_notes": ""
+                    "p_notes": notes
                 }
             }
         }
-        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/approve_reject_notif/`);
         try {
-            console.log("Inside Try ===> ");
             const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
                 payload, {
                 headers: {//
@@ -65,7 +77,8 @@ const ReassignModal = (props) => {
                 },
 
             });
-            console.log('Approve response =====>***', response);
+
+            //Response will use 
             setIsloading(false);
         } catch (error) {
             setIsloading(false);
@@ -83,16 +96,14 @@ const ReassignModal = (props) => {
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
-                    "p_person_id": "",
-                    "p_action": "",
+                    "p_person_id": personId,
+                    "p_action": action,  // this action Goes Accept/ Reject when button (Accept/Reject ) onClick
                     "p_notification_id": NotificationId,
-                    "p_notes": ""
+                    "p_notes": notes
                 }
             }
         }
-        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/approve_reject_notif/`);
         try {
-            console.log("Inside Try ===> ");
             const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
                 payload, {
                 headers: {//
@@ -101,7 +112,6 @@ const ReassignModal = (props) => {
                 },
 
             });
-            console.log('Reject response =====>***', response);
             setIsloading(false);
         } catch (error) {
             setIsloading(false);
@@ -115,7 +125,6 @@ const ReassignModal = (props) => {
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-        console.log('AssignData', NotificationDetails)
         const NotificationId = NotificationDetails.NOTIFICATION_ID
         const payload = {
             "REASSIGN_NOTIF_Output": {
@@ -124,13 +133,11 @@ const ReassignModal = (props) => {
                     "p_mode": "",
                     "p_new_role": "",
                     "p_comments": "",
-                    "p_person_id": ""
+                    "p_person_id": personId
                 }
             }
         }
-        console.log("Payload ===******> ", payload, `${baseURL}/woNotifications/reassign_notif/`);
         try {
-            console.log("Inside Try ===> ");
             const response = await axios.post(`${baseURL}/woNotifications/reassign_notif/`,
                 payload, {
                 headers: {
@@ -139,13 +146,22 @@ const ReassignModal = (props) => {
                 },
 
             });
-            console.log('response Reassign =====>***', response, response.data);
             setIsloading(false);
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);
         }
     };
+    const handleComments = (value) => {
+        setComments(value);
+    };
+    const handleCancel = () => {
+
+    };
+    const handleSubmit = () => {
+
+    };
+
 
     return (
         <View>
@@ -226,7 +242,7 @@ const ReassignModal = (props) => {
                         right: 15,
                     }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <CommonButton label={t('Approve')} btnField="isNotCancelBtn" onPress={(item) => handleApprove(item,'id')} />
+                        <CommonButton label={t('Approve')} btnField="isNotCancelBtn" onPress={(item) => handleApprove(item, 'id')} />
                         <CommonButton label={t('Reject')} btnField="isNotCancelBtn" onPress={() => handleReject()} />
                     </View>
 

@@ -11,18 +11,17 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { storeUserCredentials, getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import DocsPicker from './DocsPicker';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError } from '../../utils/Utils';
 
 const AddEditWorkOrder = ({ navigation, route }) => {
- // console.log('route from Request Details***', route.params.RequestDetails)
   const fromRequestDetails = route?.params?.RequestDetails || {};
- // console.log('fromRequestDetails', fromRequestDetails.ASSET_NUMBER)
+
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
-  // const [workOrder, setWorkOrder] = useState(null);
   const [planner, setPlanner] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
   const [description, setDescription] = useState('');
@@ -134,7 +133,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     // const formattedDate = `${day}-${month}-${year}`;
     // let reportDate = formattedDate ? formattedDate : StartDate;
     // setStartDate(reportDate);
-    // console.log('date field',startDate)
   };
 
   const handleCompletionDate = date => {
@@ -143,44 +141,20 @@ const AddEditWorkOrder = ({ navigation, route }) => {
 
   const handleCancelButton = () => {
 
-  }
+  };
 
   const HandleCreateWorkOrder = async () => {
-    console.log("HandleCreateWorkOrder ===> ");
     setIsloading(true);
-    // api integrate
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
-      // "XX_CREATE_WO_Input": {
-      //     "InputParameters": {
-      //     "P_ORG_ID": ${orgId},
-      //     "P_ASSET_GROUP_ID": 38,
-      //     "P_ASSET_NUMBER": "0000100-000212",
-      //     "P_USER_NAME": "U2069",
-      //     "P_OWNING_DEPARTMENT": 3,
-      //     "P_CLASS_CODE": "G1010101",
-      //     "P_STATUS_TYPE": 3,
-      //     "P_PRIORITY": 40,
-      //     "P_DESCRIPTION": "TEST API WITH WS",
-      //     "P_ASSET_ACTIVITY_ID": "",
-      //     "P_WORK_ORDER_TYPE": 60,
-      //     "P_PLANNER": "",
-      //     "P_FIRM": "Firm",
-      //     "P_SHUTDOWN_TYPE": "",
-      //     "P_REQUEST": "",
-      //     "P_SCHEDULED_START_DATE": "",
-
-      //   }
-      // } 
-
       "XX_CREATE_WO_Input": {
         "InputParameters": {
           "P_ORG_ID": orgId,
           "P_ASSET_GROUP_ID": assetGroupID,
           "P_ASSET_NUMBER": assetNumber,
-          "P_USER_NAME": "U2069",
+          "P_USER_NAME": credentials.username,
           "P_OWNING_DEPARTMENT": departmentID,
           "P_CLASS_CODE": wipAccount,
           "P_STATUS_TYPE": statusID,
@@ -196,36 +170,32 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       }
     };
-    console.log("Payload ===> ", payload, `${baseURL}/workOrder/xx_create_wo/`);
     try {
-      console.log("Inside Try ===> ");
       const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
         payload, {
         headers: {
           'Authorization': authHeader,
           'Content-Type': 'application/json'
-        },
-
+        }
       });
-      console.log('response =====>', response, response.data);
+      // Response will use in Create Button
       setIsloading(false);
     } catch (error) {
-      console.log('Error =====>', error);
-      //  Alert.alert('Error', 'Something went wrong');
+      setIsloading(false);
+      ToastError("Error", error);
     }
   };
-  //post ws create button onclick Payload
   const HandleAttachment = async () => {
+    setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader =
       "Basic " + btoa(credentials.username + ":" + credentials.password);
-    //[{"fileCopyUri": null, "name": "istockphoto-481846818-1024x1024.jpg", "size": 225625, "type": "image/jpeg", "uri": "content://com.android.providers.media.documents/document/image%3A1000000035"}]   
     const payload = {
       XX_UPLOAD_ATTCHMENT_WO_Input: {
         InputParameters: {
           P_wip_entity_id: "",
-          P_org_id: "",
+          P_org_id: orgId,
           P_url: "",
           P_file_name: docName.name,
           P_user_id: "",
@@ -247,14 +217,14 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           },
         }
       );
-      console.log('Attachment Response ====>', response)
+      setIsloading(false);
       if (response.status === 200) {
       } else {
-        Alert.alert("Error", "Invalid credentials");
+        ToastError("Error", error);
       }
     } catch (error) {
-      console.log("response catch", authHeader);
-      Alert.alert("Error", "Something went wrong");
+      setIsloading(false);
+      ToastError("Error", error);
     }
   };
   const totalPages = 2;
@@ -267,11 +237,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           }}
             showsVerticalScrollIndicator={false}
           >
-            {/* <TextInputField
-              label={t('Work Order')}
-              onChangeText={handleInputWorkOrder}
-              //isRequired = {required}
-            /> */}
             <SelectBox
               value={planner}
               label={t('Planner')}
@@ -295,10 +260,10 @@ const AddEditWorkOrder = ({ navigation, route }) => {
               textInputStyle={{
                 //maxHeight: hp(14),
                 height: height,
-               
-    
+
+
               }}
-            //  numberOfLines={5}
+              //  numberOfLines={5}
               onContentSizeChange={(event) => {
                 setHeight(event.nativeEvent.contentSize.height);
               }}
@@ -339,7 +304,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
               label={t('Scheduled Start Date')}
               // onSelect={}
               onSelect={handleStartDate}
-           // value = {startDate}         
+            // value = {startDate}         
             />
 
             <DateAndTime
@@ -457,9 +422,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}>
-              {/* <TouchableOpacity onPress={HandleCreateWorkOrder}> */}
               <CommonButton onPress={HandleCreateWorkOrder} label={t('Create')} btnField="isNotCancelBtn" />
-              {/* </TouchableOpacity> */}
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
             </View>
           </ScrollView>
@@ -471,14 +434,11 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const GoToPage = page => {
     setCurrentPage(page);
   };
-  // {t('  ')}  i18n.language === 'ar'
   const convertToBlob = async (uri) => {
-    console.log('function call URI =>>', uri)
     // try {
     //   const response = await fetch(uri);
     //   const blob = await response.blob();
     // //  setBlobData(blob);
-    //   console.log('Blob data:', blob);
     // } catch (err) {
     //  // setError('Failed to convert image to Blob');
     //   console.error(err);
@@ -495,10 +455,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       const doc = await DocumentPicker.pick({
         type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
       });
-      console.log('doc =====>', doc, doc, doc[0].name);
       const uri = doc.uri;
       const ConvertURI = convertToBlob(uri);
-      console.log('ConvertedData Blob URI ===>', ConvertURI)
       setDocName(doc);
       //     HandleAttachment();
     } catch (err) {
@@ -509,7 +467,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   };
   return (
     <View style={styles.container}>
-       <CustomProgressBar visible={loading}/>
+      <CustomProgressBar visible={loading} />
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage > 1 && (
@@ -518,9 +476,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
             style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
           </TouchableOpacity>
-
         )}
-
         {currentPage < 2 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage + 1)}
@@ -529,7 +485,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           </TouchableOpacity>
         )}
       </View>
-
     </View>
   );
 };

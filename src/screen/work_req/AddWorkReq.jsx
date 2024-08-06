@@ -9,12 +9,14 @@ import React, { useState,useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
-import DateAndTime from '../../components/DateAndTime';
 import CommonButton from '../../components/CommonButton';
 import { useTranslation } from 'react-i18next';
 import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getOrgId } from '../../StoreData/Storage';
+import { ToastError } from '../../utils/Utils';
+import CustomProgressBar from '../../components/CustomProgressBar';
+
 
 const AddWorkReq = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -39,7 +41,7 @@ const AddWorkReq = ({ navigation }) => {
   const [requestStartDate, setRequestStartDate] = useState('');
   const [requestCompletionDate, setRequestCompletionDate] = useState('');
   const [orgId, setOrgId] = useState('');
-
+	const [loading, setIsloading] = useState(false);
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
@@ -53,7 +55,7 @@ const AddWorkReq = ({ navigation }) => {
   }, []);
 
   const handleRequestNumber = (value) => {
-    setAssetNumber(value);
+    setRequestNumber(value);
   };
   const handleRequester = (value) => {
     setRequester(value);
@@ -67,7 +69,6 @@ const AddWorkReq = ({ navigation }) => {
   const handleTelMobile = (value) => {
     setTelMobile(value);
   };
-
   const handleRequestFor = (option) => {
     setRequestFor(option);
   };
@@ -96,7 +97,6 @@ const AddWorkReq = ({ navigation }) => {
     setWorkRequestTypeFAC(value);
   };
   const handleAssignedDepartment = (option) => {
-    console.log('object')
     setAssignedDepartment(option.DEPARTMENT_CODE);
 
   };
@@ -114,7 +114,12 @@ const AddWorkReq = ({ navigation }) => {
     setRequestCompletionDate(value);
   };
   const handleCreate = () => {
-
+    setIsloading(true);
+    try{}
+    catch (error) {
+      setIsloading(false);
+        ToastError("Error", error);
+      }
   };
   const GoToPage = (page) => {
     setCurrentPage(page);
@@ -189,7 +194,6 @@ const AddWorkReq = ({ navigation }) => {
           }}
             showsVerticalScrollIndicator={false}
           >
-
             <TextInputField
               value={patientOccupancy}
               label={t("Patient Occupancy")}
@@ -278,6 +282,7 @@ const AddWorkReq = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
+      <CustomProgressBar visible={loading}/>
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage === 1 && (
@@ -316,11 +321,7 @@ const AddWorkReq = ({ navigation }) => {
           </TouchableOpacity>
         )}
       </View>
-
     </View>
-
-
-
   )
 };
 
@@ -347,8 +348,7 @@ const styles = StyleSheet.create({
     shadowOffset: {
       width: -5,
       height: -5,
-    },
-
+    }
   },
   arrowContainer: {
     backgroundColor: Colors.BlueLagoon,
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'flex-start',
-  },
+  }
 
 });
 

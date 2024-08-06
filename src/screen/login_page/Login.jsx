@@ -21,52 +21,44 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import {languageChange} from '../../assets/images/SvgImages/ChangeLang';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { storeUserCredentials, getUserCredentials,storeUserId,getUserId,getIsResetResponsibility,getResponsibilityData,getOrgId } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getIsResetResponsibility,getResponsibilityData,getOrgId } from '../../StoreData/Storage';
 
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState('NIKHILESH'); //NIKHILESH
-  const [password, setPassword] = useState('123456'); //123456
+  const [username, setUsername] = useState('U2069'); //NIKHILESH
+  const [password, setPassword] = useState('A12345'); //123456
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
-    // let URL = baseURL;
-    // navigation.navigate('Instance',{URL});
     const baseURL = await AsyncStorage.getItem('instance_url');
     navigation.navigate('Instance',{baseURL});
   };
-
   useEffect(() => {
     getURL();
   }, []);
 
   const getURL = async () => {
     const baseURL = await AsyncStorage.getItem('instance_url');
-    //console.log('baseURL', baseURL);
     if (!baseURL) {
       GoToInstancePage();
-      // navigation.navigate('Instance');
     } else {
       setBaseURL(baseURL);
     }
-  }
-
+  };
   const includesValueInArrays = (data, value) => {
     if (data !== "" && value === '"Maintenance Super User"') {
       return true;
     } else {
       return false;
     }
-  }
-
+  };
   const HandleUserAuth = async () => {
     setIsloading(true);
     await storeUserCredentials(username, password);
     const credentials = await getUserCredentials();
     const defaultIsResetToggle = await getIsResetResponsibility();
     const responsibilitiesData = await getResponsibilityData();
-   console.log('Check both Default and ResponsiblityData',defaultIsResetToggle,responsibilitiesData.data)
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     const payload = {
       "VALIDATE_LOGIN_Input": {
@@ -76,8 +68,6 @@ const LoginPage = ({navigation}) => {
         }
       }
     };
-   // navigation.navigate('Menu');
-   console.log("Payload  ===> ", payload, baseURL);
     try {
       const response = await axios.post(`${baseURL}/userDetails/validate_login/`,
         payload, {
@@ -86,13 +76,12 @@ const LoginPage = ({navigation}) => {
           'Content-Type': 'application/json'
         }
       });
-      console.log("Login Response ==> ", response);
       if (response.status === 200) {
         const { X_RET_STATUS } = response.data.OutputParameters;
         const {X_USER_ID}  = response.data.OutputParameters;
         await storeUserId(X_USER_ID);
-        const GetUserId = await getUserId();
-        console.log('GetUserId =>>>>',GetUserId,GetUserId.userID)
+        const {X_PERSON_ID} = response.data.OutputParameters;
+        await storePersonId(X_PERSON_ID);
         if ("Y" === X_RET_STATUS) {
           if( (defaultIsResetToggle === false)  && responsibilitiesData.data)
           { navigation.navigate('Menu');}
@@ -105,19 +94,15 @@ const LoginPage = ({navigation}) => {
                     'Content-Type': 'application/json'
                   }
                 }
-              );
-             
-              console.log("ResponsiblityResponse ==> ", ResponsiblityResponse);
+              );            
               if (ResponsiblityResponse.status === 200) {
                 const Res = JSON.stringify(ResponsiblityResponse.data);
                 const valueToFind = '"Maintenance Super User"';
                 const isValueIncluded = includesValueInArrays(Res, valueToFind);
-                console.log('Check Response', isValueIncluded);
                 if (isValueIncluded === true) {
                   setIsloading(false);
                  // navigation.navigate('Menu');
                   const Data = ResponsiblityResponse.data;
-                  console.log('Data====>',Data)
                   navigation.navigate('Responsibility',{Data});
                   ToastSuccess("Successfully logged in");
                 } else {
@@ -130,8 +115,6 @@ const LoginPage = ({navigation}) => {
               ToastError('Failed to get user responsibilities');
             }
           }
-         
-          
         } else {
           setIsloading(false);
           ToastError('Error', 'Invalid credentials');
@@ -155,7 +138,6 @@ const LoginPage = ({navigation}) => {
         value={username}
         onChangeText={setUsername}
       />
-
       <TextInputField
         label={t('Password')}
         value={password}
@@ -173,7 +155,6 @@ const LoginPage = ({navigation}) => {
           />
         }
       />
-
       <View>
         <TouchableOpacity
           style={{
@@ -197,15 +178,12 @@ const LoginPage = ({navigation}) => {
           <SvgXml xml={languageChange} width={wp(7)} height={wp(7)} />
         </TouchableOpacity>
       </View>
-
       <Text style={styles.loginPageLabel}>Enterprise Asset Management</Text>
-
       <TouchableOpacity
         style={{alignSelf: 'flex-end', marginTop: hp(4.5)}}
         onPress={GoToInstancePage}>
         <Icon name={'settings-sharp'} size={wp(7)} color={Colors.BlueLagoon} />
       </TouchableOpacity>
-
       <Image
         source={images.Login_Page_Background_Image}
         resizeMode="contain"

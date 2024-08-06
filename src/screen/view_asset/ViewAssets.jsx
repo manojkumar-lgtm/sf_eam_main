@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React, { useState,useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
 import TextInputField from '../../components/TextInputField';
@@ -7,24 +7,19 @@ import SelectBox from '../../components/SelectBox';
 import CommonButton from '../../components/CommonButton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, storeUserCredentials, getUserId,getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp, fontScale } from '../../constants/Styles';
 
-
-
 const ViewAssets = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const GoToViewAssetResultPage = () => {
-    navigation.navigate('ViewAssetBottomSheet');
-  };
   const [assetNumber, setAssetNumber] = useState('');
   const [category, setCategory] = useState('');
   const [assetRoute, setAssetRoute] = useState('');
   const [assetStatus, setAssetStatus] = useState('');
-  const [orgId, setOrgId]   = useState('');
+  const [orgId, setOrgId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -37,13 +32,14 @@ const ViewAssets = ({ navigation }) => {
     };
     getOrgID();
   }, []);
-
+  const GoToViewAssetResultPage = () => {
+    navigation.navigate('ViewAssetBottomSheet');
+  };
   const handleAssetNumber = (value) => {
     setAssetNumber(value);
   };
   const handleCategory = (option) => {
     setCategory(option.CATEGORY_NAME);
-    console.log('option', option)
   };
   const handleAssetRoute = (option) => {
     setAssetRoute(option)
@@ -51,37 +47,30 @@ const ViewAssets = ({ navigation }) => {
   const handleAssetStatus = (option) => {
     setAssetStatus(option.INSTANCESTATUS);
   };
-  
-  const handleSearch = async() => {
+
+  const handleSearch = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    try{
+    try {
       const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
         {
-          headers:{
+          headers: {
             'Authorization': authHeader,
             'Content-Type': 'application/json'
           }
-        }       
+        }
       )
       const Data = response.data;
-      console.log('data view asset',Data)
       setIsloading(false);
-      
-      navigation.navigate('Asset Result',{Data});
-    
+      navigation.navigate('Asset Result', { Data });
     }
-    
-     catch (error){
+    catch (error) {
       setIsloading(false);
       ToastError("Error", error);
-      // console.log('response catch', error)
+    }
 
-
-     }
-   
   };
   return (
     <View style={styles.container}>
@@ -107,7 +96,7 @@ const ViewAssets = ({ navigation }) => {
         responseKey={''}
         OrgId={''}
       />
-       <SelectBox
+      <SelectBox
         label={t('Asset Status')}
         value={assetStatus}
         onSelect={handleAssetStatus}
@@ -115,11 +104,11 @@ const ViewAssets = ({ navigation }) => {
         responseKey={'GET_ASSET_STATUS'}
         OrgId={'?P_STATUS='}
       />
-
-
-      <View style={{  flexDirection: 'row',
-          justifyContent: 'space-around',
-          marginTop: hp(2) }}>
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        marginTop: hp(2)
+      }}>
         <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
         <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
       </View>

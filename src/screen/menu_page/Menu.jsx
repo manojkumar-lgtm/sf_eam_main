@@ -5,7 +5,7 @@ import { Card } from 'react-native-paper';
 import { SvgXml } from 'react-native-svg';
 import { WorkOrderIcon } from '../../assets/images/SvgImages/WorkOrderIcon';
 import { WorkRequest } from '../../assets/images/SvgImages/WorkReqIcon';
-import { AddOperationIcon } from '../../assets/images/SvgImages/AddOpeartionIcon';
+import { AddOperationIcon } from '../../assets/images/SvgImages/AddOperationIcon';
 import { AddMaterialIcon } from '../../assets/images/SvgImages/AddMaterialIcon';
 import { WorkOrderCompletionIcon } from '../../assets/images/SvgImages/WorkOrderCompletionIcon';
 import { ViewAssetsIcon } from '../../assets/images/SvgImages/ViewAssets';
@@ -13,7 +13,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -21,6 +21,7 @@ const Menu = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
+  const [personId, setPersonId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -31,63 +32,55 @@ const Menu = ({ navigation }) => {
         setOrgId(orgID);
       }
     };
+    const getPersonID = async () => {
+      const personIDData = await getPersonId();
+      if (personIDData) {
+        setPersonId(personIDData.personID);
+      }
+    };
     getOrgID();
+    getPersonID();
   }, []);
   const getWorkOrders = async (navigateTo, navigatedFrom) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-
     try {
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=1994`,
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`,
         {
           headers: {
             'Authorization': authHeader,
             'Content-Type': 'application/json'
           }
         }
-      )
-
-      // console.log('data work order',Data)
-
+      )    
       setIsloading(false);
       navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
-
     }
-
     catch (error) {
       setIsloading(false);
       ToastError("Error", error);
-
-
     }
   }
-
 
   const WorkReq = () => {
     navigation.navigate('Search Work Request');
   };
   const WorkOrder = () => {
     getWorkOrders("Work Orders", "FROM_WORK_ORDER");
-    //  navigation.navigate('Search Work Order', "FROM_WORK_ORDER");  //need to change
-    // navigation.navigate('Create Work Order');
   };
   const AddOperation = () => {
     getWorkOrders("Work Orders", "FROM_ADD_OPERATION");
-    //  navigation.navigate('Operation Details');
   };
   const AddMaterial = () => {
     navigation.navigate('Work Order Add Material');
-    console.log('goes');
   };
   const WorkOrderCompletion = () => {
     navigation.navigate('Work Order Completion');
-    console.log('goes');
   };
   const ViewAssets = () => {
     navigation.navigate('View Asset');
-    console.log('goes');
   };
 
   const cardList = [
@@ -131,7 +124,6 @@ const Menu = ({ navigation }) => {
   ];
 
   const renderItem = ({ item, index }) => (
-
     <TouchableOpacity
       onPress={item.onPress}
       style={[styles.CardDesignStyle, styles.shadow, { marginEnd: index % 2 === 0 ? wp(6) : 0, marginStart: index % 2 === 1 ? wp(6) : 0 }]}>

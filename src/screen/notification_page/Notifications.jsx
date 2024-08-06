@@ -6,6 +6,7 @@ import { Card } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/AntDesign';
 import { fontScale, wp } from '../../constants/Styles';
 
+
 const parseResponse = (response) => {
   const rows = response.data.OutputParameters.LIST_OF_WO_RELEASE_NOTIF.Row;
   return rows.map(row => {

@@ -1,21 +1,19 @@
-import {View, Text} from 'react-native';
+import { View, Text } from 'react-native';
 import React from 'react';
 const Tab = createBottomTabNavigator();
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import OperationResult from './OperationResult';
-import WorkOrderAddMaterial from '../add_material/WorkOrderAddMaterial';
-import {fontScale, hp, wp} from '../../constants/Styles';
+import { fontScale, hp, wp } from '../../constants/Styles';
 import NotificationIcon from '../../components/NotificationIcon';
 import LogoutIcon from '../../components/LogoutIcon';
 import Icon from 'react-native-vector-icons/Entypo';
 import ArrowBack from 'react-native-vector-icons/Ionicons';
 import Colors from '../../constants/Colors';
 
-const BottomTab = ({navigation}) => {
+const BottomTab = ({ navigation }) => {
   const HeaderRight = () => {
     return (
-      <View style={{flexDirection: 'row', gap: 5}}>
+      <View style={{ flexDirection: 'row', gap: 5 }}>
         <LogoutIcon Logout="Reset" />
         <NotificationIcon Notification="Menu" />
       </View>
@@ -42,58 +40,57 @@ const BottomTab = ({navigation}) => {
   };
 
 
-  const Completion = ()=>{
-    return(
-        <View style={{
-            alignSelf:'center',
-            flex:1,
-            width:'100%',
-            backgroundColor:Colors.white,
-            alignItems:'center',
-            justifyContent:'center'
+  const Completion = () => {
+    return (
+      <View style={{
+        alignSelf: 'center',
+        flex: 1,
+        width: '100%',
+        backgroundColor: Colors.white,
+        alignItems: 'center',
+        justifyContent: 'center'
 
-        }}><Text>Completion</Text></View>
+      }}><Text>Completion</Text></View>
     )
   }
-  const ClockIn = ()=>{
-    return(
-        <View style={{
-            alignSelf:'center',
-            flex:1,
-            width:'100%',
-            backgroundColor:Colors.white,
-            alignItems:'center',
-            justifyContent:'center'
+  const ClockIn = () => {
+    return (
+      <View style={{
+        alignSelf: 'center',
+        flex: 1,
+        width: '100%',
+        backgroundColor: Colors.white,
+        alignItems: 'center',
+        justifyContent: 'center'
 
-        }}><Text>CLock-In</Text></View>
+      }}><Text>CLock-In</Text></View>
+    )
+  }
+  const Materials = () => {
+    return (
+      <View style={{
+        alignSelf: 'center',
+        flex: 1,
+        width: '100%',
+        backgroundColor: Colors.white,
+        alignItems: 'center',
+        justifyContent: 'center'
+
+      }}><Text>Materials</Text></View>
     )
   }
 
-  const Materials = ()=>{
-    return(
-        <View style={{
-            alignSelf:'center',
-            flex:1,
-            width:'100%',
-            backgroundColor:Colors.white,
-            alignItems:'center',
-            justifyContent:'center'
+  const Add = () => {
+    return (
+      <View style={{
+        alignSelf: 'center',
+        flex: 1,
+        width: '100%',
+        backgroundColor: Colors.white,
+        alignItems: 'center',
+        justifyContent: 'center'
 
-        }}><Text>Materials</Text></View>
-    )
-  }
-
-  const Add = ()=>{
-    return(
-        <View style={{
-            alignSelf:'center',
-            flex:1,
-            width:'100%',
-            backgroundColor:Colors.white,
-            alignItems:'center',
-            justifyContent:'center'
-
-        }}><Text>Add</Text></View>
+      }}><Text>Add</Text></View>
     )
   }
 
@@ -116,7 +113,7 @@ const BottomTab = ({navigation}) => {
             width: wp(100),
             marginStart: -wp(5),
           },
-         
+
           tabBarActiveTintColor: Colors.BlueLagoon,
           tabBarInactiveTintColor: 'black',
         }}>
@@ -125,7 +122,7 @@ const BottomTab = ({navigation}) => {
           component={Add}
           options={{
             ...commonOptions,
-            tabBarIcon: ({color, size}) => (
+            tabBarIcon: ({ color, size }) => (
               <Icon
                 name="circle-with-plus"
                 size={30}
@@ -139,7 +136,7 @@ const BottomTab = ({navigation}) => {
           component={OperationResult}
           options={{
             ...commonOptions,
-            tabBarIcon: ({color, size}) => (
+            tabBarIcon: ({ color, size }) => (
               <Icon name="archive" size={30} color={Colors.BlueLagoon} />
             ),
           }}
@@ -149,7 +146,7 @@ const BottomTab = ({navigation}) => {
           component={Materials}
           options={{
             ...commonOptions,
-            tabBarIcon: ({color, size}) => (
+            tabBarIcon: ({ color, size }) => (
               <Icon name="folder" size={30} color="#008AA9" />
             ),
           }}
@@ -159,7 +156,7 @@ const BottomTab = ({navigation}) => {
           component={ClockIn}
           options={{
             ...commonOptions,
-            tabBarIcon: ({color, size}) => (
+            tabBarIcon: ({ color, size }) => (
               <Icon name="clock" size={30} color="#008AA9" />
             ),
           }}
@@ -170,7 +167,7 @@ const BottomTab = ({navigation}) => {
           options={{
             ...commonOptions,
 
-            tabBarIcon: ({color, size}) => (
+            tabBarIcon: ({ color, size }) => (
               <Icon name="layers" size={30} color="#008AA9" />
             ),
           }}

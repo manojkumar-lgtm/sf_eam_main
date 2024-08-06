@@ -21,10 +21,7 @@ const parseResponse = (response) => {
 };
 
 const getOrgResponse = (response) => {
-  console.log('response Org', response.data)
-
   const rows = response.data.OutputParameters.GET_ORG.Row;
-  console.log('rows', response, rows)
   return rows.map(row => {
     const org = {};
     row.Column.forEach(col => {
@@ -36,45 +33,18 @@ const getOrgResponse = (response) => {
 
 const Responsibility = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data });
-
   const [selectedData, setSelectedData] = useState(null);
   const [loading, setIsloading] = useState(false);
 
-  // useEffect(() => {
-  //   const fetchResponsibilityData = async () => {
-  //     const responsibilityData = await getResponsibilityData();
-  //     if (responsibilityData) {
-  //       setSelectedData(responsibilityData);
-  //     }
-  //   };
-
-  //   fetchResponsibilityData();
-  // }, []);
-  // const handleClick = async (item) => {
-  //   const getIsResetResponse = await getIsResetResponsibility();
-  //   console.log('get New res', getIsResetResponse);
-  //   setSelectedData(item);
-  //   console.log('selectedData ****', item, item.RESPONSIBILITY_NAME);
-  //   const itemData = JSON.stringify(item);
-  //   await storeResponsibilityData(itemData);
-  //   const responsibilityData = await getResponsibilityData();
-  //   console.log('Responsibility Stored in Storage **', responsibilityData, );
-  // };
-
-  const handleClick = async (item, index) => {
-    const getIsResetResponse = await getIsResetResponsibility();
-    console.log('get New res', getIsResetResponse)
+  const handleClick = async (item,) => {
     setSelectedData(item);
-    console.log('selectedData ****', item, item.RESPONSIBILITY_NAME)
     const itemData = JSON.stringify(item);
-
     await storeResponsibilityData(itemData);
     const ResponsiblityData = await getResponsibilityData();
-    console.log('Responsibility Stored in Storage **', ResponsiblityData, JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
+ //   console.log('Responsibility Stored in Storage **', ResponsiblityData, JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
   };
 
   const handleArrowClick = async (item) => {
-    console.log('item', item)
     setIsloading(true);
       navigation.navigate('Menu');
     const responsibilityId = item.RESPONSIBILITY_ID;
@@ -83,8 +53,7 @@ const Responsibility = ({ navigation, route }) => {
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try {
-
-      const getOrgWs = await axios.get(`${baseURL}/userDetails/get_org/?P_RESPONSIBILITY_ID=51093&P_RESP_APP_ID=426`,
+      const getOrgWs = await axios.get(`${baseURL}/userDetails/get_org/?P_RESPONSIBILITY_ID=${responsibilityId}&P_RESP_APP_ID=${applicationId}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -96,10 +65,6 @@ const Responsibility = ({ navigation, route }) => {
       const getOrgData = getOrgResponse(getOrgWs);
       const itemData = JSON.stringify(getOrgData);
       await storeOrgId(itemData);
-      const getOrgID = await getOrgId();
-      const orgIDString = JSON.parse(getOrgID.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
-      console.log('getOrgID', orgID)
     }
     catch (error) {
       setIsloading(false);
