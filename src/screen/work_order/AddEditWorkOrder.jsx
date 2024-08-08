@@ -75,7 +75,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     setDescription(description);
   }
 
-  const handleAssetGroup = option => {
+  const handleAssetGroup = option => {  
     setAssetGroup(option.SEGMENT1);
     setAssetGroupID(option.INVENTORY_ITEM_ID);
   };
@@ -296,7 +296,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
               responseKey={'ASSIGNED_DEP'}
-              OrgId={"?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT="}
+              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
             // isRequired="Required"
             />
 
