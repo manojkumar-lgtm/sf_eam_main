@@ -132,7 +132,7 @@ const App = () => {
           component={Notifications}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Notifications')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Details"
           component={NotificationDescription}></Stack.Screen>
 

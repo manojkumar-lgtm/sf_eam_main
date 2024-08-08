@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
 import Colors from '../../constants/Colors';
 import { Card, RadioButton } from 'react-native-paper';
 import SelectBox from '../../components/SelectBox';
@@ -22,6 +23,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 
 
 const ReassignModal = (props) => {
+    const navigation = useNavigation();
     const NotificationDetails = props.Data;
     const NoteData = props.Note;
     const [loading, setIsloading] = useState(false);
@@ -156,7 +158,7 @@ const ReassignModal = (props) => {
         setComments(value);
     };
     const handleCancel = () => {
-
+        navigation.goBack();
     };
     const handleSubmit = () => {
 
@@ -252,7 +254,7 @@ const ReassignModal = (props) => {
                             btnField="isNotCancelBtn"
                             onPress={() => handleReassignModal()}
                         />
-                        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+                        <CommonButton label={t('Cancel')} onPress={handleCancel} btnField="isCancelBtn" />
                     </View>
                 </View>
             )}

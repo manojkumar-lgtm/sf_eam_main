@@ -190,8 +190,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   CardDesignStyle: {
-    width: hp(16.5),
-    height: hp(16),
+    width: hp(18),
+    height: hp(20),
     borderRadius: 10,
     marginTop: hp(5),
     paddingTop: 5,
