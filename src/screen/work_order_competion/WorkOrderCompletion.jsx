@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import TextInputField from '../../components/TextInputField';
@@ -9,7 +9,7 @@ import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,  getUserId,getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
@@ -22,17 +22,18 @@ const WorkOrderCompletion = ({ navigation }) => {
   const [contextValue, setContextValue] = useState('');
   const [satisfactionComments, setSatisfactionComments] = useState('');
   const [loading, setIsloading] = useState(false);
-  const [orgId, setOrgId]   = useState('');
-  const [entityId, setEntityId] =useState('');
+  const [orgId, setOrgId] = useState('');
+  const [entityId, setEntityId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);

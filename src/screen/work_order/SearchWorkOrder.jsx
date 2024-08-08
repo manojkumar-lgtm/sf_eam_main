@@ -10,12 +10,12 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
-const SearchWorkOrder = ({navigation, route}) => {
-  const {t, i18n} = useTranslation();
+const SearchWorkOrder = ({ navigation, route }) => {
+  const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [workOrder, setWorkOrder] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
@@ -24,7 +24,7 @@ const SearchWorkOrder = ({navigation, route}) => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [fromWorkOrder, setFromWorkOrder] = useState(false);
-  const [orgId, setOrgId]   = useState('');
+  const [orgId, setOrgId] = useState('');
 
   useEffect(() => {
     setFromWorkOrder(route.params === "FROM_WORK_ORDER");
@@ -33,11 +33,12 @@ const SearchWorkOrder = ({navigation, route}) => {
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);
@@ -58,11 +59,11 @@ const SearchWorkOrder = ({navigation, route}) => {
     setStatus(option.MEANING);
   };
 
-  const handleInputDateFrom = date  => {
+  const handleInputDateFrom = date => {
     setDateFrom(date);
   };
 
-  const handleInputDateTo = date  => {
+  const handleInputDateTo = date => {
     setDateTo(date);
   };
 
@@ -75,32 +76,32 @@ const SearchWorkOrder = ({navigation, route}) => {
   const handleCancelButton = () => {
     navigation.navigate('Menu');
   };
-  const getSearchWorkOrder = async() => {
+  const getSearchWorkOrder = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    try{
+    try {
       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
         {
-          headers:{
+          headers: {
             'Authorization': authHeader,
             'Content-Type': 'application/json'
           }
-        }       
+        }
       )
       const Data = response.data;
       setIsloading(false);
-      navigation.navigate('Work Orders',{Data});
+      navigation.navigate('Work Orders', { Data });
     }
-     catch (error){
+    catch (error) {
       setIsloading(false);
       ToastError("Error", error);
-     }
+    }
   };
   return (
     <View style={styles.container}>
-      <CustomProgressBar visible={loading}/>
+      <CustomProgressBar visible={loading} />
       <TextInputField
         label="Work Order"
         value={workOrder}
@@ -118,9 +119,9 @@ const SearchWorkOrder = ({navigation, route}) => {
         label={t('Start Date From')}
         onSelect={handleInputDateFrom}
       />
-      <DateAndTime 
-        label={t('To')} 
-        onSelect={handleInputDateTo} 
+      <DateAndTime
+        label={t('To')}
+        onSelect={handleInputDateTo}
       />
       <SelectBox
         label={t('Department')}
@@ -136,7 +137,7 @@ const SearchWorkOrder = ({navigation, route}) => {
         onSelect={handleStatus}
         endPoint={'/workReq/list_of_status/'}
         responseKey={'LIST_OF_STATUS'}
-        // OrgId={'?P_MEANING='}
+      // OrgId={'?P_MEANING='}
       />
       <View
         style={{
@@ -150,7 +151,7 @@ const SearchWorkOrder = ({navigation, route}) => {
           onPress={getSearchWorkOrder}
         />
         <CommonButton
-         label={t('Cancel')}
+          label={t('Cancel')}
           btnField="isCancelBtn"
           onPress={handleCancelButton}
         />
@@ -199,13 +200,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
     justifyContent: 'space-around',
-    position:'absolute',
-    bottom:10,
-    left:0,
-    right:0,
-    
+    position: 'absolute',
+    bottom: 10,
+    left: 0,
+    right: 0,
+
   },
-  bottomText:{color: 'black', fontSize: fontScale(14),fontFamily:'Mulish-Medium'}
+  bottomText: { color: 'black', fontSize: fontScale(14), fontFamily: 'Mulish-Medium' }
 });
 
 export default SearchWorkOrder;

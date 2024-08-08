@@ -46,17 +46,24 @@ const WorkOrderAddOperation = ({ navigation }) => {
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
+
     const getUserID = async () => {
       const userIdData = await getUserId();
-      const getUserID = userIdData.userID;
-      if (userIdData) { setUserId(getUserID); }
-    }
+      if (userIdData) {
+        const getUserID = userIdData.userID;
+        setUserId(getUserID);
+      } else {
+        setUserId('');
+      }
+    };
+
     getOrgID();
     getUserID();
   }, []);
@@ -114,7 +121,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
           "P_USER_ID": userId,
           "P_DEPARTMENT_ID": departmentId,
           "P_RESOURCE_SEQ": resourceSequence,
-          "P_RESOURCE_ID": resourceId, 
+          "P_RESOURCE_ID": resourceId,
           "P_EMPLOYEE": numberOfEmployee,
           "P_HOURS": numberOfHours,
           "P_PERSON_EQU": personOrEquipment,

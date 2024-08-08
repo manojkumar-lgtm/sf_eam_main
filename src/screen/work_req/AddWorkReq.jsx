@@ -5,7 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
@@ -41,15 +41,17 @@ const AddWorkReq = ({ navigation }) => {
   const [requestStartDate, setRequestStartDate] = useState('');
   const [requestCompletionDate, setRequestCompletionDate] = useState('');
   const [orgId, setOrgId] = useState('');
-	const [loading, setIsloading] = useState(false);
+  const [loading, setIsloading] = useState(false);
+
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);
@@ -115,11 +117,11 @@ const AddWorkReq = ({ navigation }) => {
   };
   const handleCreate = () => {
     setIsloading(true);
-    try{}
+    try { }
     catch (error) {
       setIsloading(false);
-        ToastError("Error", error);
-      }
+      ToastError("Error", error);
+    }
   };
   const GoToPage = (page) => {
     setCurrentPage(page);
@@ -282,7 +284,7 @@ const AddWorkReq = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <CustomProgressBar visible={loading}/>
+      <CustomProgressBar visible={loading} />
       {RenderPageContent(currentPage)}
       <View style={styles.bottomView}>
         {currentPage === 1 && (

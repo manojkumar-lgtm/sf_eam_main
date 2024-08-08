@@ -24,11 +24,12 @@ const ViewAssets = ({ navigation }) => {
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);

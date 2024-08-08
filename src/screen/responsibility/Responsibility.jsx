@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: wp(5),
     paddingVertical: hp(3),
-    marginTop: 20
+    marginTop: 20,  
   },
   cardText: {
     fontFamily: 'Mulish-Bold',

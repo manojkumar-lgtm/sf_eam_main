@@ -20,11 +20,12 @@ const SearchWorkReq = ({ navigation }) => {
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
       if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
       }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);
@@ -53,7 +54,7 @@ const SearchWorkReq = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <TextInputField label={t('Request Number')} onChangeText={()=>handleReqNum()} />
+      <TextInputField label={t('Request Number')} onChangeText={() => handleReqNum()} value={reqNum} />
       <SelectBox
         value={status}
         label={t('Status')}
@@ -95,8 +96,9 @@ const SearchWorkReq = ({ navigation }) => {
         <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
       </View>
 
-      <TouchableOpacity onPress={GoToAddWorkReqPage} style={{ marginBottom: 40 }}>
-        <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: 20, marginTop: 25, marginBottom: 30 }} color={'#008AA9'} />
+      <TouchableOpacity onPress={GoToAddWorkReqPage} >
+        <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: wp(4), marginTop: hp(5) }} color={'#008AA9'} />
+        {/* <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: 20, marginTop: 25, marginBottom: 30 }} color={'#008AA9'} /> */}
       </TouchableOpacity>
     </View>
   );

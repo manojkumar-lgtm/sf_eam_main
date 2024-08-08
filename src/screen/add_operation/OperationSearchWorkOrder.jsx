@@ -18,17 +18,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const OperationWorkOrderResult = () => {
     navigation.navigate('Operation Order Result');
   };
-  useEffect(() => {
-    const getOrgID = async () => {
-      const orgIDData = await getOrgId();
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
-      if (orgIDData) {
-        setOrgId(orgID);
-      }
-    };
-    getOrgID();
-  }, []);
+  
   const [workOrder, setWorkOrder] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
   const [startDateFrom, setStartDateFrom] = useState('');
@@ -37,6 +27,19 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const [status, setStatus] = useState('');
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId]   = useState('');
+
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      if (orgIDData) {
+      const orgIDString = JSON.parse(orgIDData.orgID);
+      const orgID = orgIDString.map(org => org.ORG_ID);
+      setOrgId(orgID);
+      }
+      else {setOrgId(''); }
+    };
+    getOrgID();
+  }, []);
 
   const handleWorkOrder = (orderNumber) => {
     setWorkOrder(orderNumber);

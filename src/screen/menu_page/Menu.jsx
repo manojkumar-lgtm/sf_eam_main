@@ -26,17 +26,19 @@ const Menu = ({ navigation }) => {
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
+      if (orgIDData) {
       const orgIDString = JSON.parse(orgIDData.orgID);
       const orgID = orgIDString.map(org => org.ORG_ID);
-      if (orgIDData) {
-        setOrgId(orgID);
+      setOrgId(orgID);
       }
+      else {setOrgId(''); }
     };
     const getPersonID = async () => {
       const personIDData = await getPersonId();
       if (personIDData) {
         setPersonId(personIDData.personID);
       }
+      else { setPersonId('');}
     };
     getOrgID();
     getPersonID();

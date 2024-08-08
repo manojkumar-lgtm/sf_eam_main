@@ -101,7 +101,6 @@ const LoginPage = ({navigation}) => {
                 const isValueIncluded = includesValueInArrays(Res, valueToFind);
                 if (isValueIncluded === true) {
                   setIsloading(false);
-                 // navigation.navigate('Menu');
                   const Data = ResponsiblityResponse.data;
                   navigation.navigate('Responsibility',{Data});
                   ToastSuccess("Successfully logged in");
