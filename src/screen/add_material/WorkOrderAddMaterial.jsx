@@ -21,6 +21,7 @@ import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 const WorkOrderAddMaterial = ({ navigation }) => {
+  
   const { t, i18n } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [operation, setOperation] = useState('');
@@ -62,8 +63,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
     getOrgID();
   }, []);
 
-
-
   const GoToPage = page => {
     setCurrentPage(page);
   };
@@ -71,13 +70,13 @@ const WorkOrderAddMaterial = ({ navigation }) => {
     setOperation(value);
   };
   const handleItemType = (option) => {
-    setItemType(option);
+    setItemType(option.MEANING);
   };
   const handleLineType = (value) => {
     setLineType(value);
   };
   const handleItem = (option) => {
-    setItem(option);
+    setItem(option.SEGMENT1);
     setItemId(option.INVENTORY_ITEM_ID);
   };
   const handleItemDescription = (value) => {
@@ -96,7 +95,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
     setOperationDescription(value);
   };
   const handleSubinventory = (option) => {
-    setSubinventory(option);
+    setSubinventory(option.SECONDARY_INVENTORY_NAME);
   };
   const handleLocator = (option) => {
     setLocator(option);
@@ -157,11 +156,13 @@ const WorkOrderAddMaterial = ({ navigation }) => {
 
       });
       setIsloading(false);
+      return response;
     } catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError("Error", error );
     }
   };
+  const handleCancel = ()=>{ navigation.goBack();}
   const RenderPageContent = page => {
     switch (page) {
       case 1:
@@ -201,7 +202,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               label={t('Item Description')}
               onChangeText={handleItemDescription}
             />
-
             <TextInputField
               value={quantityAmount}
               label={t('Quantity/Amount')}
@@ -221,7 +221,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               label={t('Operation Description')}
               onChangeText={handleOperationDescription}
             />
-
           </ScrollView>
         );
       case 2:
@@ -247,13 +246,11 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               responseKey={'LIST_OF_LOCATOR'}
               OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINV_CODE=&P_LOCATOR_NAME=`}
             />
-
             <TextInputField
               value={onHand}
               label={t('On hand')}
               onChangeText={handleOnHand}
             />
-
             <TextInputField
               value={available}
               label={t('Available')}
@@ -274,7 +271,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               label={t('Currency')}
               onChangeText={handleCurrency}
             />
-
           </ScrollView>
         );
       case 3:
@@ -297,7 +293,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               responseKey={'LIST_AUTO_REQUEST_MTL'}
               OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
             />
-
             <TextInputField
               value={comment}
               numberOfLines={5}
@@ -309,7 +304,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               label={t('Comment')}
               onChangeText={handleComment}
             />
-
             <View
               style={{
                 flexDirection: 'row',
@@ -319,7 +313,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               <TouchableOpacity >
                 <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
               </TouchableOpacity>
-              <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
             </View>
           </ScrollView>
         );
@@ -338,22 +332,18 @@ const WorkOrderAddMaterial = ({ navigation }) => {
             style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : "keyboard-arrow-left"} size={30} color="white" />
           </TouchableOpacity>
-
         )}
         {currentPage === 2 && (
           <View style={{
             flexDirection: 'row',
             marginHorizontal: hp(3),
-            justifyContent: 'space-between', gap: 200
+            justifyContent: 'space-between', gap: 250
           }}>
             <TouchableOpacity
               onPress={() => GoToPage(currentPage - 1)}
-              style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+              style={[styles.arrowContainer]}>
               <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
             </TouchableOpacity>
-
-
-
             <TouchableOpacity
               onPress={() => GoToPage(currentPage + 1)}
               style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
@@ -362,8 +352,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
           </View>
         )
         }
-
-
         {currentPage === 3 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage - 1)}
@@ -372,7 +360,6 @@ const WorkOrderAddMaterial = ({ navigation }) => {
           </TouchableOpacity>
         )}
       </View>
-
     </View>
   );
 };
@@ -416,10 +403,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.BlueLagoon,
     height: hp(6),
     width: hp(6),
-    // borderRadius: hp(6 / 2),
-    // alignItems: 'flex-start',
-    //  justifyContent: 'center',
-    ///   alignSelf: 'flex-start',
+    borderRadius: hp(6 / 2),
+    alignItems: 'center',
+     justifyContent: 'center',
+     alignSelf: 'flex-start',
   },
 
 });

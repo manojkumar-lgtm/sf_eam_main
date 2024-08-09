@@ -17,7 +17,7 @@ const NotificationIcon = (props) => {
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try {
-      const response = await axios.get(`${baseURL}/woNotifications/list_of_wo_release_notif/?P_USER_NAME=U2069`,
+      const response = await axios.get(`${baseURL}/woNotifications/list_of_wo_release_notif/?P_USER_NAME=${credentials.username}`,
         {
           headers: {
             'Authorization': authHeader,

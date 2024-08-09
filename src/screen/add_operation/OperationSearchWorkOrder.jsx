@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from 'react-native'
-import React, { useState,useEffect } from 'react'
-import {  useTranslation } from 'react-i18next';
+import React, { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next';
 import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import DateAndTime from '../../components/DateAndTime';
@@ -8,7 +8,7 @@ import CommonButton from '../../components/CommonButton';
 import { hp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 import Icon from 'react-native-vector-icons/AntDesign';
@@ -18,7 +18,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const OperationWorkOrderResult = () => {
     navigation.navigate('Operation Order Result');
   };
-  
+
   const [workOrder, setWorkOrder] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
   const [startDateFrom, setStartDateFrom] = useState('');
@@ -26,17 +26,17 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const [department, setDepartment] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setIsloading] = useState(false);
-  const [orgId, setOrgId]   = useState('');
+  const [orgId, setOrgId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
-      setOrgId(orgID);
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
+        setOrgId(orgID);
       }
-      else {setOrgId(''); }
+      else { setOrgId(''); }
     };
     getOrgID();
   }, []);
@@ -59,38 +59,38 @@ const OperationSearchWorkOrder = ({ navigation }) => {
   const handleStatus = (option) => {
     setStatus(option.MEANING);
   };
-  const handleOperationSearch = async() => {
+  const handleOperationSearch = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    try{
-       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`,
+    try {
+      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`,
         {
-          headers:{
+          headers: {
             'Authorization': authHeader,
             'Content-Type': 'application/json'
           }
-        }       
+        }
       )
       const Data = response.data;
       setIsloading(false);
-      navigation.navigate('Operation Order Result',{Data});
+      navigation.navigate('Operation Order Result', { Data });
     }
-     catch (error){
+    catch (error) {
       setIsloading(false);
       ToastError("Error", error);
-     }
+    }
   };
-  const handleCancel =()=>{
+  const handleCancel = () => {
     navigation.navigate('Menu')
   };
-  const handleAddOperation =()=>{
+  const handleAddOperation = () => {
     navigation.navigate('Work Order Add Operation');
   };
   return (
     <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
-      <CustomProgressBar visible={loading}/>
+      <CustomProgressBar visible={loading} />
       <View
         style={{
           backgroundColor: '#FFFFFF',
@@ -112,14 +112,12 @@ const OperationSearchWorkOrder = ({ navigation }) => {
           responseKey={'ASSET_NUMBER'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
         />
-
         <DateAndTime
           label={t('Start Date From')}
           onSelect={handleStartDateFrom} />
         <DateAndTime
           label={t('To')}
           onSelect={handleToDate} />
-
         <SelectBox
           value={department}
           label={t('Department')}
@@ -128,21 +126,21 @@ const OperationSearchWorkOrder = ({ navigation }) => {
           responseKey={'ASSIGNED_DEP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
         />
-         <SelectBox
-              value={status}
-              label={t('Status')}
-              onSelect={handleStatus}
-              endPoint={'/workReq/list_of_status/'}
-              responseKey={'LIST_OF_STATUS'}
-            />
+        <SelectBox
+          value={status}
+          label={t('Status')}
+          onSelect={handleStatus}
+          endPoint={'/workReq/list_of_status/'}
+          responseKey={'LIST_OF_STATUS'}
+        />
         <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
           <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleOperationSearch} />
-          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel}/>
-        </View> 
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
+        </View>
         <View>
-        <TouchableOpacity onPress={handleAddOperation} >
-      <Icon name = "pluscircle" size ={50} style ={{alignSelf:"flex-end",marginRight:hp(3),marginTop:hp(3),marginBottom:hp(2)}} color={'#008AA9'} />
-      </TouchableOpacity>
+          <TouchableOpacity onPress={handleAddOperation} >
+            <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: hp(3), marginTop: hp(3), marginBottom: hp(2) }} color={'#008AA9'} />
+          </TouchableOpacity>
         </View>
       </View>
     </View>

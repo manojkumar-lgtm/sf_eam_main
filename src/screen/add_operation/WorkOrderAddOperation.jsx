@@ -142,6 +142,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
 
       });
       setIsloading(false);
+      return response;
     } catch (error) {
       setIsloading(false);
       ToastError("Error", error);
@@ -149,7 +150,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
   };
 
   const handleCancelButton = () => {
-
+    navigation.goBack()
   };
   const RenderPageContent = page => {
     switch (page) {

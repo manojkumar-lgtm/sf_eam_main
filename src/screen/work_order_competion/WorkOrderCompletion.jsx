@@ -93,7 +93,9 @@ const WorkOrderCompletion = ({ navigation }) => {
       ToastError("Error", error);
     }
   };
-
+  const handleCancel = ()=>{
+    navigation.goBack();
+  }
 
   return (
     <View style={styles.container}>
@@ -135,9 +137,9 @@ const WorkOrderCompletion = ({ navigation }) => {
       //isRequired ="Required"
       />
 
-      <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-around' }}>
         <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={handleSubmit} />
-        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+        <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
       </View>
 
     </View>

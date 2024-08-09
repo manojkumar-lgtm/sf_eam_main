@@ -58,6 +58,7 @@ const Menu = ({ navigation }) => {
         }
       )    
       setIsloading(false);
+      console.log('menu data',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`)
       navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
     }
     catch (error) {

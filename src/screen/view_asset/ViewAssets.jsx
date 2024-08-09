@@ -55,7 +55,7 @@ const ViewAssets = ({ navigation }) => {
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try {
-      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
+      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -64,6 +64,7 @@ const ViewAssets = ({ navigation }) => {
         }
       )
       const Data = response.data;
+      console.log('Data',Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
       setIsloading(false);
       navigation.navigate('Asset Result', { Data });
     }
@@ -72,6 +73,9 @@ const ViewAssets = ({ navigation }) => {
       ToastError("Error", error);
     }
 
+  };
+  const handleCancel = ()=>{
+    navigation.goBack()
   };
   return (
     <View style={styles.container}>
@@ -111,7 +115,7 @@ const ViewAssets = ({ navigation }) => {
         marginTop: hp(2)
       }}>
         <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
-        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+        <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
       </View>
     </View>
   )

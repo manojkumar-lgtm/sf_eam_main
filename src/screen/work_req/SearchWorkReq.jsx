@@ -6,7 +6,7 @@ import TextInputField from '../../components/TextInputField';
 import SelectBox from '../../components/SelectBox';
 import Icon from 'react-native-vector-icons/AntDesign';
 import CommonButton from '../../components/CommonButton';
-import { fontScale, hp } from '../../constants/Styles';
+import { fontScale, hp,wp } from '../../constants/Styles';
 import { getOrgId } from '../../StoreData/Storage';
 const SearchWorkReq = ({ navigation }) => {
   const { t, i18n } = useTranslation();

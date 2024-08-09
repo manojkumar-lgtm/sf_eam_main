@@ -49,6 +49,7 @@ const SelectBox = ({
   };
 
   const renderItem = ({item, index}) => {
+   
     switch (responseKey) {
       case "ASSET_NUMBER":
         return (
@@ -248,7 +249,8 @@ const SelectBox = ({
   };
 
   const parseResponse = (response) => {
-    if(responseKey === "ASSET_TYPE" || responseKey === "LIST_OF_FIRM" || responseKey === "SHUTDOWN_TYPE" || responseKey ==="LIST_OF_ITEM_TYPE") {
+    console.log('response',response)
+    if(responseKey === "LIST_OF_FIRM" || responseKey === "SHUTDOWN_TYPE") {
       return response.map(item => {
         const column = item.Column;
         return { [column['@name']]: column['$'] };

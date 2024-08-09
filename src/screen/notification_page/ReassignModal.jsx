@@ -19,9 +19,10 @@ import axios from 'axios';
 import { getUserCredentials, getPersonId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-
+import { useNavigation } from '@react-navigation/native';
 
 const ReassignModal = (props) => {
+    const navigate = useNavigation();
     const NotificationDetails = props.Data;
     const NoteData = props.Note;
     const [loading, setIsloading] = useState(false);
@@ -80,6 +81,7 @@ const ReassignModal = (props) => {
 
             //Response will use 
             setIsloading(false);
+            return response;
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);
@@ -156,10 +158,18 @@ const ReassignModal = (props) => {
         setComments(value);
     };
     const handleCancel = () => {
-
+          navigate.goBack();
     };
-    const handleSubmit = () => {
-
+    const handleModalSubmit = () => {
+         setIsloading(true);
+         try{
+            setIsloading(false);
+         }
+         catch(error){
+            setIsloading(false);
+            ToastError("Error", error);
+         }
+        
     };
 
 
@@ -183,12 +193,13 @@ const ReassignModal = (props) => {
                         {/* <View style={{marginLeft: 10, flexDirection: 'column'}}> */}
                         <SelectBox
                             value={assignFirst}
-                            placeHolder={t('Assignee')}
+                            label={t('Assignee')}
                             onSelect={handleFirstAssign}
                         />
+                        
                         <SelectBox
                             value={assignSecond}
-                            placeHolder={t('Assignee 2')}
+                            label={t('Assignee 2')}
                             onSelect={handleSecondAssign}
                         />
 
@@ -221,7 +232,7 @@ const ReassignModal = (props) => {
                                 marginTop: 30,
                                 justifyContent: 'space-around',
                             }}>
-                            <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={() => handleSubmit()} />
+                            <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={() => handleModalSubmit()} />
 
                             <CommonButton
                                 label={t('Cancel')}
@@ -252,7 +263,7 @@ const ReassignModal = (props) => {
                             btnField="isNotCancelBtn"
                             onPress={() => handleReassignModal()}
                         />
-                        <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+                        <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
                     </View>
                 </View>
             )}

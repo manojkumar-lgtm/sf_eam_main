@@ -132,7 +132,7 @@ const App = () => {
           component={Notifications}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Notifications')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Details"
           component={NotificationDescription}></Stack.Screen>
 
@@ -232,7 +232,7 @@ const App = () => {
           component={WorkReqResult}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Completion"
           component={WorkOrderCompletion}></Stack.Screen>
 

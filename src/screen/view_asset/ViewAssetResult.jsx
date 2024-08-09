@@ -15,7 +15,7 @@ const parseResponse = (response) => {
   });
 };
 const ViewAssetResult = ({ navigation, route }) => {
-  const parsedData = parseResponse({ data: route.params.Data });
+  const parsedData = parseResponse({ data: route.params.Data  });
   const { t, i18n } = useTranslation();
   const [highlight, isHighLight] = useState(false)
   useEffect(() => {
