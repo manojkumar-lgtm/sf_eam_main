@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
 import Colors from '../../constants/Colors';
 import { Card, RadioButton } from 'react-native-paper';
 import SelectBox from '../../components/SelectBox';
