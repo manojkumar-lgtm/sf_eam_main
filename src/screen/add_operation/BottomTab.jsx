@@ -9,8 +9,12 @@ import LogoutIcon from '../../components/LogoutIcon';
 import Icon from 'react-native-vector-icons/Entypo';
 import ArrowBack from 'react-native-vector-icons/Ionicons';
 import Colors from '../../constants/Colors';
+import WorkOrderAddOperation from './WorkOrderAddOperation';
+import WorkOrderCompletion from '../work_order_competion/WorkOrderCompletion';
+import WorkOrderAddMaterial from '../add_material/WorkOrderAddMaterial';
 
-const BottomTab = ({ navigation }) => {
+const BottomTab = ({ navigation,route }) => {
+  console.log('bottom tab route',route)
   const HeaderRight = () => {
     return (
       <View style={{ flexDirection: 'row', gap: 5 }}>
@@ -103,6 +107,7 @@ const BottomTab = ({ navigation }) => {
       }}>
       <Tab.Navigator
         initialRouteName="Details"
+      
         screenOptions={{
           tabBarLabelStyle: {
             fontSize: fontScale(12),
@@ -119,7 +124,8 @@ const BottomTab = ({ navigation }) => {
         }}>
         <Tab.Screen
           name="Add"
-          component={Add}
+          component={WorkOrderAddOperation}
+          initialParams={{ route }}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (
@@ -134,6 +140,7 @@ const BottomTab = ({ navigation }) => {
         <Tab.Screen
           name="Details"
           component={OperationResult}
+          initialParams={{ route }}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (
@@ -143,7 +150,7 @@ const BottomTab = ({ navigation }) => {
         />
         <Tab.Screen
           name="Materials"
-          component={Materials}
+          component={WorkOrderAddMaterial}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (
@@ -163,7 +170,7 @@ const BottomTab = ({ navigation }) => {
         />
         <Tab.Screen
           name="Completion"
-          component={Completion}
+          component={WorkOrderCompletion}
           options={{
             ...commonOptions,
 

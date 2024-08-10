@@ -1,4 +1,4 @@
-import React, { startTransition, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -11,7 +11,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import DocsPicker from './DocsPicker';
 import CustomProgressBar from '../../components/CustomProgressBar';
@@ -48,7 +48,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [orgId, setOrgId] = useState('');
   const [height, setHeight] = useState(40);
   const [loading, setIsloading] = useState(false);
-
+  const [userId, setUserId] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -60,7 +60,17 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
       else { setOrgId(''); }
     };
+    const getUserID = async () => {
+      const userIdData = await getUserId();
+      if (userIdData) {
+        const getUserID = userIdData.userID;
+        setUserId(getUserID);
+      } else {
+        setUserId('');
+      }
+    };
     getOrgID();
+    getUserID();
   }, []);
 
   const handlePlanner = option => {
@@ -75,7 +85,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     setDescription(description);
   }
 
-  const handleAssetGroup = option => {  
+  const handleAssetGroup = option => {
     setAssetGroup(option.SEGMENT1);
     setAssetGroupID(option.INVENTORY_ITEM_ID);
   };
@@ -192,24 +202,30 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     const credentials = await getUserCredentials();
     const authHeader =
       "Basic " + btoa(credentials.username + ":" + credentials.password);
+    const doc = await DocumentPicker.pick({
+      type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
+    });
+    const uri = doc.uri;
+    // const ConvertURI = convertToBlob(uri);
+    console.log('doc', doc)
+    // setDocName([doc]);
     const payload = {
       XX_UPLOAD_ATTCHMENT_WO_Input: {
         InputParameters: {
           P_wip_entity_id: "",
           P_org_id: orgId,
           P_url: "",
-          P_file_name: docName.name,
-          P_user_id: "",
-          P_data_type: docName.type,
+          P_file_name: "",
+          P_user_id: userId,
+          P_data_type: "",
           P_desc: "",
           v_blob: "",
         },
       },
     };
-
+    console.log('POstURl call', `${baseURL}/xx_upload_attchment_wo/`)
     try {
-      const response = await axios.post(
-        `${baseURL}/xx_upload_attchment_wo/`,
+      const response = await axios.post( `${baseURL}/xx_upload_attchment_wo/`,
         payload,
         {
           headers: {
@@ -225,6 +241,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
     } catch (error) {
       setIsloading(false);
+      console.log('error', error)
       ToastError("Error", error);
     }
   };
@@ -393,7 +410,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
             <View style={{ flexDirection: 'row', gap: 10 }}>
 
               {/* <DocsPicker/> */}
-              <TouchableOpacity onPress={selectDoc}>
+              <TouchableOpacity onPress={HandleAttachment}>
                 <View
                   style={styles.attachmentContainer}>
                   <Icon

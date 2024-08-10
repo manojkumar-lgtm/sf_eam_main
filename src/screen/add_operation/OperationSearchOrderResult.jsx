@@ -16,7 +16,7 @@ const parseResponse = (response) => {
 };
 
 const OperationSearchOrderResult = ({ navigation, route }) => {
-  const parsedData = parseResponse({ data: route.params.Data });
+  const parsedData = parseResponse({ data: route.params.Data  });
   const { t, i18n } = useTranslation();
   const Operation = () => {
     navigation.navigate('Work Order Add Operation');

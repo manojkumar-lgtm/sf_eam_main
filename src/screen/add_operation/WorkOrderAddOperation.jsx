@@ -241,7 +241,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
               label={t('Long Description')}
               onChangeText={handleLongDescription}
             />
-            <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
               <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
             </View>

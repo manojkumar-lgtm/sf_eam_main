@@ -1,37 +1,56 @@
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
 import Colors from '../../constants/Colors';
-import {useTranslation} from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/Foundation';
-import {fontScale, wp} from '../../constants/Styles';
+import { fontScale, wp } from '../../constants/Styles';
 
-const OperationList = ({navigation}) => {
-  const {t, i18n} = useTranslation();
+const parseResponse = (response) => {
+  const rows = response.data.OutputParameters.LIST_OF_OPERATIONS.Row;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
+
+
+const OperationList = ({ navigation, route }) => {
+  console.log('route',route)
+  const { t, i18n } = useTranslation();
+  const parsedData = parseResponse({ data: route.params.data });
   const GoToSearchWorkOrderPage = () => {
     navigation.navigate('Operation Search Order');
   };
   const GoToOperationResultPage = () => {
     navigation.navigate('BottomTab')
   };
+  const handleDetails = (data) => {
+    navigation.navigate('BottomTab', { data });
+  
+  };
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity 
-      onPress={GoToOperationResultPage}
-      style={styles.cardContainer}>
+      { parsedData.map((item, index) => (
+      <TouchableOpacity
+        onPress={()=>handleDetails(item)} key={index}
+        style={styles.cardContainer}>
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Work Order')}:</Text>
-          <Text style={styles.textValue}>501891</Text>
+          <Text style={styles.textTitle}>{t('Operation Sequence Number')}:</Text>
+          <Text style={styles.textValue}>{item.OPERATION_SEQ_NUM}</Text>
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('WO Description')}:</Text>
-          <Text style={styles.textValue}>{t('The Work Order has been Started Pending')}</Text>
+          <Text style={styles.textValue}>{item.DESCRIPTION}</Text>
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('OPR Description')}:</Text>
-          <Text style={styles.textValue}>{t('The Operation Starts Pending')}</Text>
+          <Text style={styles.textTitle}>{t('Department Code')}:</Text>
+          <Text style={styles.textValue}>{item.DEPARTMENT_CODE}</Text>
         </View>
-        <View style={styles.textContainer}>
+        {/* <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Sequence')}:</Text>
           <Text style={styles.textValue}>{t('124582OL')}</Text>
         </View>
@@ -42,23 +61,24 @@ const OperationList = ({navigation}) => {
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Department')}:</Text>
           <Text style={styles.textValue}>{t('F-Maint')}</Text>
-        </View>
+        </View> */}
         <Icon
-              name="alert"
-              size={wp(7)}
-              color="red"
-              style={{
-                position: 'absolute',
-                right: wp(4),
-                top: wp(3),
-              }}
-            />
+          name="alert"
+          size={wp(7)}
+          color="red"
+          style={{
+            position: 'absolute',
+            right: wp(4),
+            top: wp(3),
+          }}
+        />
       </TouchableOpacity>
-      <View style={{flexDirection:'row',position:'absolute',bottom:10,left:0,right:0,alignSelf:'center',justifyContent:'center'}}> 
-   <TouchableOpacity onPress={GoToSearchWorkOrderPage} style={{alignItems:'center',}}>
-   <Icon name='page-search' size={30} color="#008AA9"  />
-   <Text style ={{color:'black',fontSize: fontScale(14),textAlign:'center'}}>{t('Search')}</Text> 
-   </TouchableOpacity>    
+    ))}
+      <View style={{ flexDirection: 'row', position: 'absolute', bottom: 10, left: 0, right: 0, alignSelf: 'center', justifyContent: 'center' }}>
+        <TouchableOpacity onPress={GoToSearchWorkOrderPage} style={{ alignItems: 'center', }}>
+          <Icon name='page-search' size={30} color="#008AA9" />
+          <Text style={{ color: 'black', fontSize: fontScale(14), textAlign: 'center' }}>{t('Search')}</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );

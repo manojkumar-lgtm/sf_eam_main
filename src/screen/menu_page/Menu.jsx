@@ -22,6 +22,8 @@ const Menu = ({ navigation }) => {
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [personId, setPersonId] = useState('');
+  const [workOrderNumber, setWorkOrderNumber] = useState('');
+  const [operationSequenceNumber, setOperationSequenceNumber] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -65,6 +67,30 @@ const Menu = ({ navigation }) => {
       setIsloading(false);
       ToastError("Error", error);
     }
+  };
+  const getAddOperations = async (navigateTo, navigatedFrom) => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    try {
+      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER_NUMBER=490290&P_OPERATION_SEQ_NUM=`,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }
+      )    
+      setIsloading(false);
+      console.log('menu data Add Operations',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`)
+      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
+    //  navigation.navigate(navigateTo, {"from": navigatedFrom});
+    }
+    catch (error) {
+      setIsloading(false);
+      ToastError("Error", error);
+    }
   }
 
   const WorkReq = () => {
@@ -74,7 +100,9 @@ const Menu = ({ navigation }) => {
     getWorkOrders("Work Orders", "FROM_WORK_ORDER");
   };
   const AddOperation = () => {
-    getWorkOrders("Work Orders", "FROM_ADD_OPERATION");
+    //getWorkOrders("Work Orders", "FROM_ADD_OPERATION");
+    getAddOperations("Operation Details", "FROM_ADD_OPERATION");
+
   };
   const AddMaterial = () => {
     navigation.navigate('Work Order Add Material');

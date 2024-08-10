@@ -12,8 +12,11 @@ import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
 import { fontScale, hp } from '../../constants/Styles';
 import { ToastError } from '../../utils/Utils';
+import DocumentPicker from 'react-native-document-picker';
 
 const OperationResult = ({ navigation, route }) => {
+  console.log('Result route',route)
+  const operationDetails = JSON.parse(JSON.stringify(route.params.route.params.data));
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -65,38 +68,24 @@ const OperationResult = ({ navigation, route }) => {
     <View style={styles.container}>
       <View>
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Work Order')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
+          <Text style={styles.textTitle}>{t('Operation Sequence')}</Text>
+          <Text style={styles.textValue}>{operationDetails.OPERATION_SEQ_NUM}</Text>
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Asset Number')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
+          <Text style={styles.textTitle}>{t('Department Code')}</Text>
+          <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Description')}</Text>
+          <Text style={styles.textValue}>{operationDetails.DESCRIPTION}</Text>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>
           <TouchableOpacity onPress={EditIconClick}>
             <SeparateEditIcon />
           </TouchableOpacity>
         </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Department')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Description')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Scheduled Start Date')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Status')}</Text>
-          <Text style={styles.textValue}>WorkOrder</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}> {t('Department')}</Text>
-          <Text style={styles.textValue}>WorkOrderDetails</Text>
-        </View>
+       
+      
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <TouchableOpacity onPress={selectDoc}>
             <SeparateAttachmentIcon />
