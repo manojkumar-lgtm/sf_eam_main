@@ -10,13 +10,15 @@ import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
-import { fontScale, hp } from '../../constants/Styles';
+import { fontScale, hp, wp } from '../../constants/Styles';
 import { ToastError } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
+import Icon from 'react-native-vector-icons/Entypo';
+import OperationModal from './OpertionModal';
 
 const OperationResult = ({ navigation, route }) => {
-  console.log('Result route',route)
-  const operationDetails = JSON.parse(JSON.stringify(route.params.route.params.data));
+  // const operationDetails = JSON.parse(JSON.stringify(route.params.route.params.data));
+  const operationDetails = route?.params?.data || {};
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -40,8 +42,8 @@ const OperationResult = ({ navigation, route }) => {
     }, 1000);
     return () => clearInterval(intervalId);
   }, []);
-  const GoToAddMaterial = () => {
-    navigation.navigate('Work Order Add Material');
+  const handleAddMaterial = (data) => {
+    navigation.navigate('Work Order Add Material',{data});
   };
   const closeModal = () => {
     setModalVisible(false);
@@ -63,6 +65,15 @@ const OperationResult = ({ navigation, route }) => {
       ToastError("Error", err);
     }
   };
+  const handleAddOperation = (data) => {
+    navigation.navigate('Work Order Add Operation',{data});
+  };
+  const handleOperationDetails = () => {
+    // navigation.navigate('Operation Result');
+  };
+  const handleCompletion = (data) => {
+    navigation.navigate('Work Order Completion',{data});
+  }
 
   return (
     <View style={styles.container}>
@@ -80,12 +91,10 @@ const OperationResult = ({ navigation, route }) => {
           <Text style={styles.textValue}>{operationDetails.DESCRIPTION}</Text>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>
-          <TouchableOpacity onPress={EditIconClick}>
-            <SeparateEditIcon />
-          </TouchableOpacity>
+          <OperationModal  Data ={operationDetails}/>
         </View>
-       
-      
+
+
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <TouchableOpacity onPress={selectDoc}>
             <SeparateAttachmentIcon />
@@ -97,18 +106,46 @@ const OperationResult = ({ navigation, route }) => {
             </Text>
           </View>
         </View>
+        {/* <View style={styles.bottomView}>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={{}}
+          >
+             <Icon
+                name="circle-with-plus"     
+                size={30}
+                color={Colors.BlueLagoon}
+              />
+            <Text style={styles.bottomText}>
+              {t("Add")}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={{}}
+          >
+            <Icon
+              name="page-add"
+              size={30}
+              color="#008AA9"
+            />
+            <Text style={styles.bottomText}>
+              {t("Create Work Order")}
+            </Text>
+          </TouchableOpacity>
+        </View> */}
       </View>
 
-      {/* <View
+      <View
         style={{
           flexDirection: 'row',
-          marginBottom: 5,
+          bottom: -hp(57),
           backgroundColor: '#FFFFFF',
-          justifyContent: 'space-around',
+          justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-        <TouchableOpacity style={{alignItems: 'center'}}>
-          <AntDesign name="pluscircle" size={30} />
+        <TouchableOpacity style={{ alignItems: 'center' }} onPress={()=>handleAddOperation(operationDetails)}>
+          <Icon name="circle-with-plus" size={30} color="#008AA9" />
           <Text
             style={{
               color: 'black',
@@ -118,26 +155,37 @@ const OperationResult = ({ navigation, route }) => {
             {t('Add')}
           </Text>
         </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={GoToAddMaterial}
-          style={{alignItems: 'center'}}>
-          <Icon name="archive" size={30} color="#008AA9" />
+        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleOperationDetails}>
+          <Icon name="archive" size={30} color={Colors.BlueLagoon} />
           <Text
             style={{
               color: 'black',
               fontSize: fontScale(14),
               textAlign: 'center',
             }}>
-            {t('Materials')}
+            {t('Details')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={ ()=>handleAddMaterial(operationDetails)}
+          style={{ alignItems: 'center' }}>
+          <Icon name="folder" size={30} color={Colors.BlueLagoon} />
+          <Text
+            style={{
+              color: 'black',
+              fontSize: fontScale(14),
+              textAlign: 'center',
+            }}>
+            {t('Material')}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={toggleModal}
-          style={{alignItems: 'center'}}
+          style={{ alignItems: 'center' }}
           title="Close">
-          <Icon name="clock" size={30} color="#008AA9" />
+          <Icon name="clock" size={30} color={Colors.BlueLagoon} />
           <Text
             style={{
               color: 'black',
@@ -148,8 +196,8 @@ const OperationResult = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={{alignItems: 'center'}}>
-          <Icon name="layers" size={30} color="#008AA9" />
+        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleCompletion}>
+          <Icon name="layers" size={30} color={Colors.BlueLagoon} />
           <Text
             style={{
               color: 'black',
@@ -159,7 +207,7 @@ const OperationResult = ({ navigation, route }) => {
             {t('Completion')}
           </Text>
         </TouchableOpacity>
-      </View> */}
+      </View>
     </View>
   );
 };
@@ -168,10 +216,36 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
+    padding: 20
+
   },
   textContainer: { flexDirection: 'row', flexGrow: 1, marginVertical: 3 },
-  textTitle: { fontSize: fontScale(12), color: '#000000', width: '45%' },
-  textValue: { fontSize: fontScale(12), color: '#000000', width: '55%' },
+  textTitle: {
+    fontSize: fontScale(12),
+    color: Colors.Black,
+    width: '50%',
+    fontFamily: 'Mulish-Bold',
+  },
+  textValue: {
+    fontSize: fontScale(12),
+    color: Colors.Black,
+    width: '50%',
+    textAlign: 'left',
+    fontFamily: 'Mulish-Bold',
+  },
+  bottomView: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'space-around',
+    position: 'absolute',
+    marginTop: hp(1)
+
+  },
+  bottomText: {
+    color: 'black',
+    fontSize: fontScale(14),
+    fontFamily: 'Mulish-Medium'
+  }
 });
 
 export default OperationResult;

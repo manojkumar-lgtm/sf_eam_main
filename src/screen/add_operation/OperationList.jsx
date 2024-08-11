@@ -20,7 +20,7 @@ const parseResponse = (response) => {
 const OperationList = ({ navigation, route }) => {
   console.log('route',route)
   const { t, i18n } = useTranslation();
-  const parsedData = parseResponse({ data: route.params.data });
+  const parsedData = parseResponse({ data: route?.params?.data || {} });
   const GoToSearchWorkOrderPage = () => {
     navigation.navigate('Operation Search Order');
   };
@@ -28,7 +28,7 @@ const OperationList = ({ navigation, route }) => {
     navigation.navigate('BottomTab')
   };
   const handleDetails = (data) => {
-    navigation.navigate('BottomTab', { data });
+    navigation.navigate('Operation Result', { data });
   
   };
 

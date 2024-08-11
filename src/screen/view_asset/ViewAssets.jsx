@@ -93,14 +93,14 @@ const ViewAssets = ({ navigation }) => {
         responseKey={'GET_ASSET_CATEGORY'}
         OrgId={'?P_CATEGORY='}
       />
-      <SelectBox
+      {/* <SelectBox
         label={t('Asset Route')}
         value={assetRoute}
         onSelect={handleAssetRoute}
         endPoint={''}
         responseKey={''}
         OrgId={''}
-      />
+      /> */}
       <SelectBox
         label={t('Asset Status')}
         value={assetStatus}

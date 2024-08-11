@@ -20,8 +20,10 @@ import { getUserCredentials,  getOrgId } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
-const WorkOrderAddMaterial = ({ navigation }) => {
-  
+const WorkOrderAddMaterial = ({ navigation ,route}) => {
+  const operationSequenceNum = route.params.data.OPERATION_SEQ_NUM;
+  const departmentCode = route.params.data.DEPARTMENT_CODE;
+  const fromDescription = route.params.data.DESCRIPTION;
   const { t, i18n } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [operation, setOperation] = useState('');
@@ -135,7 +137,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
         "InputParameters": {
           "P_INVENTORY_ITEM_ID": itemId,
           "P_REQUIRED_QUANTITY": quantityAmount,
-          "P_OPERATION_SEQ_NUM": operationSequenceNumber,//need to get value
+          "P_OPERATION_SEQ_NUM": operationSequenceNum,
           "P_WIP_ENTITY_ID": entityId,  //need to get value
           "P_ITEM_TYPE": itemType,
           "P_REQ_DATE": requiredDate,
@@ -217,7 +219,7 @@ const WorkOrderAddMaterial = ({ navigation }) => {
               onSelect={handleRequiredDate}
             />
             <TextInputField
-              value={operationDescription}
+              value={operationDescription?operationDescription:fromDescription}
               label={t('Operation Description')}
               onChangeText={handleOperationDescription}
             />

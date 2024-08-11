@@ -13,7 +13,12 @@ import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
-const WorkOrderAddOperation = ({ navigation }) => {
+const WorkOrderAddOperation = ({ navigation,route }) => {
+  console.log('route add operation',route.params.data.OPERATION_SEQ_NUM);
+  const operationSequenceNumber = route.params.data.OPERATION_SEQ_NUM;
+  const departmentCode = route.params.data.DEPARTMENT_CODE;
+  const fromDescription = route.params.data.DESCRIPTION;
+ // console.log('fromDescription ',fromDescription.length)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
   const [operation, setOperation] = useState('');
@@ -35,8 +40,7 @@ const WorkOrderAddOperation = ({ navigation }) => {
   const [userId, setUserId] = useState('');
   const [loading, setIsloading] = useState(false);
   const [entityId, setEntityId] = useState('');
-  const [operationSequenceNumber, setOperationSequenceNumber] = useState('');
-
+  //const [height, setHeight] = useState(fromDescription.length>30 ?40:10);
 
   useEffect(() => {
     navigation.setOptions({
@@ -167,12 +171,19 @@ const WorkOrderAddOperation = ({ navigation }) => {
               onChangeText={handleOperation}
             />
             <TextInputField
-              value={description}
+              value={description?description:fromDescription}
               label={t('Description')}
               onChangeText={handleDescription}
+            //  multiline={fromDescription.length> 36?true:false}
+            //   textInputStyle={{  //when description increased then this code
+            //      height:fromDescription.length> 36? height:null
+            //   }}
+            //   onContentSizeChange={(event) => {
+            //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
+            //   }} 
             />
             <SelectBox
-              value={department}
+              value={department ?department:departmentCode}
               label={t('Department')}
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}
@@ -263,14 +274,14 @@ const WorkOrderAddOperation = ({ navigation }) => {
         {currentPage > 1 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage - 1)}
-            style={[styles.arrowContainer, { alignSelf: 'flex-start', }]}>
+            style={[styles.arrowContainer, { alignSelf: 'flex-start', bottom:hp(2)}]}>
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : "keyboard-arrow-right"} size={30} color="white" />
           </TouchableOpacity>
         )}
         {currentPage < 2 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage + 1)}
-            style={[styles.arrowContainer, { alignSelf: 'flex-end', }]}>
+            style={[styles.arrowContainer, { alignSelf: 'flex-end',bottom:hp(2) }]}>
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : 'keyboard-arrow-left'} size={30} color="white" />
           </TouchableOpacity>
         )}
@@ -283,7 +294,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding: 20,
+   padding: 20,
+   // padding: wp(2),
   },
   bottomView: {
     backgroundColor: 'white',

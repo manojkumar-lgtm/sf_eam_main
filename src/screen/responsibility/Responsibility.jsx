@@ -33,6 +33,7 @@ const getOrgResponse = (response) => {
 
 const Responsibility = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data });
+  console.log('parsedData', parsedData);
   const [selectedData, setSelectedData] = useState(null);
   const [loading, setIsloading] = useState(false);
 
@@ -41,12 +42,12 @@ const Responsibility = ({ navigation, route }) => {
     const itemData = JSON.stringify(item);
     await storeResponsibilityData(itemData);
     const ResponsiblityData = await getResponsibilityData();
- //   console.log('Responsibility Stored in Storage **', ResponsiblityData, JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
+    //   console.log('Responsibility Stored in Storage **', ResponsiblityData, JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
   };
 
   const handleArrowClick = async (item) => {
     setIsloading(true);
-      navigation.navigate('Menu');
+    navigation.navigate('Menu');
     const responsibilityId = item.RESPONSIBILITY_ID;
     const applicationId = item.APPLICATION_ID;
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -77,27 +78,38 @@ const Responsibility = ({ navigation, route }) => {
       <CustomProgressBar visible={loading} />
       {parsedData.map((item, index) => (
         <View style={styles.cardContainer} key={index}>
-          <TouchableOpacity onPress={() => handleClick(item)} style={{ marginEnd: 10 }}>
-            <Fontisto
-              name={selectedData?.RESPONSIBILITY_NAME === item.RESPONSIBILITY_NAME ? 'radio-btn-active' : 'radio-btn-passive'}
-              color={Colors.white}
-              size={wp(6)}
-            // style={styles.icon}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <View style={{ flexDirection: 'row' }}>
-              <TouchableOpacity onPress={() => handleArrowClick(item)}>
-                <Text style={styles.cardText}>{item.RESPONSIBILITY_NAME}</Text>
-                <AntDesign
-                  name={'arrowright'}
-                  color={Colors.white}
-                  size={wp(7)}
-                  style={styles.icon}
-                />
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row' }}>
+            <TouchableOpacity onPress={() => handleClick(item)} style={{ marginTop: hp(1) }} >
+              <Fontisto
+                name={selectedData?.RESPONSIBILITY_NAME === item.RESPONSIBILITY_NAME ? 'radio-btn-active' : 'radio-btn-passive'}
+                color={Colors.white}
+                size={wp(6)}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => handleArrowClick(item)} style={{ flexDirection: 'row', alignItems: 'flex-start', flexGrow: 1, flexWrap: 'wrap' }} >
+              <AntDesign
+                name={'arrowright'}
+                color={Colors.white}
+                size={wp(7)}
+                style={styles.icon}
+              />
+              <Text style={[
+                styles.cardText,
+                {
+                  flexShrink: 1,
+                  maxWidth: wp(60),
+                  height: wp(10),
+                }
+              ]}
+                // numberOfLines={2}
+                ellipsizeMode="tail">{item.RESPONSIBILITY_NAME}</Text>
+              <View onPress={() => handleArrowClick(item)}>
+
+              </View>
+            </TouchableOpacity>
+          </View>
+
+
         </View>
       ))}
     </View>
@@ -109,6 +121,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
     padding: 20,
+
   },
   cardContainer: {
     flexDirection: 'row',
@@ -117,17 +130,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: wp(5),
     paddingVertical: hp(3),
-    marginTop: 20,  
+    marginTop: hp(2),
   },
   cardText: {
     fontFamily: 'Mulish-Bold',
     color: Colors.white,
     fontSize: fontScale(16),
+    // flexShrink:1,
+    flexWrap: 'wrap',
+    flexGrow: 2,
+    verticalAlign: 'middle',
+    marginVertical: 'auto',
+    marginLeft: wp(3)
   },
   icon: {
     position: 'absolute',
+    // justifyContent:'flex-end',
+    //  alignItems:'flex-end',
     left: wp(65),
     alignSelf: 'center',
+    verticalAlign: 'middle',
+    marginVertical: 'auto'
   },
 });
 

@@ -12,8 +12,10 @@ import Colors from '../../constants/Colors';
 import WorkOrderAddOperation from './WorkOrderAddOperation';
 import WorkOrderCompletion from '../work_order_competion/WorkOrderCompletion';
 import WorkOrderAddMaterial from '../add_material/WorkOrderAddMaterial';
+import { useIsFocused } from '@react-navigation/native';
 
 const BottomTab = ({ navigation,route }) => {
+  const isFocused = useIsFocused();
   console.log('bottom tab route',route)
   const HeaderRight = () => {
     return (
@@ -40,7 +42,7 @@ const BottomTab = ({ navigation,route }) => {
     headerShown: true,
     headerTitleAlign: 'center',
     headerRight: () => <HeaderRight />,
-    headerLeft: () => <HeaderLeft />,
+    headerLeft: () => <HeaderLeft onPress={() => navigation.goBack()} />,
   };
 
 
@@ -85,16 +87,12 @@ const BottomTab = ({ navigation,route }) => {
   }
 
   const Add = () => {
+    
     return (
-      <View style={{
-        alignSelf: 'center',
-        flex: 1,
-        width: '100%',
-        backgroundColor: Colors.white,
-        alignItems: 'center',
-        justifyContent: 'center'
-
-      }}><Text>Add</Text></View>
+      <View>
+      
+      </View>
+      
     )
   }
 
@@ -102,30 +100,23 @@ const BottomTab = ({ navigation,route }) => {
     <View
       style={{
         flex: 1,
-        paddingHorizontal: wp(5),
+        paddingHorizontal: wp(2),
         backgroundColor: Colors.white,
       }}>
       <Tab.Navigator
-        initialRouteName="Details"
-      
+        initialRouteName="Details"      
         screenOptions={{
           tabBarLabelStyle: {
             fontSize: fontScale(12),
             textAlign: 'center',
           },
-          tabBarStyle: {
-            height: hp(6.5),
-            width: wp(100),
-            marginStart: -wp(5),
-          },
-
           tabBarActiveTintColor: Colors.BlueLagoon,
           tabBarInactiveTintColor: 'black',
         }}>
         <Tab.Screen
           name="Add"
           component={WorkOrderAddOperation}
-          initialParams={{ route }}
+          initialParams={{ route }}        
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (
@@ -135,6 +126,7 @@ const BottomTab = ({ navigation,route }) => {
                 color={Colors.BlueLagoon}
               />
             ),
+            tabBarStyle: { display: 'none' } 
           }}
         />
         <Tab.Screen
@@ -146,16 +138,18 @@ const BottomTab = ({ navigation,route }) => {
             tabBarIcon: ({ color, size }) => (
               <Icon name="archive" size={30} color={Colors.BlueLagoon} />
             ),
+            tabBarStyle:{ height: hp(6.5), width: wp(100), marginStart: -wp(5) },
           }}
         />
         <Tab.Screen
           name="Materials"
-          component={WorkOrderAddMaterial}
+          component={WorkOrderAddMaterial}         
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (
               <Icon name="folder" size={30} color="#008AA9" />
             ),
+            tabBarStyle:{display:'none'}
           }}
         />
         <Tab.Screen
@@ -166,6 +160,7 @@ const BottomTab = ({ navigation,route }) => {
             tabBarIcon: ({ color, size }) => (
               <Icon name="clock" size={30} color="#008AA9" />
             ),
+            tabBarStyle:{display:'none'}
           }}
         />
         <Tab.Screen
@@ -173,10 +168,10 @@ const BottomTab = ({ navigation,route }) => {
           component={WorkOrderCompletion}
           options={{
             ...commonOptions,
-
             tabBarIcon: ({ color, size }) => (
               <Icon name="layers" size={30} color="#008AA9" />
             ),
+            tabBarStyle:{display:'none'}
           }}
         />
       </Tab.Navigator>

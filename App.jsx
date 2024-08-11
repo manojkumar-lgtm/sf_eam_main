@@ -162,18 +162,18 @@ const App = () => {
 
         <Stack.Screen
           options={({ navigation }) =>
-            commonOptions(navigation, 'Operation Details')
+            commonOptionsGoBack(navigation)
           }
           name="Operation Result"
           component={OperationResult}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Add Material"
           component={WorkOrderAddMaterial}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Search Order"
           component={OperationSearchWorkOrder}></Stack.Screen>
 
@@ -183,7 +183,7 @@ const App = () => {
           component={OperationSearchOrderResult}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Add Operation"
           component={WorkOrderAddOperation}></Stack.Screen>
 
