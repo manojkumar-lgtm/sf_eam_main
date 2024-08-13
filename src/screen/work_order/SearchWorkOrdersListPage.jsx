@@ -23,16 +23,26 @@ const parseResponse = (response) => {
 };
 
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
-  const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "FROM_WORK_ORDER");
+  const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
+  const fromMenu = route.params.from;
   const parsedData = parseResponse({ data: route.params.data });
   const { t, i18n } = useTranslation();
 
   const goToWorkOrderDetails = async (data) => {
-    navigation.navigate('Work Order Details', { data });
+    if(fromMenu === "WORK_ORDER") {
+      navigation.navigate('Work Order Details', { data });
+    }
+
+    if(fromMenu === "ADD_OPERATION") {
+      navigation.navigate('Operation Details', { data });
+    }
+    
   };
+
   const loadWorkOrderRequestSearchScreen = () => {
     navigation.navigate('Search Request');
   };
+
   const GoToCreateWorkOrderPage = () => {
     navigation.navigate('Create Work Order');
   };
@@ -55,7 +65,13 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                   {item.DESCRIPTION}
                 </Text>
               </View>
-              <Icon
+              <View style={[styles.textContainer, { marginTop: 15 }]}>
+                <Text style={styles.textTitle}>{t('Department')}:</Text>
+                <Text style={styles.textValue}>
+                  {item.OWNING_DEPARTMENT}
+                </Text>
+              </View>
+              {/* <Icon
                 name="alert"
                 size={wp(7)}
                 color="red"
@@ -64,7 +80,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                   right: wp(4),
                   top: wp(3),
                 }}
-              />
+              /> */}
             </TouchableOpacity>
           ))}
         </View>

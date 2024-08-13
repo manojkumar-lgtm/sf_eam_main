@@ -45,11 +45,14 @@ const Menu = ({ navigation }) => {
     getOrgID();
     getPersonID();
   }, []);
+
+
   const getWorkOrders = async (navigateTo, navigatedFrom) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    // console.log('GET WORK ORDERS ===> ',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`);
     try {
       const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`,
         {
@@ -60,7 +63,6 @@ const Menu = ({ navigation }) => {
         }
       )    
       setIsloading(false);
-      console.log('menu data',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`)
       navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
     }
     catch (error) {
@@ -68,47 +70,54 @@ const Menu = ({ navigation }) => {
       ToastError("Error", error);
     }
   };
-  const getAddOperations = async (navigateTo, navigatedFrom) => {
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    try {
-      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER_NUMBER=490290&P_OPERATION_SEQ_NUM=`,
-        {
-          headers: {
-            'Authorization': authHeader,
-            'Content-Type': 'application/json'
-          }
-        }
-      )    
-      setIsloading(false);
-      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
 
-    }
-    catch (error) {
-      setIsloading(false);
-      ToastError("Error", error);
-    }
-  }
+
+  // const getAddOperations = async (navigateTo, navigatedFrom) => {
+  //   setIsloading(true);
+  //   const baseURL = await AsyncStorage.getItem('instance_url');
+  //   const credentials = await getUserCredentials();
+  //   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+  //   try {
+  //     const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER_NUMBER=490290&P_OPERATION_SEQ_NUM=`,
+  //       {
+  //         headers: {
+  //           'Authorization': authHeader,
+  //           'Content-Type': 'application/json'
+  //         }
+  //       }
+  //     )    
+  //     setIsloading(false);
+  //     navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
+
+  //   }
+  //   catch (error) {
+  //     setIsloading(false);
+  //     ToastError("Error", error);
+  //   }
+  // }
 
   const WorkReq = () => {
     navigation.navigate('Search Work Request');
   };
+
   const WorkOrder = () => {
-    getWorkOrders("Work Orders", "FROM_WORK_ORDER");
+    getWorkOrders("Work Orders", "WORK_ORDER");
   };
+
   const AddOperation = () => {
-    //getWorkOrders("Work Orders", "FROM_ADD_OPERATION");
-    getAddOperations("Operation Details", "FROM_ADD_OPERATION");
+    getWorkOrders("Work Orders", "ADD_OPERATION");
+    // getAddOperations("Operation Details", "FROM_ADD_OPERATION");
 
   };
+
   const AddMaterial = () => {
     navigation.navigate('Work Order Add Material');
   };
+
   const WorkOrderCompletion = () => {
     navigation.navigate('Work Order Completion');
   };
+
   const ViewAssets = () => {
     navigation.navigate('View Asset');
   };

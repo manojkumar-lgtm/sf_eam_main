@@ -47,7 +47,7 @@ const Responsibility = ({ navigation, route }) => {
 
   const handleArrowClick = async (item) => {
     setIsloading(true);
-    navigation.navigate('Menu');
+    //navigation.navigate('Menu');
     const responsibilityId = item.RESPONSIBILITY_ID;
     const applicationId = item.APPLICATION_ID;
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -66,6 +66,7 @@ const Responsibility = ({ navigation, route }) => {
       const getOrgData = getOrgResponse(getOrgWs);
       const itemData = JSON.stringify(getOrgData);
       await storeOrgId(itemData);
+      navigation.navigate('Menu');
     }
     catch (error) {
       setIsloading(false);
@@ -98,7 +99,7 @@ const Responsibility = ({ navigation, route }) => {
                 {
                   flexShrink: 1,
                   maxWidth: wp(60),
-                  height: wp(10),
+                  height: wp(12),
                 }
               ]}
                 // numberOfLines={2}

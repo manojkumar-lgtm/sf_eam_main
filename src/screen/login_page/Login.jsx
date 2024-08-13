@@ -34,6 +34,7 @@ const LoginPage = ({navigation}) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     navigation.navigate('Instance',{baseURL});
   };
+
   useEffect(() => {
     getURL();
   }, []);
@@ -46,13 +47,13 @@ const LoginPage = ({navigation}) => {
       setBaseURL(baseURL);
     }
   };
-  const includesValueInArrays = (data, value) => {
-    if (data !== "" && value === '"Maintenance Super User"') {
-      return true;
-    } else {
-      return false;
-    }
-  };
+  // const includesValueInArrays = (data, value) => {
+  //   if (data !== "" && value === '"Maintenance Super User"') {
+  //     return true;
+  //   } else {
+  //     return false;
+  //   }
+  // };
   const HandleUserAuth = async () => {
     setIsloading(true);
     await storeUserCredentials(username, password);
@@ -60,6 +61,8 @@ const LoginPage = ({navigation}) => {
     const defaultIsResetToggle = await getIsResetResponsibility();
     const responsibilitiesData = await getResponsibilityData();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+
     const payload = {
       "VALIDATE_LOGIN_Input": {
         "InputParameters": {
@@ -83,8 +86,10 @@ const LoginPage = ({navigation}) => {
         const {X_PERSON_ID} = response.data.OutputParameters;
         await storePersonId(X_PERSON_ID);
         if ("Y" === X_RET_STATUS) {
-          if( (defaultIsResetToggle === false)  && responsibilitiesData.data)
-          { navigation.navigate('Menu');}
+          if((defaultIsResetToggle === false)  && responsibilitiesData.data != null){ 
+            setIsloading(false);
+            navigation.navigate('Menu');
+          }
           else{
             try {
               const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`,
@@ -94,20 +99,26 @@ const LoginPage = ({navigation}) => {
                     'Content-Type': 'application/json'
                   }
                 }
-              );            
+              );        
               if (ResponsiblityResponse.status === 200) {
-                const Res = JSON.stringify(ResponsiblityResponse.data);
-                const valueToFind = '"Maintenance Super User"';
-                const isValueIncluded = includesValueInArrays(Res, valueToFind);
-                if (isValueIncluded === true) {
-                  setIsloading(false);
-                  const Data = ResponsiblityResponse.data;
-                  navigation.navigate('Responsibility',{Data});
-                  ToastSuccess("Successfully logged in");
-                } else {
-                  setIsloading(false);
-                  ToastError("You can not access this application. Please contact your system administrator");
-                }
+                const Data = ResponsiblityResponse.data;
+                navigation.navigate('Responsibility',{Data});
+                ToastSuccess("Successfully logged in");
+                // const Res = JSON.stringify(ResponsiblityResponse.data);
+                // const valueToFind = '"Maintenance Super User"';
+                // const isValueIncluded = includesValueInArrays(Res, valueToFind);
+                // if (isValueIncluded === true) {
+                //   setIsloading(false);
+                //   const Data = ResponsiblityResponse.data;
+                //   navigation.navigate('Responsibility',{Data});
+                //   ToastSuccess("Successfully logged in");
+                // } else {
+                //   setIsloading(false);
+                //   ToastError("You can not access this application. Please contact your system administrator");
+                // }
+              } else {
+                setIsloading(false);
+                ToastError("You can not access this application. Please contact your system administrator");
               }
             } catch {
               setIsloading(false);
@@ -124,7 +135,7 @@ const LoginPage = ({navigation}) => {
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(error);
+      ToastError("Error", error);
     }
   }
   

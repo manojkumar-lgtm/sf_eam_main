@@ -9,22 +9,26 @@ import {hp} from '../constants/Styles';
 const DateAndTime = ({label, Required = false, onSelect,value}) => {
   const [text, setText] = useState('');
   const [show, setShow] = useState(false);
-  const [selectedDate, setSelectedDate] = useState('');
-  const [description, setDescription] = useState('');
-  const handleDescriptionChange = (text) => {
-    setDescription(text);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [date, setDate] = useState('');
+  
+  const handleDateChange = (text) => {
+    setDate(text);
   };
+
   const showDatepicker = () => {
     setShow(true);
   };
+
   const onChange = (event, date) => {
     if (event.type === 'set') {
       setSelectedDate(date || selectedDate);
       setShow(false);
-      onSelect(moment(date || selectedDate).format('DD-MMM-YYYY'));
+      onSelect(moment(date || selectedDate).format('DD-MM-YYYY'));
     }
     setShow(false);
   };
+
   return (
     <View>
       {show && (
@@ -40,8 +44,8 @@ const DateAndTime = ({label, Required = false, onSelect,value}) => {
       )}
       <TextInput
         label={Required === 'Required' ? label + ' *' : label}
-        value={selectedDate ? moment(selectedDate).format('DD-MMM-YYYY') : null}
-        onChangeText={handleDescriptionChange}
+        value={selectedDate ? moment(selectedDate).format('DD-MM-YYYY') : null}
+        onChangeText={handleDateChange}
         mode="outlined"
         editable={false}
         style={styles.textInputStyle}

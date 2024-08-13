@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
   switchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginStart: wp(5),
-    marginVertical: hp(3)
+    marginStart: wp(1),
+    marginVertical: hp(3),
   },
   switchText: {
     fontSize: fontScale(14),

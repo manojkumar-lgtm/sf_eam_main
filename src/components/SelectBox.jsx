@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  ScrollView
 } from 'react-native';
 import React, {useState, useEffect} from 'react';
 import {TextInput} from 'react-native-paper';
@@ -85,6 +86,7 @@ const SelectBox = ({
         return (
           <TouchableOpacity
             onPress={() => {
+              console.log("ASSET TYPE ON PRESS");
               onSelect(item);
               setClicked(false);
             }}>
@@ -306,6 +308,7 @@ const SelectBox = ({
   }
 
   return (
+    <ScrollView keyboardShouldPersistTaps='handled'>
     <View>
       <CustomProgressBar visible={loading}/>
       <TextInput
@@ -315,10 +318,10 @@ const SelectBox = ({
         mode="outlined"
         style={styles.textInputStyle}
         outlineStyle={styles.outlineStyle}
-        onBlur={() => {
-          // console.log('onBluere');
-          setClicked(false);
-        }}
+        // onBlur={() => {
+        //   // console.log('onBluere');
+        //   setClicked(false);
+        // }}
         activeOutlineColor={Colors.BlueLagoon}
         right={
           clicked && listData ? (
@@ -350,6 +353,7 @@ const SelectBox = ({
         </View>
       )}
     </View>
+    </ScrollView>
   );
 };
 

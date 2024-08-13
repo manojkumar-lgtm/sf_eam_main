@@ -38,9 +38,8 @@ const SearchWorkOrderRequest = ({ navigation }) => {
   }, []);
 
   const handleAssetType = (option) => {
-   
+    console.log("ASSET TYPE ===>", option);
     setAssetType(option.MEANING);
-    console.log('assetType',option)
   };
   const handleSelectDepartment = (option) => {
     setDepartment(option.DEPARTMENT_CODE);
@@ -62,7 +61,7 @@ const SearchWorkOrderRequest = ({ navigation }) => {
     setRequestNumber(requestNumber);
   };
   const handleCancelButton = () => {
-    navigation.navigate('Search Work Order');
+    navigation.goBack();
   };
   const getWorkOrderResults = async () => {
     setIsloading(true);
@@ -71,6 +70,7 @@ const SearchWorkOrderRequest = ({ navigation }) => {
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try {
       const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+      console.log("WEBSERVICE URL ===> ",webserviceURL);
       const response = await axios.get(webserviceURL,
         {
           headers: {

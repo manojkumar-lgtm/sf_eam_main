@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import SelectBox from '../../components/SelectBox';
@@ -13,16 +12,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
-import DocsPicker from './DocsPicker';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 
 const AddEditWorkOrder = ({ navigation, route }) => {
   const fromRequestDetails = route?.params?.RequestDetails || {};
 
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
-  const [planner, setPlanner] = useState('');
   const [assetNumber, setAssetNumber] = useState('');
   const [description, setDescription] = useState('');
   const [assetGroup, setAssetGroup] = useState('');
@@ -44,7 +41,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [priorityID, setPriorityID] = useState('');
   const [startDate, setStartDate] = useState('');
   const [completionDate, setCompletionDate] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
   const [orgId, setOrgId] = useState('');
   const [height, setHeight] = useState(40);
   const [loading, setIsloading] = useState(false);
@@ -56,7 +52,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
       else { setOrgId(''); }
     };
@@ -72,10 +68,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     getOrgID();
     getUserID();
   }, []);
-
-  const handlePlanner = option => {
-    setPlanner(option);
-  };
 
   const handleSelectAssetNumber = option => {
     setAssetNumber(option.INSTANCE_NUMBER);
@@ -143,7 +135,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     // const year = date.getFullYear();
     // const formattedDate = `${day}-${month}-${year}`;
     // let reportDate = formattedDate ? formattedDate : StartDate;
-    // setStartDate(reportDate);
+    setStartDate(StartDate);
   };
 
   const handleCompletionDate = date => {
@@ -151,7 +143,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   };
 
   const handleCancelButton = () => {
-
+    navigation.goBack();
   };
 
   const HandleCreateWorkOrder = async () => {
@@ -173,7 +165,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_DESCRIPTION": description,
           "P_ASSET_ACTIVITY_ID": assetActivityID,
           "P_WORK_ORDER_TYPE": workOrderTypeID,
-          "P_PLANNER": planner,
           "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
           "P_REQUEST": requestNum,
@@ -189,13 +180,22 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           'Content-Type': 'application/json'
         }
       });
-      // Response will use in Create Button
+      
+      if (response.status === 200) {
+        const { X_WORK_ORDER_NUM } = response.data.OutputParameters;
+        ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
+        navigation.goBack();
+      } else {
+        ToastError("Failed to create Work Order");
+      }
       setIsloading(false);
     } catch (error) {
+      console.log("ERROR ===> ", error);
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error);
     }
   };
+  
   const HandleAttachment = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -225,7 +225,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     };
     console.log('POstURl call', `${baseURL}/xx_upload_attchment_wo/`)
     try {
-      const response = await axios.post( `${baseURL}/xx_upload_attchment_wo/`,
+      const response = await axios.post(`${baseURL}/xx_upload_attchment_wo/`,
         payload,
         {
           headers: {
@@ -245,213 +245,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       ToastError("Error", error);
     }
   };
-  const totalPages = 2;
-  const RenderPageContent = page => {
-    switch (page) {
-      case 1:
-        return (
-          <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
-            <SelectBox
-              value={planner}
-              label={t('Planner')}
-              onSelect={handlePlanner}
-              endPoint={'/workOrder/list_of_planner/'}
-              responseKey={'LIST_OF_PLANNER'}
-            />
-            <SelectBox
-              value={assetNumber ? assetNumber : fromRequestDetails.ASSET_NUMBER}
-              label={t('Asset Number')}
-              onSelect={handleSelectAssetNumber}
-              endPoint={'/workReq/asset_number/'}
-              responseKey={'ASSET_NUMBER'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
-            />
-            <TextInputField
-              value={description ? description : fromRequestDetails.DESCRIPTION}
-              label={t('Description')}
-              onChangeText={handleDescription}
-              multiline={true}
-              textInputStyle={{
-                //maxHeight: hp(14),
-                height: height,
-
-
-              }}
-              //  numberOfLines={5}
-              onContentSizeChange={(event) => {
-                setHeight(event.nativeEvent.contentSize.height);
-              }}
-            />
-            <SelectBox
-              value={assetGroup ? assetGroup : fromRequestDetails.ASSET_GROUP}
-              label={t('Asset Group')}
-              onSelect={handleAssetGroup}
-              endPoint={'/workOrder/get_asset_group/'}
-              responseKey={'GET_ASSET_GROUP'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
-            //isRequired="Required"
-            />
-            <SelectBox
-              value={wipAccount}
-              label={t('WIP Accounting Class')}
-              onSelect={handleWIPAccount}
-              endPoint={'/workOrder/wip_accounting/'}
-              responseKey={'WIP_ACCOUNTING'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WIP_ACCOUNTING=`}
-            // isRequired="Required"
-            />
-
-            {/* added new filed */}
-
-            <SelectBox
-              value={department ? department : fromRequestDetails.DEPARTMENT_CODE}
-              label={t('Department')}
-              onSelect={handleDepartment}
-              endPoint={'/workReq/assigned_dep/'}
-              responseKey={'ASSIGNED_DEP'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-            // isRequired="Required"
-            />
-
-            {/* <TextInputField label={t('Department Description')} /> */}
-            <DateAndTime
-              label={t('Scheduled Start Date')}
-              // onSelect={}
-              onSelect={handleStartDate}
-            // value = {startDate}         
-            />
-
-            <DateAndTime
-              label={t('Scheduled Completion Date')}
-              onSelect={handleCompletionDate}
-            />
-
-            <TextInputField
-              value={duration}
-              label={t('Duration')}
-              onChangeText={handleDuration}
-            />
-          </ScrollView>
-        );
-      case 2:
-        return (
-          <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
-
-            <SelectBox
-              value={requestNum ? requestNum : fromRequestDetails.REQUEST_NUMBER}
-              label={t('Request Number')}
-              onSelect={handleReqNum}
-              endPoint={'/workOrder/get_request_number/'}
-              responseKey={'GET_REQUEST_NUMBER'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WORK_REQ_NUM=`}
-            />
-            <SelectBox
-              value={assetActivity}
-              label={t('Asset Activity')}
-              onSelect={handleAssetActivity}
-              endPoint={'/workOrder/get_asset_activity/'}
-              responseKey={'GET_ASSET_ACTIVITY'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
-            />
-            <SelectBox
-              value={firm}
-              label={t('Firm')}
-              onSelect={handleFirm}
-              endPoint={'/workOrder/list_of_firm/'}
-              responseKey={'LIST_OF_FIRM'}
-            />
-
-            {/* Added new filed  */}
-
-            <SelectBox
-              value={status ? status : fromRequestDetails.STATUS}
-              label={t('Status')}
-              onSelect={handleStatus}
-              endPoint={'/workReq/list_of_status/'}
-              responseKey={'LIST_OF_STATUS'}
-            // OrgId={'?P_MEANING='}
-            />
-            <SelectBox
-              value={workOrderType}
-              label={t('Work Order Type')}
-              onSelect={handleWorkOrderType}
-              endPoint={'/workOrder/work_order_type/'}
-              responseKey={'WORK_ORDER_TYPE'}
-            // OrgId={'?P_MEANING='}
-            // isRequired="Required"
-            />
-            <SelectBox
-              value={shutdownType}
-              label={t('Shutdown Type')}
-              onSelect={handleShutdownType}
-              endPoint={'/workOrder/shutdown_type/'}
-              responseKey={'SHUTDOWN_TYPE'}
-            // isRequired="Required"
-            />
-
-            <SelectBox
-              value={priority}
-              label={t('Priority')}
-              onSelect={handlePriority}
-              endPoint={'/workReq/list_of_priority/'}
-              responseKey={'LIST_OF_PRIORITY'}
-            // OrgId={'?P_MEANING='}
-            // isRequired="Required"
-            />
-
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-
-              {/* <DocsPicker/> */}
-              <TouchableOpacity onPress={HandleAttachment}>
-                <View
-                  style={styles.attachmentContainer}>
-                  <Icon
-                    name="cloud-upload"
-                    size={30}
-                    color="#008AA9"
-                    style={{ marginLeft: 12, marginTop: 10 }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: i18n.language === 'en' ? 16 : 15,
-                      color: '#008AA9',
-                      marginTop: 15,
-                    }}>
-                    {t('Attachment')}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <View style={{ marginTop: hp(5.5) }}>
-                <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
-              </View>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                marginBottom: 20,
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}>
-              <CommonButton onPress={HandleCreateWorkOrder} label={t('Create')} btnField="isNotCancelBtn" />
-              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
-            </View>
-          </ScrollView>
-        );
-      default:
-        return null;
-    }
-  };
-  const GoToPage = page => {
-    setCurrentPage(page);
-  };
+  
   const convertToBlob = async (uri) => {
     // try {
     //   const response = await fetch(uri);
@@ -486,8 +280,195 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      {RenderPageContent(currentPage)}
-      <View style={styles.bottomView}>
+
+      <ScrollView style={{
+        marginBottom: hp(6),
+      }}
+        showsVerticalScrollIndicator={false}
+      >
+
+        <SelectBox
+          value={assetNumber ? assetNumber : fromRequestDetails.ASSET_NUMBER}
+          label={t('Asset Number')}
+          onSelect={handleSelectAssetNumber}
+          endPoint={'/workReq/asset_number/'}
+          responseKey={'ASSET_NUMBER'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+        />
+        <TextInputField
+          value={description ? description : fromRequestDetails.DESCRIPTION}
+          label={t('Description')}
+          onChangeText={handleDescription}
+          multiline={true}
+          textInputStyle={{
+            //maxHeight: hp(14),
+            height: height,
+
+
+          }}
+          //  numberOfLines={5}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
+        />
+        <SelectBox
+          value={assetGroup ? assetGroup : fromRequestDetails.ASSET_GROUP}
+          label={t('Asset Group')}
+          onSelect={handleAssetGroup}
+          endPoint={'/workOrder/get_asset_group/'}
+          responseKey={'GET_ASSET_GROUP'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
+        //isRequired="Required"
+        />
+        <SelectBox
+          value={wipAccount}
+          label={t('WIP Accounting Class')}
+          onSelect={handleWIPAccount}
+          endPoint={'/workOrder/wip_accounting/'}
+          responseKey={'WIP_ACCOUNTING'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WIP_ACCOUNTING=`}
+        // isRequired="Required"
+        />
+
+        {/* added new filed */}
+
+        <SelectBox
+          value={department ? department : fromRequestDetails.DEPARTMENT_CODE}
+          label={t('Department')}
+          onSelect={handleDepartment}
+          endPoint={'/workReq/assigned_dep/'}
+          responseKey={'ASSIGNED_DEP'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+        // isRequired="Required"
+        />
+
+        {/* <TextInputField label={t('Department Description')} /> */}
+        <DateAndTime
+          label={t('Scheduled Start Date')}
+          // onSelect={}
+          onSelect={handleStartDate}
+        // value = {startDate}         
+        />
+
+        <DateAndTime
+          label={t('Scheduled Completion Date')}
+          onSelect={handleCompletionDate}
+        />
+
+        <TextInputField
+          value={duration}
+          label={t('Duration')}
+          onChangeText={handleDuration}
+        />
+
+        <SelectBox
+          value={requestNum ? requestNum : fromRequestDetails.REQUEST_NUMBER}
+          label={t('Request Number')}
+          onSelect={handleReqNum}
+          endPoint={'/workOrder/get_request_number/'}
+          responseKey={'GET_REQUEST_NUMBER'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WORK_REQ_NUM=`}
+        />
+        <SelectBox
+          value={assetActivity}
+          label={t('Asset Activity')}
+          onSelect={handleAssetActivity}
+          endPoint={'/workOrder/get_asset_activity/'}
+          responseKey={'GET_ASSET_ACTIVITY'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
+        />
+        <SelectBox
+          value={firm}
+          label={t('Firm')}
+          onSelect={handleFirm}
+          endPoint={'/workOrder/list_of_firm/'}
+          responseKey={'LIST_OF_FIRM'}
+        />
+
+        {/* Added new filed  */}
+
+        <SelectBox
+          value={status ? status : fromRequestDetails.STATUS}
+          label={t('Status')}
+          onSelect={handleStatus}
+          endPoint={'/workReq/list_of_status/'}
+          responseKey={'LIST_OF_STATUS'}
+        // OrgId={'?P_MEANING='}
+        />
+        <SelectBox
+          value={workOrderType}
+          label={t('Work Order Type')}
+          onSelect={handleWorkOrderType}
+          endPoint={'/workOrder/work_order_type/'}
+          responseKey={'WORK_ORDER_TYPE'}
+        // OrgId={'?P_MEANING='}
+        // isRequired="Required"
+        />
+        <SelectBox
+          value={shutdownType}
+          label={t('Shutdown Type')}
+          onSelect={handleShutdownType}
+          endPoint={'/workOrder/shutdown_type/'}
+          responseKey={'SHUTDOWN_TYPE'}
+        // isRequired="Required"
+        />
+
+        <SelectBox
+          value={priority}
+          label={t('Priority')}
+          onSelect={handlePriority}
+          endPoint={'/workReq/list_of_priority/'}
+          responseKey={'LIST_OF_PRIORITY'}
+        // OrgId={'?P_MEANING='}
+        // isRequired="Required"
+        />
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+
+          {/* <DocsPicker/> */}
+          <TouchableOpacity onPress={HandleAttachment}>
+            <View
+              style={styles.attachmentContainer}>
+              <Icon
+                name="cloud-upload"
+                size={30}
+                color="#008AA9"
+                style={{ marginLeft: 12, marginTop: 10 }}
+              />
+              <Text
+                style={{
+                  fontSize: i18n.language === 'en' ? 16 : 15,
+                  color: '#008AA9',
+                  marginTop: 15,
+                }}>
+                {t('Attachment')}
+              </Text>
+            </View>
+          </TouchableOpacity>
+          <View style={{ marginTop: hp(5.5) }}>
+            <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
+          </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            marginBottom: 20,
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+          <CommonButton onPress={HandleCreateWorkOrder} label={t('Create')} btnField="isNotCancelBtn" />
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+        </View>
+      </ScrollView>
+
+
+
+
+
+
+
+
+      {/* <View style={styles.bottomView}>
         {currentPage > 1 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage - 1)}
@@ -502,7 +483,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : 'keyboard-arrow-left'} size={30} color="white" />
           </TouchableOpacity>
         )}
-      </View>
+      </View> */}
     </View>
   );
 };

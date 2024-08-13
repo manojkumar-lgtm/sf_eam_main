@@ -78,7 +78,7 @@ const OperationResult = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <View>
-        <View style={styles.textContainer}>
+        {/* <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Operation Sequence')}</Text>
           <Text style={styles.textValue}>{operationDetails.OPERATION_SEQ_NUM}</Text>
         </View>
@@ -89,6 +89,22 @@ const OperationResult = ({ navigation, route }) => {
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Description')}</Text>
           <Text style={styles.textValue}>{operationDetails.DESCRIPTION}</Text>
+        </View> */}
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Work Order')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.WORK_ORDER}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('WO Description')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.WO_DESC}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Operation Number')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.OPERATION_NUMBER}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Department')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>
           <OperationModal  Data ={operationDetails}/>
