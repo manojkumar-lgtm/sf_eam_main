@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,8 @@ import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
 
-const WorkOrderCompletion = ({ navigation }) => {
+const WorkOrderCompletion = ({ navigation, route }) => {
+  // console.log('route',route.params);
   const { t, i18n } = useTranslation();
   const [actualStartDateTime, setActualStartDateTime] = useState('');
   const [actualDuration, setActualDuration] = useState('');
@@ -22,21 +23,21 @@ const WorkOrderCompletion = ({ navigation }) => {
   const [contextValue, setContextValue] = useState('');
   const [satisfactionComments, setSatisfactionComments] = useState('');
   const [loading, setIsloading] = useState(false);
-  const [orgId, setOrgId] = useState('');
-  const [entityId, setEntityId] = useState('');
+  const orgId = route.params.data.ORGANIZATION_ID;
+  const entityId = route.params.data.WIP_ENTITY_ID;
 
-  useEffect(() => {
-    const getOrgID = async () => {
-      const orgIDData = await getOrgId();
-      if (orgIDData) {
-        const orgIDString = JSON.parse(orgIDData.orgID);
-        const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
-      }
-      else { setOrgId(''); }
-    };
-    getOrgID();
-  }, []);
+  // useEffect(() => {
+  //   const getOrgID = async () => {
+  //     const orgIDData = await getOrgId();
+  //     if (orgIDData) {
+  //       const orgIDString = JSON.parse(orgIDData.orgID);
+  //       const orgID = orgIDString.map(org => org.ORG_ID);
+  //       setOrgId(orgID);
+  //     }
+  //     else { setOrgId(''); }
+  //   };
+  //   getOrgID();
+  // }, []);
 
   const handleActualStartDateTime = (date) => {
     setActualStartDateTime(date);
@@ -73,8 +74,10 @@ const WorkOrderCompletion = ({ navigation }) => {
         }
       }
     }
+
+    // console.log("PAYLOAD ===> ", payload, `${baseURL}/woCompleted/xx_complet_wo/`);
     try {
-      const response = await axios.post(`${baseURL}woCompleted/xx_complet_wo/`,
+      const response = await axios.post(`${baseURL}/woCompleted/xx_complet_wo/`,
         payload, {
         headers: {
           'Authorization': authHeader,
@@ -83,14 +86,16 @@ const WorkOrderCompletion = ({ navigation }) => {
 
       });
       if (response.status === 200) {
-        const { X_ERR_MESG } = response.data.OutputParameters;
-        if (X_ERR_MESG)
-          ToastError("Error", X_ERR_MESG);
+        navigation.goBack();
+        // const { X_ERR_MESG } = response.data.OutputParameters;
+        // if (X_ERR_MESG)
+        //   ToastError("Error", X_ERR_MESG);
       }
       setIsloading(false);
     } catch (error) {
+      // console.log("ERROR ===> ", error);
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error);
     }
   };
   const handleCancel = ()=>{
@@ -100,6 +105,10 @@ const WorkOrderCompletion = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
+      <ScrollView style={{
+            marginBottom: hp(6),
+          }}
+            showsVerticalScrollIndicator={false}>
       <DateAndTime
         label={t("Actual Start Date and Time")}
         onSelect={handleActualStartDateTime}
@@ -136,6 +145,7 @@ const WorkOrderCompletion = ({ navigation }) => {
         onChangeText={handleSatisfactionComments}
       //isRequired ="Required"
       />
+      </ScrollView>
 
       <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-around' }}>
         <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={handleSubmit} />

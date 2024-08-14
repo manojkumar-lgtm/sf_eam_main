@@ -115,7 +115,8 @@ const Menu = ({ navigation }) => {
   };
 
   const WorkOrderCompletion = () => {
-    navigation.navigate('Work Order Completion');
+    // navigation.navigate('Work Order Completion');
+    getWorkOrders("Work Orders", "WORK_ORDER_COMPLETION");
   };
 
   const ViewAssets = () => {
