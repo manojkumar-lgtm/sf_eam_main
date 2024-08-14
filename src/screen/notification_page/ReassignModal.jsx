@@ -18,7 +18,7 @@ import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getPersonId } from '../../StoreData/Storage';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 
@@ -26,6 +26,7 @@ const ReassignModal = (props) => {
     const navigate = useNavigation();
     const NotificationDetails = props.Data;
     const NoteData = props.Note;
+    const NotificationId = props.NotificationID;
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [assignFirst, setAssignFirst] = useState('');
@@ -35,7 +36,7 @@ const ReassignModal = (props) => {
     const [personId, setPersonId] = useState('');
     const { t, i18n } = useTranslation();
     const [notes, setNotes] = useState('');
-    const [action ,setAction] = useState('');
+    const [action, setAction] = useState('');
 
     useEffect(() => {
         const getPersonID = async () => {
@@ -59,17 +60,17 @@ const ReassignModal = (props) => {
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-        const NotificationId = NotificationDetails.NOTIFICATION_ID;
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
                     "p_person_id": personId,
-                    "p_action": action,  // this action Goes Accept/ Reject when button (Accept/Reject ) onClick
+                    "p_action": "Accept",
                     "p_notification_id": NotificationId,
-                    "p_notes": notes
+                    "p_notes": NoteData
                 }
             }
         }
+
         try {
             const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
                 payload, {
@@ -79,10 +80,21 @@ const ReassignModal = (props) => {
                 },
 
             });
-
-            //Response will use 
             setIsloading(false);
-            return response;
+            console.log('response', response, response.status)
+            const { P_SUCCESS_FLAG } = response.data.OutputParameters;
+            const { P_ERROR_MSG } = response.data.OutputParameters;
+            console.log('P_Error_Message', P_ERROR_MSG)
+            if (response.status === 200) {
+                if ("S" === P_SUCCESS_FLAG) {
+                    ToastSuccess("Notification Approved");
+                    navigate.goBack();
+                }
+                else
+                    ToastError(P_ERROR_MSG);
+
+            }
+            else { ToastError("Error", error); }
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);
@@ -94,18 +106,17 @@ const ReassignModal = (props) => {
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-        const Note = NoteData.Note;
-        const NotificationId = NotificationDetails.NOTIFICATION_ID
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
                     "p_person_id": personId,
-                    "p_action": action,  // this action Goes Accept/ Reject when button (Accept/Reject ) onClick
+                    "p_action": "Reject",
                     "p_notification_id": NotificationId,
-                    "p_notes": notes
+                    "p_notes": NoteData
                 }
             }
         }
+
         try {
             const response = await axios.post(`${baseURL}/woNotifications/approve_reject_notif/`,
                 payload, {
@@ -116,6 +127,18 @@ const ReassignModal = (props) => {
 
             });
             setIsloading(false);
+            const { P_SUCCESS_FLAG } = response.data.OutputParameters;
+            const { P_ERROR_MSG } = response.data.OutputParameters;
+            console.log('P_Error_Message', P_ERROR_MSG)
+            if (response.status === 200) {
+                if ("S" === P_SUCCESS_FLAG) {
+                    ToastSuccess("Notification Approved");
+                    navigate.goBack();
+                }
+                else
+                    ToastError(P_ERROR_MSG);
+            }
+            else { ToastError("Error", error); }
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);
@@ -133,9 +156,9 @@ const ReassignModal = (props) => {
             "REASSIGN_NOTIF_Output": {
                 "InputParameters": {
                     "p_notification_id": NotificationId,
-                    "p_mode": "",
-                    "p_new_role": "",
-                    "p_comments": "",
+                    "p_mode": "",// radio 
+                    "p_new_role": "",  // lov select
+                    "p_comments": "", //comment
                     "p_person_id": personId
                 }
             }
@@ -150,6 +173,9 @@ const ReassignModal = (props) => {
 
             });
             setIsloading(false);
+            if (response.status = 200)
+                ToastSuccess("Assigned")
+            else { ToastError("Error"); }
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);
@@ -159,18 +185,18 @@ const ReassignModal = (props) => {
         setComments(value);
     };
     const handleCancel = () => {
-          navigate.goBack();
+        navigate.goBack();
     };
     const handleModalSubmit = () => {
-         setIsloading(true);
-         try{
+        setIsloading(true);
+        try {
             setIsloading(false);
-         }
-         catch(error){
+        }
+        catch (error) {
             setIsloading(false);
             ToastError("Error", error);
-         }
-        
+        }
+
     };
 
 
@@ -197,19 +223,19 @@ const ReassignModal = (props) => {
                             label={t('Assignee')}
                             onSelect={handleFirstAssign}
                         />
-                        
+
                         <SelectBox
                             value={assignSecond}
                             label={t('Assignee 2')}
                             onSelect={handleSecondAssign}
                         />
 
-                        <View style={{ marginTop: 20, marginLeft: 4 }}>
+                        <View style={{ marginBottom: hp(10), marginLeft: 4 }}>
                             <RadioButton.Group
                                 onValueChange={newValue => setValue(newValue)}
                                 value={value}
                             >
-                                <View style={{ flexDirection: 'row', gap: 5 }}>
+                                <View style={{ flexDirection: 'row', gap: 5, marginLeft: -wp(2) }}>
                                     <RadioButton value="first" color="#008AA9" />
                                     <Text style={{ color: '#000000', fontSize: 16, marginTop: 5 }}>
                                         {t('Delegate your response')}
@@ -254,7 +280,7 @@ const ReassignModal = (props) => {
                         right: 15,
                     }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <CommonButton label={t('Approve')} btnField="isNotCancelBtn" onPress={(item) => handleApprove(item, 'id')} />
+                        <CommonButton label={t('Approve')} btnField="isNotCancelBtn" onPress={(item) => handleApprove(item)} />
                         <CommonButton label={t('Reject')} btnField="isNotCancelBtn" onPress={() => handleReject()} />
                     </View>
 

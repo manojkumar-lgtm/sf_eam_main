@@ -33,7 +33,7 @@ const getOrgResponse = (response) => {
 
 const Responsibility = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data });
-  console.log('parsedData', parsedData);
+ // console.log('parsedData', parsedData);
   const [selectedData, setSelectedData] = useState(null);
   const [loading, setIsloading] = useState(false);
 

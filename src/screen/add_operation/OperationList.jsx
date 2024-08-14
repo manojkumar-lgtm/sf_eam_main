@@ -11,7 +11,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
 const parseResponse = (response) => {
-  console.log("PARSE RESPONSE ===> ", response);
+//  console.log("PARSE RESPONSE ===> ", response);
   const rows = response.data.OutputParameters.LIST_OF_OPERATIONS.Row;
   return rows.map(row => {
     const parsedRow = {};

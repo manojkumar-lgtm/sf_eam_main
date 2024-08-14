@@ -31,6 +31,10 @@ const NotificationDescription = ({ navigation, route }) => {
   const [comment, setComments] = useState('');
   const [loading, setIsloading] = useState(false);
   const NotificationDetails = route.params.data;
+  const NotificationId = NotificationDetails.NOTIFICATION_ID;
+   
+  const handleNote = (value)=>
+    {setNote(value);}
 
   return (
     <View style={styles.container}>
@@ -80,7 +84,7 @@ const NotificationDescription = ({ navigation, route }) => {
         />
       </View>
      <View style={{marginTop:hp(50)}}>
-    <ReassignModal Data ={NotificationDetails} Note ={note}/>
+    <ReassignModal Data ={NotificationDetails} Note ={note} NotificationID = {NotificationId}/>
     </View>
     </View>
   );

@@ -13,9 +13,12 @@ import CommonButton from '../../components/CommonButton';
 import { useTranslation } from 'react-i18next';
 import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { getOrgId } from '../../StoreData/Storage';
-import { ToastError } from '../../utils/Utils';
+import { getOrgId, getUserCredentials, storeUserCredentials } from '../../StoreData/Storage';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+
 
 
 const AddWorkReq = ({ navigation }) => {
@@ -43,13 +46,14 @@ const AddWorkReq = ({ navigation }) => {
   const [orgId, setOrgId] = useState('');
   const [loading, setIsloading] = useState(false);
 
+
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
       else { setOrgId(''); }
     };
@@ -115,13 +119,41 @@ const AddWorkReq = ({ navigation }) => {
   const handleRequestCompletionDate = (value) => {
     setRequestCompletionDate(value);
   };
-  const handleCreate = () => {
+  const handleCreate = async () => {
     setIsloading(true);
-    try { }
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    await storeUserCredentials(credentials.username, credentials.password);
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const payload = {
+      "XX_CREATE_WO_Input": {
+        "InputParameters": {
+
+        }
+      }
+    }
+    try {
+      const response = await axios.post(`${baseURL}/workReq/create_work_request/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
+         
+      });
+      setIsloading(false);
+      if(response.status === 200)
+      ToastSuccess("Work Request Created");
+      else 
+      ToastError("Error");
+     }
     catch (error) {
       setIsloading(false);
       ToastError("Error", error);
     }
+  };
+  const handleCancel = () => {
+    navigation.goBack()
   };
   const GoToPage = (page) => {
     setCurrentPage(page);
@@ -129,118 +161,118 @@ const AddWorkReq = ({ navigation }) => {
   const RenderPageContent = page => {
     switch (page) {
       case 1:
-        return (
-          <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
-            <TextInputField
-              value={requestNumber}
-              label={t("Request Number")}
-              onChangeText={handleRequestNumber}
-            />
-            <TextInputField
-              value={requester}
-              label={t("Requester")}
-              onChangeText={handleRequester}
-            />
-            <TextInputField
-              value={email}
-              label={t("Email")}
-              onChangeText={handleEmail}
-            />
-            <TextInputField
-              value={preferredTimeToWork}
-              label={t("Preferred Time to Work")}
-              onChangeText={handlePreferredTimeToWork}
-            />
-            <TextInputField
-              value={telMobile}
-              label={t("Tel(EXT)/Mobile")}
-              onChangeText={handleTelMobile}
-            />
-            <SelectBox
-              value={requestFor}
-              label={t("Request For")}
-              onSelect={handleRequestFor}
-              endPoint={""}
-              responseKey={""}
-            />
-            <TextInputField
-              value={department}
-              label={t("Department")}
-              onChangeText={handleDepartment}
-            />
-            <TextInputField
-              value={building}
-              label={t("Building")}
-              onChangeText={handleBuilding}
-            />
-            <TextInputField
-              value={floor}
-              label={t("Floor")}
-              onChangeText={handleFloor}
-            />
-            <TextInputField
-              value={room}
-              label={t("Room")}
-              onChangeText={handleRoom}
-            />
-          </ScrollView>
-        );
+      // return (
+      //   <ScrollView style={{
+      //     marginBottom: hp(6),
+      //   }}
+      //     showsVerticalScrollIndicator={false}
+      //   >
+      //     <TextInputField
+      //       value={requestNumber}
+      //       label={t("Request Number")}
+      //       onChangeText={handleRequestNumber}
+      //     />
+      //     <TextInputField
+      //       value={requester}
+      //       label={t("Requester")}
+      //       onChangeText={handleRequester}
+      //     />
+      //     <TextInputField
+      //       value={email}
+      //       label={t("Email")}
+      //       onChangeText={handleEmail}
+      //     />
+      //     <TextInputField
+      //       value={preferredTimeToWork}
+      //       label={t("Preferred Time to Work")}
+      //       onChangeText={handlePreferredTimeToWork}
+      //     />
+      //     <TextInputField
+      //       value={telMobile}
+      //       label={t("Tel(EXT)/Mobile")}
+      //       onChangeText={handleTelMobile}
+      //     />
+      //     <SelectBox
+      //       value={requestFor}
+      //       label={t("Request For")}
+      //       onSelect={handleRequestFor}
+      //       endPoint={""}
+      //       responseKey={""}
+      //     />
+      //     <TextInputField
+      //       value={department}
+      //       label={t("Department")}
+      //       onChangeText={handleDepartment}
+      //     />
+      //     <TextInputField
+      //       value={building}
+      //       label={t("Building")}
+      //       onChangeText={handleBuilding}
+      //     />
+      //     <TextInputField
+      //       value={floor}
+      //       label={t("Floor")}
+      //       onChangeText={handleFloor}
+      //     />
+      //     <TextInputField
+      //       value={room}
+      //       label={t("Room")}
+      //       onChangeText={handleRoom}
+      //     />
+      //   </ScrollView>
+      // );
       case 2:
-        return (
-          <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
-            <TextInputField
-              value={patientOccupancy}
-              label={t("Patient Occupancy")}
-              onChangeText={handlePatientOccupancy}
-            />
-            <SelectBox
-              value={assetNumber}
-              label={t('Asset Number')}
-              onSelect={handleAssetNumber}
-              endPoint={'/workReq/asset_number/'}
-              responseKey={'ASSET_NUMBER'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
-            />
-            <TextInputField
-              value={description}
-              label={t("Description")}
-              onChangeText={handleDescription}
-            />
-            <TextInputField
-              value={workRequestTypeFAC}
-              label={t("Work Request Type FAC")}
-              onChangeText={handleWorkRequestTypeFAC}
-            />
-            <SelectBox
-              value={assignedDepartment}
-              label={t('Assigned Department')}
-              onSelect={handleAssignedDepartment}
-              endPoint={'/workReq/assigned_dep/'}
-              responseKey={'ASSIGNED_DEP'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-            />
-            <SelectBox
-              value={priority}
-              label={t('Priority')}
-              onSelect={handlePriority}
-              endPoint={'/workReq/list_of_priority/'}
-              responseKey={'LIST_OF_PRIORITY'}
-            />
-            <TextInputField
-              value={status}
-              label={t("Status")}
-              onChangeText={handleStatus}
-            />
-          </ScrollView>
-        );
+      // return (
+      //   <ScrollView style={{
+      //     marginBottom: hp(6),
+      //   }}
+      //     showsVerticalScrollIndicator={false}
+      //   >
+      //     <TextInputField
+      //       value={patientOccupancy}
+      //       label={t("Patient Occupancy")}
+      //       onChangeText={handlePatientOccupancy}
+      //     />
+      //     <SelectBox
+      //       value={assetNumber}
+      //       label={t('Asset Number')}
+      //       onSelect={handleAssetNumber}
+      //       endPoint={'/workReq/asset_number/'}
+      //       responseKey={'ASSET_NUMBER'}
+      //       OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+      //     />
+      //     <TextInputField
+      //       value={description}
+      //       label={t("Description")}
+      //       onChangeText={handleDescription}
+      //     />
+      //     <TextInputField
+      //       value={workRequestTypeFAC}
+      //       label={t("Work Request Type FAC")}
+      //       onChangeText={handleWorkRequestTypeFAC}
+      //     />
+      //     <SelectBox
+      //       value={assignedDepartment}
+      //       label={t('Assigned Department')}
+      //       onSelect={handleAssignedDepartment}
+      //       endPoint={'/workReq/assigned_dep/'}
+      //       responseKey={'ASSIGNED_DEP'}
+      //       OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+      //     />
+      //     <SelectBox
+      //       value={priority}
+      //       label={t('Priority')}
+      //       onSelect={handlePriority}
+      //       endPoint={'/workReq/list_of_priority/'}
+      //       responseKey={'LIST_OF_PRIORITY'}
+      //     />
+      //     <TextInputField
+      //       value={status}
+      //       label={t("Status")}
+      //       onChangeText={handleStatus}
+      //     />
+      //   </ScrollView>
+      // );
       case 3:
         return (
           <ScrollView style={{
@@ -272,7 +304,7 @@ const AddWorkReq = ({ navigation }) => {
               }}>
 
               <CommonButton onPress={handleCreate} label={t('Create')} btnField="isNotCancelBtn" />
-              <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
             </View>
 
           </ScrollView>
@@ -285,8 +317,135 @@ const AddWorkReq = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      {RenderPageContent(currentPage)}
-      <View style={styles.bottomView}>
+      <ScrollView style={{
+        //  marginBottom: hp(6),
+      }}
+        showsVerticalScrollIndicator={false}
+      >
+        <TextInputField
+          value={requestNumber}
+          label={t("Request Number")}
+          onChangeText={handleRequestNumber}
+        />
+        <TextInputField
+          value={requester}
+          label={t("Requester")}
+          onChangeText={handleRequester}
+        />
+        <TextInputField
+          value={email}
+          label={t("Email")}
+          onChangeText={handleEmail}
+        />
+        <TextInputField
+          value={preferredTimeToWork}
+          label={t("Preferred Time to Work")}
+          onChangeText={handlePreferredTimeToWork}
+        />
+        <TextInputField
+          value={telMobile}
+          label={t("Tel(EXT)/Mobile")}
+          onChangeText={handleTelMobile}
+        />
+        <SelectBox
+          value={requestFor}
+          label={t("Request For")}
+          onSelect={handleRequestFor}
+          endPoint={""}
+          responseKey={""}
+        />
+        <TextInputField
+          value={department}
+          label={t("Department")}
+          onChangeText={handleDepartment}
+        />
+        <TextInputField
+          value={building}
+          label={t("Building")}
+          onChangeText={handleBuilding}
+        />
+        <TextInputField
+          value={floor}
+          label={t("Floor")}
+          onChangeText={handleFloor}
+        />
+        <TextInputField
+          value={room}
+          label={t("Room")}
+          onChangeText={handleRoom}
+        />
+        <TextInputField
+          value={patientOccupancy}
+          label={t("Patient Occupancy")}
+          onChangeText={handlePatientOccupancy}
+        />
+        <SelectBox
+          value={assetNumber}
+          label={t('Asset Number')}
+          onSelect={handleAssetNumber}
+          endPoint={'/workReq/asset_number/'}
+          responseKey={'ASSET_NUMBER'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+        />
+        <TextInputField
+          value={description}
+          label={t("Description")}
+          onChangeText={handleDescription}
+        />
+        <TextInputField
+          value={workRequestTypeFAC}
+          label={t("Work Request Type FAC")}
+          onChangeText={handleWorkRequestTypeFAC}
+        />
+        <SelectBox
+          value={assignedDepartment}
+          label={t('Assigned Department')}
+          onSelect={handleAssignedDepartment}
+          endPoint={'/workReq/assigned_dep/'}
+          responseKey={'ASSIGNED_DEP'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+        />
+        <SelectBox
+          value={priority}
+          label={t('Priority')}
+          onSelect={handlePriority}
+          endPoint={'/workReq/list_of_priority/'}
+          responseKey={'LIST_OF_PRIORITY'}
+        />
+        <TextInputField
+          value={status}
+          label={t("Status")}
+          onChangeText={handleStatus}
+        />
+        <TextInputField
+          value={requestStartDate}
+          label={t('Request By Start Date')}
+          onChangeText={handleRequestStartDate}
+        />
+        <TextInputField
+          value={requestCompletionDate}
+          label={t('Request By Completion Date')}
+          onChangeText={handleRequestCompletionDate}
+        />
+        <TextInputField
+          value={description}
+          label={t('Description')}
+          onChangeText={handleDescription}
+        />
+        <View
+          style={{
+            flexDirection: 'row',
+            marginBottom: 20,
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+
+          <CommonButton onPress={handleCreate} label={t('Create')} btnField="isNotCancelBtn" />
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" />
+        </View>
+      </ScrollView>
+      {/* {RenderPageContent(currentPage)} */}
+      {/* <View style={styles.bottomView}>
         {currentPage === 1 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage + 1)}
@@ -322,7 +481,7 @@ const AddWorkReq = ({ navigation }) => {
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-left" : 'keyboard-arrow-right'} size={30} color="white" />
           </TouchableOpacity>
         )}
-      </View>
+      </View> */}
     </View>
   )
 };

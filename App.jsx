@@ -39,6 +39,8 @@ import WorkReqResult from './src/screen/work_req/WorkReqResult';
 import WorkOrderCompletion from './src/screen/work_order_competion/WorkOrderCompletion';
 import Responsibility from './src/screen/responsibility/Responsibility';
 import AssetDetails from './src/screen/view_asset/ViewAssetsDetails';
+import DigitalSignature from './src/screen/add_operation/DigitalSignature';
+import SignatureModal from './src/screen/add_operation/SignatureModal';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -241,6 +243,15 @@ const App = () => {
           name="Responsibility"
           component={Responsibility}></Stack.Screen>
 
+          {/* <Stack.Screen
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          name="Operation Completion"
+          component={DigitalSignature}></Stack.Screen> */}
+             <Stack.Screen
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          name="Operation Completion"
+          component={SignatureModal}></Stack.Screen>
+        
         
       </Stack.Navigator>
     );

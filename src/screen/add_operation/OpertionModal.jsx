@@ -1,4 +1,4 @@
-import {  View, Text, StyleSheet, ScrollView, Modal, TouchableOpacity} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Modal, TouchableOpacity } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
@@ -8,14 +8,15 @@ import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getPersonId, getUserId, getOrgId } from '../../StoreData/Storage';
-import { ToastError } from '../../utils/Utils';
+import { ToastError,ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
 
 
 const OperationModal = (props) => {
     const operationSequenceNumber = props.Data.OPERATION_SEQ_NUM;
-   // const entityId = props.Data.ENTITY_ID;
+    const entityId = props.Data.WIP_ENTITY_IDY_ID;
+    const departmentId = props.Data.DEPARTMENT_ID;
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [description, setDescription] = useState('');
@@ -35,7 +36,7 @@ const OperationModal = (props) => {
             if (orgIDData) {
                 const orgIDString = JSON.parse(orgIDData.orgID);
                 const orgID = orgIDString.map(org => org.ORG_ID);
-                setOrgId(orgID);
+                setOrgId(orgID[[0]]);
             }
             else { setOrgId(''); }
         };
@@ -53,7 +54,6 @@ const OperationModal = (props) => {
         getUserID();
     }, []);
 
-
     const handleUpdateDescription = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
@@ -62,11 +62,11 @@ const OperationModal = (props) => {
         const payload = {
             "UPDATE_OP_DESCRIPTION_Input": {
                 "InputParameters": {
-                    "p_wip_entity_id": "",//entityId
+                    "p_wip_entity_id": entityId,
                     "p_org_id": orgId,
                     "p_description": description,
                     "p_user_id": userId,
-                    "p_department_id": "",
+                    "p_department_id": departmentId,
                     "p_seq_number": operationSequenceNumber
                 }
             }
@@ -81,8 +81,15 @@ const OperationModal = (props) => {
 
             });
             setIsloading(false);
-            console.log('response Description', response,`${baseURL}/woOpraction/update_op_description/`)
-            return response;
+            const {X_RETURN_STATUS}  = response.data.OutputParameters;
+            if(response.status === 200 &&  "S" === X_RETURN_STATUS)
+            {ToastSuccess("Description is Updated");}
+            else{
+                ToastError("Error");
+            }
+
+            console.log('response Description', response, `${baseURL}/woOpraction/update_op_description/`)
+          //  return response;
         } catch (error) {
             setIsloading(false);
             ToastError("Error", error);

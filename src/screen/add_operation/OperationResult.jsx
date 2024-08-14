@@ -15,14 +15,22 @@ import { ToastError } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-vector-icons/Entypo';
 import OperationModal from './OpertionModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials,  getUserId, getOrgId } from '../../StoreData/Storage';
+import CustomProgressBar from '../../components/CustomProgressBar';
 
 const OperationResult = ({ navigation, route }) => {
-  // const operationDetails = JSON.parse(JSON.stringify(route.params.route.params.data));
   const operationDetails = route?.params?.data || {};
+ 
+
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [docName, setDocName] = useState('');
+  const [loading, setIsloading] = useState(false);
+  const [orgId, setOrgId] = useState('');
+  const [userId, setUserId] = useState('');
 
   const getCurrentTime = () => {
     const now = new Date();
@@ -42,8 +50,31 @@ const OperationResult = ({ navigation, route }) => {
     }, 1000);
     return () => clearInterval(intervalId);
   }, []);
+  useEffect(() => {
+    const getOrgID = async () => {
+      const orgIDData = await getOrgId();
+      if (orgIDData) {
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
+        setOrgId(orgID);
+      }
+      else { setOrgId(''); }
+    };
+    const getUserID = async () => {
+      const userIdData = await getUserId();
+      if (userIdData) {
+        const getUserID = userIdData.userID;
+        setUserId(getUserID);
+      } else {
+        setUserId('');
+      }
+    };
+
+    getOrgID();
+    getUserID();
+  }, []);
   const handleAddMaterial = (data) => {
-    navigation.navigate('Work Order Add Material',{data});
+    navigation.navigate('Work Order Add Material', { data });
   };
   const closeModal = () => {
     setModalVisible(false);
@@ -66,30 +97,60 @@ const OperationResult = ({ navigation, route }) => {
     }
   };
   const handleAddOperation = (data) => {
-    navigation.navigate('Work Order Add Operation',{data});
+    navigation.navigate('Work Order Add Operation', { data });
   };
   const handleOperationDetails = () => {
     // navigation.navigate('Operation Result');
   };
-  const handleCompletion = (data) => {
-    navigation.navigate('Work Order Completion',{data});
-  }
+  const handleCompletion =  () => {
+    navigation.navigate("Operation Completion",{operationDetails})
+ //   console.log(operationDetails)
+    // setIsloading(true);
+    // const baseURL = await AsyncStorage.getItem('instance_url');
+    // const credentials = await getUserCredentials();
+    // const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    // const payload = {
+    //   "XX_COMPLET_OPRACTION_Input": {
+    //     "InputParameters": {
+    //       "p_user_id": userId,
+    //       "P_wip_entity_id": entityId,
+    //       "p_organization_id": orgId,
+    //       "P_SEQ_NUM": sequenceNumber,
+    //       "P_DEPARTMENT_ID": departmentId,
+    //       "p_actual_start_date": startDate,
+    //       "p_actual_end_date": endDate,
+    //       "p_actual_duration": duration
+    //     }
+    //   }
+    // }
+    // try {
+    //   const response = await axios.post(`${baseURL}/woOpraction/xx_complet_opraction/`,
+    //     payload, {
+    //     headers: {
+    //       'Authorization': authHeader,
+    //       'Content-Type': 'application/json'
+    //     },
+
+    //   });
+    //   setIsloading(false);
+    //   const {X_RETURN_STATUS}  = response.data.OutputParameters;
+    //   if(response.status === 200 &&  "S" === X_RETURN_STATUS)
+    //   {ToastSuccess("Description is Updated");}
+    //   else{
+    //       ToastError("Error");
+    //   }
+    //   console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
+    
+    // } catch (error) {
+    //   setIsloading(false);
+    //   ToastError("Error", error);
+    // }
+  };
 
   return (
     <View style={styles.container}>
+      <CustomProgressBar visible={loading} />
       <View>
-        {/* <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Operation Sequence')}</Text>
-          <Text style={styles.textValue}>{operationDetails.OPERATION_SEQ_NUM}</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Department Code')}</Text>
-          <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Description')}</Text>
-          <Text style={styles.textValue}>{operationDetails.DESCRIPTION}</Text>
-        </View> */}
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Work Order')}:</Text>
           <Text style={styles.textValue}>{operationDetails.WORK_ORDER}</Text>
@@ -107,122 +168,113 @@ const OperationResult = ({ navigation, route }) => {
           <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>
-          <OperationModal  Data ={operationDetails}/>
+          <OperationModal Data={operationDetails} />
         </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Resource Sequence Number')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.RESOURCE_SEQ_NUM}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Scheduled Start Date')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.SCHEDULED_START_DATE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Scheduled Completion Date')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.SCHEDULED_COMPLETION_DATE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Duration Hours')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.DURATION_HOURS}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Resource Code')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.RESOURCE_CODE}</Text>
 
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <TouchableOpacity onPress={selectDoc}>
-            <SeparateAttachmentIcon />
-          </TouchableOpacity>
-          <View style={{ marginTop: hp(5.5) }}>
-            <Text
-              style={{ fontSize: fontScale(10), color: '#008AA9', flexShrink: 1 }}>
-              {docName}
-            </Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginLeft: -wp(90), marginTop: hp(1) }}>
+            <TouchableOpacity onPress={selectDoc}>
+              <SeparateAttachmentIcon />
+            </TouchableOpacity>
+            <View style={{ marginTop: hp(5.5) }}>
+              <Text
+                style={{ fontSize: fontScale(10), color: '#008AA9', flexShrink: 1 }}>
+                {docName}
+              </Text>
+            </View>
           </View>
         </View>
-        {/* <View style={styles.bottomView}>
-          <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={{}}
-          >
-             <Icon
-                name="circle-with-plus"     
-                size={30}
-                color={Colors.BlueLagoon}
-              />
-            <Text style={styles.bottomText}>
-              {t("Add")}
+
+        <View
+          style={{
+            flexDirection: 'row',
+            bottom: -hp(37),
+            backgroundColor: '#FFFFFF',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+          <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleAddOperation(operationDetails)}>
+            <Icon name="circle-with-plus" size={30} color="#008AA9" />
+            <Text
+              style={{
+                color: 'black',
+                fontSize: fontScale(14),
+                textAlign: 'center',
+              }}>
+              {t('Add')}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={{}}
-          >
-            <Icon
-              name="page-add"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Create Work Order")}
+          <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleOperationDetails}>
+            <Icon name="archive" size={30} color={Colors.BlueLagoon} />
+            <Text
+              style={{
+                color: 'black',
+                fontSize: fontScale(14),
+                textAlign: 'center',
+              }}>
+              {t('Details')}
             </Text>
           </TouchableOpacity>
-        </View> */}
-      </View>
 
-      <View
-        style={{
-          flexDirection: 'row',
-          bottom: -hp(57),
-          backgroundColor: '#FFFFFF',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}>
-        <TouchableOpacity style={{ alignItems: 'center' }} onPress={()=>handleAddOperation(operationDetails)}>
-          <Icon name="circle-with-plus" size={30} color="#008AA9" />
-          <Text
-            style={{
-              color: 'black',
-              fontSize: fontScale(14),
-              textAlign: 'center',
-            }}>
-            {t('Add')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleOperationDetails}>
-          <Icon name="archive" size={30} color={Colors.BlueLagoon} />
-          <Text
-            style={{
-              color: 'black',
-              fontSize: fontScale(14),
-              textAlign: 'center',
-            }}>
-            {t('Details')}
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => handleAddMaterial(operationDetails)}
+            style={{ alignItems: 'center' }}>
+            <Icon name="folder" size={30} color={Colors.BlueLagoon} />
+            <Text
+              style={{
+                color: 'black',
+                fontSize: fontScale(14),
+                textAlign: 'center',
+              }}>
+              {t('Material')}
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={ ()=>handleAddMaterial(operationDetails)}
-          style={{ alignItems: 'center' }}>
-          <Icon name="folder" size={30} color={Colors.BlueLagoon} />
-          <Text
-            style={{
-              color: 'black',
-              fontSize: fontScale(14),
-              textAlign: 'center',
-            }}>
-            {t('Material')}
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={toggleModal}
+            style={{ alignItems: 'center' }}
+            title="Close">
+            <Icon name="clock" size={30} color={Colors.BlueLagoon} />
+            <Text
+              style={{
+                color: 'black',
+                fontSize: fontScale(14),
+                textAlign: 'center',
+              }}>
+              {t('Clock-in')}
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={toggleModal}
-          style={{ alignItems: 'center' }}
-          title="Close">
-          <Icon name="clock" size={30} color={Colors.BlueLagoon} />
-          <Text
-            style={{
-              color: 'black',
-              fontSize: fontScale(14),
-              textAlign: 'center',
-            }}>
-            {t('Clock-in')}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleCompletion}>
-          <Icon name="layers" size={30} color={Colors.BlueLagoon} />
-          <Text
-            style={{
-              color: 'black',
-              fontSize: fontScale(14),
-              textAlign: 'center',
-            }}>
-            {t('Completion')}
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleCompletion}>
+            <Icon name="layers" size={30} color={Colors.BlueLagoon} />
+            <Text
+              style={{
+                color: 'black',
+                fontSize: fontScale(14),
+                textAlign: 'center',
+              }}>
+              {t('Completion')}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );

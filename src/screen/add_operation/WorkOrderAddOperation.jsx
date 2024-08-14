@@ -14,10 +14,10 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
 const WorkOrderAddOperation = ({ navigation,route }) => {
-  console.log('route add operation',route.params.data.OPERATION_SEQ_NUM);
-  const operationSequenceNumber = route.params.data.OPERATION_SEQ_NUM;
-  const departmentCode = route.params.data.DEPARTMENT_CODE;
-  const fromDescription = route.params.data.DESCRIPTION;
+ // console.log('route add operation',route.params.data.OPERATION_SEQ_NUM);
+  const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
+  const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
+  const fromDescription = route?.params?.data?.DESCRIPTION  || "";
  // console.log('fromDescription ',fromDescription.length)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -159,8 +159,117 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
   const RenderPageContent = page => {
     switch (page) {
       case 1:
-        return (
-          <ScrollView style={{
+       // return (
+          // <ScrollView style={{
+          //   marginBottom: hp(6),
+          // }}
+          //   showsVerticalScrollIndicator={false}
+          // >
+          //   <TextInputField
+          //     value={operation}
+          //     label={t('Operation')}
+          //     onChangeText={handleOperation}
+          //   />
+          //   <TextInputField
+          //     value={description?description:fromDescription}
+          //     label={t('Description')}
+          //     onChangeText={handleDescription}
+          //   //  multiline={fromDescription.length> 36?true:false}
+          //   //   textInputStyle={{  //when description increased then this code
+          //   //      height:fromDescription.length> 36? height:null
+          //   //   }}
+          //   //   onContentSizeChange={(event) => {
+          //   //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
+          //   //   }} 
+          //   />
+          //   <SelectBox
+          //     value={department ?department:departmentCode}
+          //     label={t('Department')}
+          //     onSelect={handleDepartment}
+          //     endPoint={'/workReq/assigned_dep/'}
+          //     responseKey={'ASSIGNED_DEP'}
+          //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+          //   // isRequired="Required"
+          //   />
+          //   <TextInputField
+          //     value={resourceSequence}
+          //     label={t('Resource Sequence')}
+          //     onChangeText={handleResourceSequence}
+          //   />
+          //   <SelectBox
+          //     value={resource}
+          //     label={t('Resource')}
+          //     onSelect={handleResource}
+          //     endPoint={'/woOpraction/list_of_resource/'}
+          //     responseKey={'LIST_OF_RESOURCE'}
+          //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
+          //   // isRequired="Required"
+          //   />
+          //   <TextInputField
+          //     value={numberOfHours}
+          //     label={t('Number of Hours')}
+          //     onChangeText={handleNumberOfHours}
+          //   />
+          //   <TextInputField
+          //     value={numberOfEmployee}
+          //     label={t('Number of Employee')}
+          //     onChangeText={handleNumberOfEmployee}
+          //   />
+          //   <SelectBox
+          //     value={personOrEquipment}
+          //     label={t('Person Or Equipment')}
+          //     onSelect={handlePersonOrEquipment}
+          //     endPoint={'/woOpraction/list_of_equipment/'}
+          //     responseKey={'LIST_OF_EQUIPMENT'}
+          //   //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
+          //   />
+          // </ScrollView>
+       // );
+      case 2:
+      //  return (
+          // <ScrollView style={{
+          //   marginBottom: hp(6),
+          // }}
+          //   showsVerticalScrollIndicator={false}
+          // >
+          //   <TextInputField
+          //     value={startTime}
+          //     label={t('Start Time')}
+          //     onChangeText={handleStartTime}
+          //   />
+          //   <TextInputField
+          //     value={endTime}
+          //     label={t('End Time')}
+          //     onChangeText={handleEndTime}
+          //   />
+          //   <TextInputField
+          //     value={duration}
+          //     label={t('Duration')}
+          //     onChangeText={handleDuration}
+          //   />
+          //   <TextInputField
+          //     value={longDescription}
+          //     label={t('Long Description')}
+          //     onChangeText={handleLongDescription}
+          //   />
+          //   <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
+          //     <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
+          //     <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+          //   </View>
+          // </ScrollView>
+      //  );
+      default:
+        return null;
+    }
+  };
+  const GoToPage = page => {
+    setCurrentPage(page);
+  };
+
+  return (
+    <View style={styles.container}>
+      <CustomProgressBar visible={loading} />
+      <ScrollView style={{
             marginBottom: hp(6),
           }}
             showsVerticalScrollIndicator={false}
@@ -223,15 +332,6 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               responseKey={'LIST_OF_EQUIPMENT'}
             //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
             />
-          </ScrollView>
-        );
-      case 2:
-        return (
-          <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
             <TextInputField
               value={startTime}
               label={t('Start Time')}
@@ -257,20 +357,8 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
             </View>
           </ScrollView>
-        );
-      default:
-        return null;
-    }
-  };
-  const GoToPage = page => {
-    setCurrentPage(page);
-  };
-
-  return (
-    <View style={styles.container}>
-      <CustomProgressBar visible={loading} />
-      {RenderPageContent(currentPage)}
-      <View style={styles.bottomView}>
+      {/* {RenderPageContent(currentPage)} */}
+      {/* <View style={styles.bottomView}>
         {currentPage > 1 && (
           <TouchableOpacity
             onPress={() => GoToPage(currentPage - 1)}
@@ -285,7 +373,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
             <MaterialIcons name={i18n.language === 'en' ? "keyboard-arrow-right" : 'keyboard-arrow-left'} size={30} color="white" />
           </TouchableOpacity>
         )}
-      </View>
+      </View> */}
     </View>
   );
 };
