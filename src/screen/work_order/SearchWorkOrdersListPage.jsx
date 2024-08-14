@@ -36,6 +36,10 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     if(fromMenu === "ADD_OPERATION") {
       navigation.navigate('Operation Details', { data });
     }
+
+    if(fromMenu === "WORK_ORDER_COMPLETION") {
+      navigation.navigate('Work Order Completion', { data });
+    }
     
   };
 
