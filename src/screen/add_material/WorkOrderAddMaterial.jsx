@@ -21,11 +21,12 @@ import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 const WorkOrderAddMaterial = ({ navigation, route }) => {
-  const operationSequenceNum = route?.params?.data?.OPERATION_SEQ_NUM || {};
-  const departmentCode = route?.params?.data?.DEPARTMENT_CODE || {};
-  const fromDescription = route?.params?.data?.DESCRIPTION || {};
+  console.log('From Menu Add Material',route)
+  // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || {};
+  // const fromDescription = route?.params?.data?.DESCRIPTION || {};
+ // const entityId = 
   const { t, i18n } = useTranslation();
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1); 
   const [operation, setOperation] = useState('');
   const [itemType, setItemType] = useState('');
   const [lineType, setLineType] = useState('');
@@ -49,8 +50,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [comment, setComment] = useState('');
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
-  const [operationSequenceNumber, setOperationSequenceNumber] = useState('');
-  const [entityId, setEntityId] = useState('');
+
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -137,7 +137,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         "InputParameters": {
           "P_INVENTORY_ITEM_ID": itemId,
           "P_REQUIRED_QUANTITY": quantityAmount,
-          "P_OPERATION_SEQ_NUM": operationSequenceNum,
+          "P_OPERATION_SEQ_NUM": operation,
           "P_WIP_ENTITY_ID": entityId, 
           "P_ITEM_TYPE": itemType,
           "P_REQ_DATE": requiredDate,
@@ -375,7 +375,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           onSelect={handleRequiredDate}
         />
         <TextInputField
-          value={operationDescription ? operationDescription : fromDescription}
+          value={operationDescription}
           label={t('Operation Description')}
           onChangeText={handleOperationDescription}
         />

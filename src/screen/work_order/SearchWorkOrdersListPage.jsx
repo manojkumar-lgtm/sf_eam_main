@@ -23,7 +23,9 @@ const parseResponse = (response) => {
 };
 
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
-  const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
+  // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
+  const fromWorkOrder  = (route.params.from === "WORK_ORDER");
+
   const fromMenu = route.params.from;
   const parsedData = parseResponse({ data: route.params.data });
   const { t, i18n } = useTranslation();
@@ -39,6 +41,10 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
     if(fromMenu === "WORK_ORDER_COMPLETION") {
       navigation.navigate('Work Order Completion', { data });
+    }
+
+    if(fromMenu === "ADD_MATERIAL") {
+      navigation.navigate('Work Order Add Material', { data });
     }
     
   };

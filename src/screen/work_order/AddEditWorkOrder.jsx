@@ -16,7 +16,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 
 const AddEditWorkOrder = ({ navigation, route }) => {
-  const fromRequestDetails = route?.params?.RequestDetails || {};
+ // const fromRequestDetails = route?.params?.RequestDetails || {};
 
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -288,7 +288,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       >
 
         <SelectBox
-          value={assetNumber ? assetNumber : fromRequestDetails.ASSET_NUMBER}
+          value={assetNumber}
           label={t('Asset Number')}
           onSelect={handleSelectAssetNumber}
           endPoint={'/workReq/asset_number/'}
@@ -296,7 +296,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
         />
         <TextInputField
-          value={description ? description : fromRequestDetails.DESCRIPTION}
+          value={description}
           label={t('Description')}
           onChangeText={handleDescription}
           multiline={true}
@@ -312,7 +312,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           }}
         />
         <SelectBox
-          value={assetGroup ? assetGroup : fromRequestDetails.ASSET_GROUP}
+          value={assetGroup}
           label={t('Asset Group')}
           onSelect={handleAssetGroup}
           endPoint={'/workOrder/get_asset_group/'}
@@ -333,7 +333,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         {/* added new filed */}
 
         <SelectBox
-          value={department ? department : fromRequestDetails.DEPARTMENT_CODE}
+          value={department}
           label={t('Department')}
           onSelect={handleDepartment}
           endPoint={'/workReq/assigned_dep/'}
@@ -362,7 +362,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         />
 
         <SelectBox
-          value={requestNum ? requestNum : fromRequestDetails.REQUEST_NUMBER}
+          value={requestNum}
           label={t('Request Number')}
           onSelect={handleReqNum}
           endPoint={'/workOrder/get_request_number/'}
@@ -388,7 +388,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         {/* Added new filed  */}
 
         <SelectBox
-          value={status ? status : fromRequestDetails.STATUS}
+          value={status}
           label={t('Status')}
           onSelect={handleStatus}
           endPoint={'/workReq/list_of_status/'}

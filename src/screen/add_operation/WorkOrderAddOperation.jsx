@@ -16,8 +16,8 @@ import { ToastError } from '../../utils/Utils';
 const WorkOrderAddOperation = ({ navigation,route }) => {
  // console.log('route add operation',route.params.data.OPERATION_SEQ_NUM);
   const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
-  const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
-  const fromDescription = route?.params?.data?.DESCRIPTION  || "";
+  // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
+  // const fromDescription = route?.params?.data?.DESCRIPTION  || "";
  // console.log('fromDescription ',fromDescription.length)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -280,7 +280,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               onChangeText={handleOperation}
             />
             <TextInputField
-              value={description?description:fromDescription}
+              value={description}
               label={t('Description')}
               onChangeText={handleDescription}
             //  multiline={fromDescription.length> 36?true:false}
@@ -292,7 +292,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
             //   }} 
             />
             <SelectBox
-              value={department ?department:departmentCode}
+              value={department}
               label={t('Department')}
               onSelect={handleDepartment}
               endPoint={'/workReq/assigned_dep/'}

@@ -111,7 +111,8 @@ const Menu = ({ navigation }) => {
   };
 
   const AddMaterial = () => {
-    navigation.navigate('Work Order Add Material');
+   // navigation.navigate('Work Order Add Material');
+   getWorkOrders("Work Orders", "ADD_MATERIAL");
   };
 
   const WorkOrderCompletion = () => {

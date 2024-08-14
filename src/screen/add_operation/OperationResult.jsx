@@ -22,6 +22,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 
 const OperationResult = ({ navigation, route }) => {
   const operationDetails = route?.params?.data || {};
+  console.log('from Operation Details',operationDetails)
  
 
   const { t, i18n } = useTranslation();
@@ -102,14 +103,14 @@ const OperationResult = ({ navigation, route }) => {
   const handleOperationDetails = () => {
     // navigation.navigate('Operation Result');
   };
-  const handleCompletion =  () => {
+  const handleCompletion =  async() => {
     navigation.navigate("Operation Completion",{operationDetails})
  //   console.log(operationDetails)
-    // setIsloading(true);
-    // const baseURL = await AsyncStorage.getItem('instance_url');
-    // const credentials = await getUserCredentials();
-    // const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    // const payload = {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+     const payload = {
     //   "XX_COMPLET_OPRACTION_Input": {
     //     "InputParameters": {
     //       "p_user_id": userId,
@@ -122,29 +123,29 @@ const OperationResult = ({ navigation, route }) => {
     //       "p_actual_duration": duration
     //     }
     //   }
-    // }
-    // try {
-    //   const response = await axios.post(`${baseURL}/woOpraction/xx_complet_opraction/`,
-    //     payload, {
-    //     headers: {
-    //       'Authorization': authHeader,
-    //       'Content-Type': 'application/json'
-    //     },
+     }
+    try {
+      const response = await axios.post(`${baseURL}/woOpraction/xx_complet_opraction/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
 
-    //   });
-    //   setIsloading(false);
-    //   const {X_RETURN_STATUS}  = response.data.OutputParameters;
-    //   if(response.status === 200 &&  "S" === X_RETURN_STATUS)
-    //   {ToastSuccess("Description is Updated");}
-    //   else{
-    //       ToastError("Error");
-    //   }
-    //   console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
+      });
+      setIsloading(false);
+      const {X_RETURN_STATUS}  = response.data.OutputParameters;
+      if(response.status === 200 &&  "S" === X_RETURN_STATUS)
+      {ToastSuccess("Description is Updated");}
+      else{
+          ToastError("Error");
+      }
+      console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
     
-    // } catch (error) {
-    //   setIsloading(false);
-    //   ToastError("Error", error);
-    // }
+    } catch (error) {
+      setIsloading(false);
+      ToastError("Error", error);
+    }
   };
 
   return (
