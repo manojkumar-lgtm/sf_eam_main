@@ -110,16 +110,16 @@ const App = () => {
           component={InstanceDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'LoginPage')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Menu"
           component={Menu}></Stack.Screen>
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Work Order"
           component={SearchWorkOrder}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Orders"
           component={SearchWorkOrdersListPage}></Stack.Screen>
 
@@ -129,7 +129,7 @@ const App = () => {
           component={WorkOrderResult}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Notifications"
           component={Notifications}></Stack.Screen>
 
@@ -158,7 +158,7 @@ const App = () => {
           component={AddEditWorkOrder}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Details"
           component={OperationList}></Stack.Screen>
 
@@ -180,7 +180,7 @@ const App = () => {
           component={OperationSearchWorkOrder}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Order Result"
           component={OperationSearchOrderResult}></Stack.Screen>
 
@@ -190,17 +190,17 @@ const App = () => {
           component={WorkOrderAddOperation}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="List Page Completion"
           component={ListPageCompletion}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="View Asset"
           component={ViewAssets}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Asset Result"
           component={ViewAssetResult}></Stack.Screen>
 
@@ -214,22 +214,22 @@ const App = () => {
           component={AssetDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Asset Result')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Request Details"
           component={WorkRequestDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Menu')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Work Request"
           component={SearchWorkReq}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Add Work Request"
           component={AddWorkReq}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'Search Work Request')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Request Result"
           component={WorkReqResult}></Stack.Screen>
 
@@ -239,7 +239,7 @@ const App = () => {
           component={WorkOrderCompletion}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptions(navigation, 'LoginPage')}
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Responsibility"
           component={Responsibility}></Stack.Screen>
 

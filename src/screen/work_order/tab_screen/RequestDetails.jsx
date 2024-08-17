@@ -9,6 +9,7 @@ import { hp, wp } from '../../../constants/Styles';
 const RequestDetails = ({ navigation, route }) => {   //{route}
   const { t, i18n } = useTranslation();
   const RequestDetails = route.params.data;
+  console.log('request Details',RequestDetails)
   const goToCreateWorkOrder = () => {
     navigation.navigate('Create Work Order', { RequestDetails });
   };

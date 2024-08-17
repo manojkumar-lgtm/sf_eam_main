@@ -4,11 +4,11 @@ import { Button, TextInput } from 'react-native-paper';
 import Colors from '../constants/Colors';
 import { hp } from '../constants/Styles';
 
-const TextInputField = ({label,Required=false,onChangeText,right,left,value,onContentSizeChange,secureTextEntry=false,textInputStyle,numberOfLines,multiline=false}) => {
-  const [text, setText] = useState(value);
-
+const TextInputField = ({label,Required=false,onChangeText,right,left,value,onContentSizeChange,secureTextEntry=false,textInputStyle,numberOfLines,multiline=false,editable,keyboardType}) => {
+ // const [text, setText] = useState(value);
+  console.log('value',value)
   const onTextChange = (value)=>{
-    setText(value)
+   // setText(value)
     onChangeText(value)
   }
  
@@ -16,12 +16,12 @@ const TextInputField = ({label,Required=false,onChangeText,right,left,value,onCo
     <View>
     <TextInput  
     label={Required ==="Required" ?label+' *':label}
-    value={text} 
-    onChangeText={onTextChange}
+    value={value} 
+   onChangeText={onTextChange}
     mode="outlined"
     numberOfLines={numberOfLines}
     multiline = {multiline}
-
+   editable={editable}
     style={[styles.textInputStyle,{...textInputStyle}]}
     outlineStyle={styles.outlineStylet}
     activeOutlineColor={Colors.BlueLagoon}
@@ -29,6 +29,7 @@ const TextInputField = ({label,Required=false,onChangeText,right,left,value,onCo
     left={left}
     secureTextEntry={secureTextEntry}
      onContentSizeChange={onContentSizeChange}
+     keyboardType={keyboardType}
     />
     </View>
   )

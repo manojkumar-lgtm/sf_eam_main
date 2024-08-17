@@ -23,12 +23,13 @@ const SearchWorkOrder = ({ navigation, route }) => {
   const [status, setStatus] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [fromWorkOrder, setFromWorkOrder] = useState(false);
-  const [orgId, setOrgId] = useState('');
 
-  useEffect(() => {
-    setFromWorkOrder(route.params === "FROM_WORK_ORDER");
-  }, []);
+  const [orgId, setOrgId] = useState('');
+  const navigatedFrom = route.params;
+  console.log('route work search',route)
+  // useEffect(() => {
+  //   setFromWorkOrder(route.params === "FROM_WORK_ORDER");
+  // }, []);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -74,13 +75,14 @@ const SearchWorkOrder = ({ navigation, route }) => {
     navigation.navigate('Create Work Order');
   };
   const handleCancelButton = () => {
-    navigation.navigate('Menu');
+    navigation.goBack();
   };
   const getSearchWorkOrder = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    console.log('url work search',`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
     try {
       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
         {
@@ -90,9 +92,24 @@ const SearchWorkOrder = ({ navigation, route }) => {
           }
         }
       )
-      const Data = response.data;
-      setIsloading(false);
-      navigation.navigate('Work Orders', { Data });
+       // console.log('response search work Order' ,response.data.OutputParameters.WORK_ORDER_SEARCH)
+        setIsloading(false);
+        const Data = response.data;
+        const {WORK_ORDER_SEARCH} = response.data.OutputParameters;
+        console.log('search**',WORK_ORDER_SEARCH)
+            if(response.status === 200 ){
+              if( WORK_ORDER_SEARCH === null)
+                {
+                  ToastError("No data found");
+                }
+                else{
+                  navigation.navigate('Work Orders', {"data": Data,"from": navigatedFrom,"OutPutKey":"WORK_ORDER_SEARCH" });
+                } 
+            }
+            else {
+              ToastError("Error");
+            }
+               
     }
     catch (error) {
       setIsloading(false);
@@ -102,6 +119,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
+      <View>
       <TextInputField
         label="Work Order"
         value={workOrder}
@@ -156,36 +174,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
           onPress={handleCancelButton}
         />
       </View>
-      {fromWorkOrder && (
-        <View style={styles.bottomView}>
-          <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={loadWorkOrderRequestSearchScreen}
-          >
-            <Icon
-              name="page-search"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Search Request")}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={GoToCreateWorkOrderPage}
-          >
-            <Icon
-              name="page-add"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Create Work Order")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      </View>
     </View>
   );
 };

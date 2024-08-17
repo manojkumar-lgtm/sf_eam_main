@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import Colors from '../../constants/Colors'
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
-const SearchWorkOrderRequest = ({ navigation }) => {
+
+const SearchWorkOrderRequest = ({ navigation,route }) => {
+  console.log('route***',route)
+  const navigatedFrom = route.params;
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [assetType, setAssetType] = useState('');
@@ -48,7 +51,7 @@ const SearchWorkOrderRequest = ({ navigation }) => {
     setAssetGroup(option.SEGMENT1);
   };
   const handleAssetNumber = (option) => {
-    console.log('option',option)
+    console.log('option', option)
     setAssetNumber(option.INSTANCE_NUMBER);
   };
   const handleDateFrom = date => {
@@ -70,7 +73,7 @@ const SearchWorkOrderRequest = ({ navigation }) => {
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     try {
       const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
-      console.log("WEBSERVICE URL ===> ",webserviceURL);
+      console.log("WEBSERVICE URL ===> ", webserviceURL);
       const response = await axios.get(webserviceURL,
         {
           headers: {
@@ -79,9 +82,22 @@ const SearchWorkOrderRequest = ({ navigation }) => {
           }
         }
       )
-      const Data = response.data
       setIsloading(false);
-      navigation.navigate('Request', { Data });
+      const Data = response.data;
+      const { WORK_REQUEST_SEARCH_WO } = response.data.OutputParameters;
+      console.log('request search**', WORK_REQUEST_SEARCH_WO)
+      if (response.status === 200) {
+        if (WORK_REQUEST_SEARCH_WO === null)  
+        {
+          ToastError("No data found");
+        }
+        else {
+          navigation.navigate('Request', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_REQUEST_SEARCH_WO" });  
+        }
+      }
+      else {
+        ToastError("Error");
+      }
     }
     catch (error) {
       setIsloading(false);
@@ -95,32 +111,33 @@ const SearchWorkOrderRequest = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <SelectBox
-        label={t('Asset Type')}
-        value={assetType}
-        onSelect={handleAssetType}
-        endPoint={"/workReq/asset_type/"}
-        responseKey={"ASSET_TYPE"}
-      />
+      <View>
+        <SelectBox
+          label={t('Asset Type')}
+          value={assetType}
+          onSelect={handleAssetType}
+          endPoint={"/workReq/asset_type/"}
+          responseKey={"ASSET_TYPE"}
+        />
 
-      <SelectBox
-        value={department}
-        label={t('Department')}
-        onSelect={handleSelectDepartment}
-        endPoint={"/workReq/assigned_dep/"}
-        responseKey={"ASSIGNED_DEP"}
-        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-      />
-      <SelectBox
-        value={assetGroup}
-        label={t('Asset Group')}
-        onSelect={handleAssetGroup}
-        endPoint={"/workOrder/get_asset_group/"}
-        responseKey={"GET_ASSET_GROUP"}
-        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
-      //isRequired="Required"
-      />
-      {/* <SelectBox
+        <SelectBox
+          value={department}
+          label={t('Department')}
+          onSelect={handleSelectDepartment}
+          endPoint={"/workReq/assigned_dep/"}
+          responseKey={"ASSIGNED_DEP"}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+        />
+        <SelectBox
+          value={assetGroup}
+          label={t('Asset Group')}
+          onSelect={handleAssetGroup}
+          endPoint={"/workOrder/get_asset_group/"}
+          responseKey={"GET_ASSET_GROUP"}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
+        //isRequired="Required"
+        />
+        {/* <SelectBox
         value={assetNumber}
         label={t("Asset Number")}
         onSelect={handleAssetNumber}
@@ -128,35 +145,35 @@ const SearchWorkOrderRequest = ({ navigation }) => {
         responseKey={"ASSET_NUMBER"}
         OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
       /> */}
-      <SelectBox
-              value={assetNumber}
-              label={t('Asset Number')}
-              onSelect={handleAssetNumber}
-              endPoint={'/workReq/asset_number/'}
-              responseKey={'ASSET_NUMBER'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
-            />
+        <SelectBox
+          value={assetNumber}
+          label={t('Asset Number')}
+          onSelect={handleAssetNumber}
+          endPoint={'/workReq/asset_number/'}
+          responseKey={'ASSET_NUMBER'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+        />
 
-      <DateAndTime
-        label={t("Reported Date From")}
-        onSelect={handleDateFrom}
-      />
+        <DateAndTime
+          label={t("Reported Date From")}
+          onSelect={handleDateFrom}
+        />
 
-      <DateAndTime
-        label={t("To")}
-        onSelect={handleDateTo}
-      />
+        <DateAndTime
+          label={t("To")}
+          onSelect={handleDateTo}
+        />
 
-      <TextInputField
-        value={requestNumber}
-        label={t("Request Number")}
-        onChangeText={handleRequestNumber}
-      />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: 20 }}>
-        <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={getWorkOrderResults} />
-        <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+        <TextInputField
+          value={requestNumber}
+          label={t("Request Number")}
+          onChangeText={handleRequestNumber}
+        />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: 20 }}>
+          <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={getWorkOrderResults} />
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+        </View>
       </View>
-
     </View>
   )
 }

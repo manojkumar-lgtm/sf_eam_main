@@ -9,7 +9,7 @@ import {hp} from '../constants/Styles';
 const DateAndTime = ({label, Required = false, onSelect,value}) => {
   const [text, setText] = useState('');
   const [show, setShow] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState();
   const [date, setDate] = useState('');
   
   const handleDateChange = (text) => {

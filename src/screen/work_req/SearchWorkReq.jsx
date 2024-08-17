@@ -54,6 +54,7 @@ const SearchWorkReq = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
+      <View>
       <TextInputField label={t('Request Number')} onChangeText={() => handleReqNum()} value={reqNum} />
       <SelectBox
         value={status}
@@ -100,6 +101,7 @@ const SearchWorkReq = ({ navigation }) => {
         <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: wp(4), marginTop: hp(5) }} color={'#008AA9'} />
         {/* <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: 20, marginTop: 25, marginBottom: 30 }} color={'#008AA9'} /> */}
       </TouchableOpacity>
+    </View>
     </View>
   );
 };

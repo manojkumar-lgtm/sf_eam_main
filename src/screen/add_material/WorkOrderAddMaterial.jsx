@@ -364,6 +364,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={quantityAmount}
           label={t('Quantity/Amount')}
           onChangeText={handleQuantityAmount}
+          keyboardType="number-pad"
         />
         <TextInputField
           value={UOM}
@@ -404,16 +405,19 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={available}
           label={t('Available')}
           onChangeText={handleAvailable}
+          keyboardType="number-pad"
         />
         <TextInputField
           value={issuedQuantity}
           label={t('Issued Quantity')}
           onChangeText={handleIssuedQuantity}
+          keyboardType="number-pad"
         />
         <TextInputField
           value={allocatedQuantity}
           label={t('Allocated Quantity')}
           onChangeText={handleAllocatedQuantity}
+          keyboardType="number-pad"
         />
         <TextInputField
           value={currency}
@@ -424,6 +428,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={itemCost}
           label={t('Item Cost')}
           onChangeText={handleItemCost}
+          keyboardType="number-pad"
         />
         <SelectBox
           value={autoRequestMaterial}

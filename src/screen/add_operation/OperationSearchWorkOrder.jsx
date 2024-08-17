@@ -94,7 +94,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
       <View
         style={{
           backgroundColor: '#FFFFFF',
-          flex: 1,
+          //flex: 1,
           paddingLeft: 20,
           paddingRight: 20,
           marginTop: 15,

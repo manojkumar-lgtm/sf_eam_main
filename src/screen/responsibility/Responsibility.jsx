@@ -37,12 +37,27 @@ const Responsibility = ({ navigation, route }) => {
   const [selectedData, setSelectedData] = useState(null);
   const [loading, setIsloading] = useState(false);
 
-  const handleClick = async (item,) => {
+  // useEffect(() => {
+  //   const initializeSelectState = async () => {
+  //     const storedValue = await getIsResetResponsibility();
+  //     if (storedValue === null) {
+  //       await storeIsResetResponsibility('false');
+  //       setIsSwitchOn(false);
+  //     } else {
+  //       setIsSwitchOn(storedValue);
+  //     }
+  //     console.log('Initial getIsResetON/Off', storedValue);
+  //   };
+  //   initializeSwitchState();
+  // }, []);
+
+  const handleSelect = async (item,id) => {
     setSelectedData(item);
     const itemData = JSON.stringify(item);
     await storeResponsibilityData(itemData);
+
     const ResponsiblityData = await getResponsibilityData();
-    //   console.log('Responsibility Stored in Storage **', ResponsiblityData, JSON.parse(ResponsiblityData.responsibilityData).RESPONSIBILITY_NAME)
+       console.log('Responsibility Stored in Storage **', ResponsiblityData, id)
   };
 
   const handleArrowClick = async (item) => {
@@ -80,7 +95,7 @@ const Responsibility = ({ navigation, route }) => {
       {parsedData.map((item, index) => (
         <View style={styles.cardContainer} key={index}>
           <View style={{ flexDirection: 'row' }}>
-            <TouchableOpacity onPress={() => handleClick(item)} style={{ marginTop: hp(1) }} >
+            <TouchableOpacity onPress={() => handleSelect(item,index)} style={{ marginTop: hp(1) }} >
               <Fontisto
                 name={selectedData?.RESPONSIBILITY_NAME === item.RESPONSIBILITY_NAME ? 'radio-btn-active' : 'radio-btn-passive'}
                 color={Colors.white}

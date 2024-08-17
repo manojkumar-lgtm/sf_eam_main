@@ -11,8 +11,8 @@ import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/Foundation';
 import { fontScale, hp, wp } from '../../constants/Styles';
 
-const parseResponse = (response) => {
-  const rows = response.data.OutputParameters.GET_WORK_ORDER.Row;
+const parseResponse = (response,key) => {
+  const rows = response.data.OutputParameters[key].Row ;
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {
@@ -25,9 +25,12 @@ const parseResponse = (response) => {
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
+  const {OutPutKey} = route.params;
+  //console.log('route****',route.params.OutPutKey,OutPutKey)
 
   const fromMenu = route.params.from;
-  const parsedData = parseResponse({ data: route.params.data });
+  
+  const parsedData = parseResponse({ data: route.params.data },OutPutKey);
   const { t, i18n } = useTranslation();
 
   const goToWorkOrderDetails = async (data) => {
@@ -48,13 +51,15 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     }
     
   };
-
   const loadWorkOrderRequestSearchScreen = () => {
-    navigation.navigate('Search Request');
+    navigation.navigate('Search Request',fromMenu);
+  };
+  const loadWorkOrderSearchScreen = () => {
+    navigation.navigate('Search Work Order',fromMenu);
   };
 
-  const GoToCreateWorkOrderPage = () => {
-    navigation.navigate('Create Work Order');
+  const GoToCreateWorkOrderPage = (data) => {
+    navigation.navigate('Create Work Order',{data});
   };
 
   return (
@@ -97,6 +102,8 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
       </ScrollView>
       {fromWorkOrder && (
         <View style={styles.bottomView}>
+          {/* {parsedData.map((item, index) => (
+            <View> */}
           <TouchableOpacity
             style={{ alignItems: 'center' }}
             onPress={loadWorkOrderRequestSearchScreen}
@@ -112,7 +119,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ alignItems: 'center' }}
-            onPress={GoToCreateWorkOrderPage}
+            onPress={()=>GoToCreateWorkOrderPage()} 
           >
             <Icon
               name="page-add"
@@ -123,8 +130,39 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
               {t("Create Work Order")}
             </Text>
           </TouchableOpacity>
+          {/* </View>
+          ))} */}
         </View>
       )}
+
+
+
+{!fromWorkOrder && (
+        <View style={styles.bottomView}>
+          {/* {parsedData.map((item, index) => (
+            <View> */}
+          <TouchableOpacity
+            style={{ alignItems: 'center' }}
+            onPress={loadWorkOrderSearchScreen}
+          >
+            <Icon
+              name="page-search"
+              size={30}
+              color="#008AA9"
+            />
+            <Text style={styles.bottomText}>
+              {t("Search Work Order")}
+            </Text>
+          </TouchableOpacity>
+         
+          {/* </View>
+          ))} */}
+        </View>
+      )}
+
+
+
+
     </View>
   );
 };

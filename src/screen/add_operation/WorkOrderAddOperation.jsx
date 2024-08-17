@@ -318,11 +318,13 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               value={numberOfHours}
               label={t('Number of Hours')}
               onChangeText={handleNumberOfHours}
+              keyboardType="number-pad"
             />
             <TextInputField
               value={numberOfEmployee}
               label={t('Number of Employee')}
               onChangeText={handleNumberOfEmployee}
+              keyboardType="number-pad"
             />
             <SelectBox
               value={personOrEquipment}
@@ -346,6 +348,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               value={duration}
               label={t('Duration')}
               onChangeText={handleDuration}
+               keyboardType="number-pad"
             />
             <TextInputField
               value={longDescription}

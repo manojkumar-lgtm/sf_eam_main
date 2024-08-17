@@ -105,10 +105,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}>
+      <View>
       <DateAndTime
         label={t("Actual Start Date and Time")}
         onSelect={handleActualStartDateTime}
@@ -145,7 +142,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
         onChangeText={handleSatisfactionComments}
       //isRequired ="Required"
       />
-      </ScrollView>
+      </View>
 
       <View style={{ flexDirection: 'row', marginBottom: 20, justifyContent: 'space-around' }}>
         <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={handleSubmit} />

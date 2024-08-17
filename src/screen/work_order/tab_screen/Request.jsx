@@ -17,15 +17,17 @@ const parseResponse = (response) => {
 };
 
 const Request = ({navigation, route}) => {  
-  const parsedData = parseResponse({ data: route.params.Data });
+  console.log('request route',route.params.data)
+  const parsedData = parseResponse({ data: route.params.data });
+//  const parsedData = [];
   const {t, i18n} = useTranslation();
   const goToRequestDetails = (data) => {
     navigation.navigate('Request Details', { data });
   };
 
   return (
-    <ScrollView>
-      <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      <View >
       {parsedData.map((item, index) => (
         <TouchableOpacity 
         onPress={()=>goToRequestDetails(item)}
@@ -65,7 +67,7 @@ const Request = ({navigation, route}) => {
         <Text style={styles.textTitle}>{t('Status')}</Text>
         <Text style={styles.textValue}>{item.STATUS}</Text>
       </View>
-          <Icon name="alert" size={30} color="red" style={styles.icon} />
+          {/* <Icon name="alert" size={30} color="red" style={styles.icon} /> */}
         </TouchableOpacity>
       ))}
       </View>

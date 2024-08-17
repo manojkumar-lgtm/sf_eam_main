@@ -63,7 +63,7 @@ const Menu = ({ navigation }) => {
         }
       )    
       setIsloading(false);
-      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
+      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom,"OutPutKey":"GET_WORK_ORDER"});
     }
     catch (error) {
       setIsloading(false);

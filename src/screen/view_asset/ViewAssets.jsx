@@ -80,6 +80,7 @@ const ViewAssets = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
+      <View>
       <TextInputField
         label="Asset Number"
         value={assetNumber}
@@ -116,6 +117,7 @@ const ViewAssets = ({ navigation }) => {
       }}>
         <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
         <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
+      </View>
       </View>
     </View>
   )

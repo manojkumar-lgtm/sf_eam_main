@@ -148,12 +148,12 @@ const OperationList = ({ navigation, route }) => {
         /> */}
       </TouchableOpacity>
     ))}
-      <View style={{ flexDirection: 'row', position: 'absolute', bottom: 10, left: 0, right: 0, alignSelf: 'center', justifyContent: 'center' }}>
+      {/* <View style={{ flexDirection: 'row', position: 'absolute', bottom: 10, left: 0, right: 0, alignSelf: 'center', justifyContent: 'center' }}>
         <TouchableOpacity onPress={GoToSearchWorkOrderPage} style={{ alignItems: 'center', }}>
           <Icon name='page-search' size={30} color="#008AA9" />
           <Text style={{ color: 'black', fontSize: fontScale(14), textAlign: 'center' }}>{t('Search')}</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </View>
   );
 };
