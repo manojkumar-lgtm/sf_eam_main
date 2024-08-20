@@ -13,7 +13,7 @@ import Toast from 'react-native-toast-message'
   export const ToastError = (message) => {
     Toast.show({
       type: 'error',
-      text1: 'Error',
+      text1: "Error",
       text2: message,
       position: 'top'
     })

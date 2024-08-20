@@ -149,7 +149,7 @@ const AddWorkReq = ({ navigation }) => {
      }
     catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     }
   };
   const handleCancel = () => {

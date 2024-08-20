@@ -97,7 +97,7 @@ const OperationList = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error);
+      ToastError(error.toString());
     }
   }
 

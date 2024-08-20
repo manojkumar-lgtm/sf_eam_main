@@ -31,7 +31,7 @@ const NotificationIcon = (props) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     }
   };
   return (

@@ -92,7 +92,7 @@ const OperationModal = (props) => {
           //  return response;
         } catch (error) {
             setIsloading(false);
-            ToastError("Error", error);
+            ToastError(error.toString());
         }
     };
     const handleEdit = () => {

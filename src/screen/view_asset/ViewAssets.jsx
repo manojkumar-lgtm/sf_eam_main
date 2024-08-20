@@ -70,7 +70,7 @@ const ViewAssets = ({ navigation }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     }
 
   };

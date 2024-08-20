@@ -26,8 +26,8 @@ import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getI
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState('U2069'); //NIKHILESH
-  const [password, setPassword] = useState('A12345'); //123456
+  const [username, setUsername] = useState(''); //U2069
+  const [password, setPassword] = useState(''); //A12345
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
@@ -47,13 +47,7 @@ const LoginPage = ({navigation}) => {
       setBaseURL(baseURL);
     }
   };
-  // const includesValueInArrays = (data, value) => {
-  //   if (data !== "" && value === '"Maintenance Super User"') {
-  //     return true;
-  //   } else {
-  //     return false;
-  //   }
-  // };
+
   const HandleUserAuth = async () => {
     setIsloading(true);
     await storeUserCredentials(username, password);
@@ -71,6 +65,8 @@ const LoginPage = ({navigation}) => {
         }
       }
     };
+
+    // console.log("LOGIN SCREEN ===> ", payload, `${baseURL}/userDetails/validate_login/`, authHeader);
     try {
       const response = await axios.post(`${baseURL}/userDetails/validate_login/`,
         payload, {
@@ -79,6 +75,7 @@ const LoginPage = ({navigation}) => {
           'Content-Type': 'application/json'
         }
       });
+      // console.log("LOGIN RESPONSE ===> ", response);
       if (response.status === 200) {
         const { X_RET_STATUS } = response.data.OutputParameters;
         const {X_USER_ID}  = response.data.OutputParameters;
@@ -88,6 +85,7 @@ const LoginPage = ({navigation}) => {
         if ("Y" === X_RET_STATUS) {
           if((defaultIsResetToggle === false)  && responsibilitiesData.data != null){ 
             setIsloading(false);
+            ToastSuccess("Successfully Logged in");
             navigation.navigate('Menu');
           }
           else{
@@ -103,19 +101,6 @@ const LoginPage = ({navigation}) => {
               if (ResponsiblityResponse.status === 200) {
                 const Data = ResponsiblityResponse.data;
                 navigation.navigate('Responsibility',{Data});
-                ToastSuccess("Successfully logged in");
-                // const Res = JSON.stringify(ResponsiblityResponse.data);
-                // const valueToFind = '"Maintenance Super User"';
-                // const isValueIncluded = includesValueInArrays(Res, valueToFind);
-                // if (isValueIncluded === true) {
-                //   setIsloading(false);
-                //   const Data = ResponsiblityResponse.data;
-                //   navigation.navigate('Responsibility',{Data});
-                //   ToastSuccess("Successfully logged in");
-                // } else {
-                //   setIsloading(false);
-                //   ToastError("You can not access this application. Please contact your system administrator");
-                // }
               } else {
                 setIsloading(false);
                 ToastError("You can not access this application. Please contact your system administrator");
@@ -127,15 +112,15 @@ const LoginPage = ({navigation}) => {
           }
         } else {
           setIsloading(false);
-          ToastError('Error', 'Invalid credentials');
+          ToastError("Invalid credentials");
         }
       } else {
         setIsloading(false);
-        ToastError('Error', 'Invalid credentials');
+        ToastError("Invalid credentials");
       }
     } catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     }
   }
   

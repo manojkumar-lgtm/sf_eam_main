@@ -93,11 +93,12 @@ const ReassignModal = (props) => {
                 else
                     ToastError(P_ERROR_MSG);
 
+            } else { 
+                ToastError("Error"); 
             }
-            else { ToastError("Error", error); }
         } catch (error) {
             setIsloading(false);
-            ToastError("Error", error);
+            ToastError(error.toString());
         };
 
     };
@@ -137,11 +138,12 @@ const ReassignModal = (props) => {
                 }
                 else
                     ToastError(P_ERROR_MSG);
+            } else { 
+                ToastError("Error"); 
             }
-            else { ToastError("Error", error); }
         } catch (error) {
             setIsloading(false);
-            ToastError("Error", error);
+            ToastError(error.toString());
         };
 
     };
@@ -178,7 +180,7 @@ const ReassignModal = (props) => {
             else { ToastError("Error"); }
         } catch (error) {
             setIsloading(false);
-            ToastError("Error", error);
+            ToastError(error.toString());
         }
     };
     const handleComments = (value) => {
@@ -194,7 +196,7 @@ const ReassignModal = (props) => {
         }
         catch (error) {
             setIsloading(false);
-            ToastError("Error", error);
+            ToastError(error.toString());
         }
 
     };

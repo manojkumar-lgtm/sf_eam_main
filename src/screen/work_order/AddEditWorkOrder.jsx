@@ -216,6 +216,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       
       if (response.status === 200) {
         const { X_WORK_ORDER_NUM } = response.data.OutputParameters;
+        console.log("X_WORK_ORDER_NUM ===> ",X_WORK_ORDER_NUM);
         ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
         navigation.goBack();
       } else {
@@ -223,9 +224,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
       setIsloading(false);
     } catch (error) {
-      console.log("ERROR ===> ", error);
+      // console.log("ERROR ===> ", error);
       setIsloading(false);
-      ToastError(error);
+      ToastError(error.toString());
     }
   };
   

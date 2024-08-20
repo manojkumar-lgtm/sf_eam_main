@@ -300,7 +300,7 @@ const SelectBox = ({
         // console.log("Asset Type Data =====>", parsedData);
     } catch (error) {
       setIsloading(false);
-      ToastError('Error fetching data', error);
+      ToastError(error.toString());
     }
     // } else {
     //   setAssetType([]);

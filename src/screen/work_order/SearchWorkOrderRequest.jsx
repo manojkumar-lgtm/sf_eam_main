@@ -101,7 +101,7 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     };
   };
   const goToCreateWorkOrder = () => {

@@ -161,7 +161,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       return response;
     } catch (error) {
       setIsloading(false);
-      ToastError("Error", error);
+      ToastError(error.toString());
     }
   };
   const handleCancel = () => { navigation.goBack(); }
