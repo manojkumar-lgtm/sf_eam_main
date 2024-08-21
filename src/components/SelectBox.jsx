@@ -243,6 +243,16 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.INSTANCESTATUS}</Text>
                 </TouchableOpacity>
               );
+              case "GET_ASSIGNEE_LOV":
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    onSelect(item);
+                    setClicked(false);
+                  }}>
+                  <Text style={styles.item}>{item.DISPLAY_NAME}</Text>
+                </TouchableOpacity>
+              );
               //GET_ASSET_STATUS
            
       default:
@@ -276,10 +286,15 @@ const SelectBox = ({
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
     // const authHeader = 'Basic ' + btoa('NIKHILESH:123456');
+    let webserviceURL = "";
+    if(responseKey === "GET_ASSIGNEE_LOV"){
+      webserviceURL = `${baseURL}${endPoint}${textValue}`;
+    } else { 
+      webserviceURL = (OrgId) ? `${baseURL}${endPoint}${OrgId}${textValue}` : `${baseURL}${endPoint}`;
+    }
 
     try {
         // console.log("Asset Type Function Try Block ", baseURL, endPoint);
-        const webserviceURL = (OrgId) ? `${baseURL}${endPoint}${OrgId}${textValue}` : `${baseURL}${endPoint}`;
         console.log(`LOV Webservice URL - ${responseKey} =====> ${webserviceURL}`);
         const response = await axios.get(
             webserviceURL,

@@ -20,6 +20,7 @@ import axios from 'axios';
 import { getUserCredentials, getPersonId } from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import { lightGreen100 } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 
 
 const ReassignModal = (props) => {
@@ -29,14 +30,14 @@ const ReassignModal = (props) => {
     const NotificationId = props.NotificationID;
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
-    const [assignFirst, setAssignFirst] = useState('');
-    const [assignSecond, setAssignSecond] = useState('');
-    const [value, setValue] = useState('');
+    const [assign, setAssign] = useState('');
+    const [value, setValue] = useState("D");
     const [comment, setComments] = useState('');
     const [personId, setPersonId] = useState('');
     const { t, i18n } = useTranslation();
     const [notes, setNotes] = useState('');
     const [action, setAction] = useState('');
+    const [assignUserName, setAssignUserName]= useState('');
 
     useEffect(() => {
         const getPersonID = async () => {
@@ -49,8 +50,9 @@ const ReassignModal = (props) => {
     }, []);
 
 
-    const handleFirstAssign = (option) => {
-        setAssignFirst(option);
+    const handleAssign = (option) => {
+        setAssign(option.DISPLAY_NAME);
+        setAssignUserName(option.USER_NAME);
     };
     const handleSecondAssign = (option) => {
         setAssignSecond(option);
@@ -93,8 +95,8 @@ const ReassignModal = (props) => {
                 else
                     ToastError(P_ERROR_MSG);
 
-            } else { 
-                ToastError("Error"); 
+            } else {
+                ToastError("Error");
             }
         } catch (error) {
             setIsloading(false);
@@ -138,8 +140,8 @@ const ReassignModal = (props) => {
                 }
                 else
                     ToastError(P_ERROR_MSG);
-            } else { 
-                ToastError("Error"); 
+            } else {
+                ToastError("Error");
             }
         } catch (error) {
             setIsloading(false);
@@ -147,9 +149,8 @@ const ReassignModal = (props) => {
         };
 
     };
-    const handleReassignModal = async () => {
+    const handleModalSubmit = async () => {
         setIsloading(true);
-        setModalVisible(!modalVisible);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -157,14 +158,16 @@ const ReassignModal = (props) => {
         const payload = {
             "REASSIGN_NOTIF_Output": {
                 "InputParameters": {
-                    "p_notification_id": NotificationId,
-                    "p_mode": "",// radio 
-                    "p_new_role": "",  // lov select
-                    "p_comments": "", //comment
-                    "p_person_id": personId
+                    "P_NOTIFICATION_ID": NotificationId,
+                    "P_MODE": value,
+                    "P_NEW_ROLE": assignUserName, 
+                    "P_COMMENTS": comment, 
+                    "P_PERSON_ID": personId
                 }
+
             }
         }
+        console.log('payload submit*** ',payload,`${baseURL}/woNotifications/reassign_notif/`)
         try {
             const response = await axios.post(`${baseURL}/woNotifications/reassign_notif/`,
                 payload, {
@@ -175,8 +178,22 @@ const ReassignModal = (props) => {
 
             });
             setIsloading(false);
+              console.log('response modal assign',response.data.OutputParameters)
+              const { P_SUCCESS_FLAG} = response.data.OutputParameters;
+              const {P_ERROR_MSG} = response.data.OutputParameters;
+              console.log('P Error _Msg',P_ERROR_MSG)
             if (response.status = 200)
-                ToastSuccess("Assigned")
+            { 
+                if(P_SUCCESS_FLAG ==="S")
+                {
+                    ToastSuccess(P_ERROR_MSG)
+                    navigate.goBack();
+                }
+                else {
+                    ToastError(P_ERROR_MSG)
+                  } 
+                    
+            }
             else { ToastError("Error"); }
         } catch (error) {
             setIsloading(false);
@@ -189,17 +206,15 @@ const ReassignModal = (props) => {
     const handleCancel = () => {
         navigate.goBack();
     };
-    const handleModalSubmit = () => {
-        setIsloading(true);
-        try {
-            setIsloading(false);
-        }
-        catch (error) {
-            setIsloading(false);
-            ToastError(error.toString());
-        }
-
+    const handleReassignModal = () => {
+        setIsloading(true);      
+        setModalVisible(!modalVisible);
+        setIsloading(false);
     };
+    const handleModalActionMode = (value)=>{
+        setValue(value)
+        console.log("valueee",value)
+    }
 
 
     return (
@@ -221,38 +236,35 @@ const ReassignModal = (props) => {
                     <View style={styles.modalView}>
                         {/* <View style={{marginLeft: 10, flexDirection: 'column'}}> */}
                         <SelectBox
-                            value={assignFirst}
+                            value={assign}
                             label={t('Assignee')}
-                            onSelect={handleFirstAssign}
+                            onSelect={handleAssign}
+                            endPoint={'/woNotifications/get_assignee_lov/?P_DISPLAY_NAME='}
+                            responseKey={'GET_ASSIGNEE_LOV'}
                         />
+                        
 
-                        <SelectBox
-                            value={assignSecond}
-                            label={t('Assignee 2')}
-                            onSelect={handleSecondAssign}
-                        />
-
-                        <View style={{ marginBottom: hp(10), marginLeft: 4 }}>
+                        <View style={{marginLeft:-wp(2), marginBottom: hp(1),flexDirection:"column", }}>
                             <RadioButton.Group
-                                onValueChange={newValue => setValue(newValue)}
+                                onValueChange={newValue =>  handleModalActionMode(newValue)}                    
                                 value={value}
                             >
-                                <View style={{ flexDirection: 'row', gap: 5, marginLeft: -wp(2) }}>
-                                    <RadioButton value="first" color="#008AA9" />
-                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: 5 }}>
+                                <View style={{ flexDirection: 'row', gap: 5 }}>
+                                    <RadioButton value="D" color="#008AA9" />
+                                    <Text style={{ color: '#000000', fontSize: 16,marginTop:hp(0.5) }}>
                                         {t('Delegate your response')}
                                     </Text>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 5 }}>
-                                    <RadioButton value="second" color="#008AA9" />
-                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: 5 }}>
+                                    <RadioButton value="T" color="#008AA9" />
+                                    <Text style={{ color: '#000000', fontSize: 16, marginTop:hp(0.5) }}>
                                         {t('Transfer notification ownership')}
                                     </Text>
                                 </View>
                             </RadioButton.Group>
                         </View>
                         <View style={{ marginLeft: 8 }}>
-                            <TextInputField label={t('Comments')} value={comment} onChangeText={() => handleComments()} />
+                            <TextInputField label={t('Comments')} value={comment} onChangeText={ handleComments} />
                         </View>
 
                         <View
@@ -261,7 +273,7 @@ const ReassignModal = (props) => {
                                 marginTop: 30,
                                 justifyContent: 'space-around',
                             }}>
-                            <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={() => handleModalSubmit()} />
+                            <CommonButton label={t('Submit')} btnField="isNotCancelBtn" onPress={handleModalSubmit} />
 
                             <CommonButton
                                 label={t('Cancel')}
@@ -343,9 +355,9 @@ const styles = StyleSheet.create({
         marginBottom: hp(10),
     },
     modalView: {
-        marginTop: hp(5),
-        width: '100%',
-        height: '70%',
+       // marginTop: hp(5),
+         width: '100%',
+        height: '50%',
         backgroundColor: Colors.white,
         borderRadius: 15,
         padding: 25,

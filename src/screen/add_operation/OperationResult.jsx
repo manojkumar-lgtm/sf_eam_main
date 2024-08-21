@@ -11,20 +11,16 @@ import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
 import { fontScale, hp, wp } from '../../constants/Styles';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-vector-icons/Entypo';
 import OperationModal from './OpertionModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials,  getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
-
+``
 const OperationResult = ({ navigation, route }) => {
-  const operationDetails = route?.params?.data || {};
-  console.log('from Operation Details',operationDetails)
- 
-
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -32,34 +28,38 @@ const OperationResult = ({ navigation, route }) => {
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [userId, setUserId] = useState('');
+  const [personId, setPersonId] = useState('');
+  const [operationDetails, setOperationDetails] = useState('');
+  const [clockInOutStatus, setClockInOutStatus] = useState('');
 
-  const getCurrentTime = () => {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const seconds = now.getSeconds();
-    setCurrentTime(`${hours}:${minutes}:${seconds}`);
-  };
-  const toggleModal = () => {
-    setModalVisible(!modalVisible);
-    getCurrentTime();
-  };
+  console.log('ids****', userId, orgId, personId)
+  // const getCurrentTime = () => {
+  //   const now = new Date();
+  //   const hours = now.getHours();
+  //   const minutes = now.getMinutes();
+  //   const seconds = now.getSeconds();
+  //   setCurrentTime(`${hours}:${minutes}:${seconds}`);
+  // };
+  // const toggleModal = () => {
+  //   setModalVisible(!modalVisible);
+  //   getCurrentTime();
+  // };
 
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      getCurrentTime();
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, []);
+  // useEffect(() => {
+  //   const intervalId = setInterval(() => {
+  //     getCurrentTime();
+  //   }, 1000);
+  //   return () => clearInterval(intervalId);
+  // }, []);
+
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
-      else { setOrgId(''); }
     };
     const getUserID = async () => {
       const userIdData = await getUserId();
@@ -70,10 +70,113 @@ const OperationResult = ({ navigation, route }) => {
         setUserId('');
       }
     };
-
+    const getPersonID = async () => {
+      const personIDData = await getPersonId();
+      if (personIDData) {
+        setPersonId(personIDData.personID);
+      }
+    };
     getOrgID();
     getUserID();
-  }, []);
+    getPersonID();
+    handleClockIn();
+  }, [orgId, personId, userId]);
+
+  const handleClockIn = async () => {
+    setIsloading(true);
+    const detailOperation = route.params.data;
+    if (detailOperation) {
+      setOperationDetails(detailOperation);
+    }
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const payload = {
+      "XX_CLOCK_IN_Input": {
+        "InputParameters": {
+          "P_WIP_ENTITY_ID": detailOperation.WIP_ENTITY_ID,
+          "P_ORGANIZATION_ID": orgId,
+          "P_OP_SEQ": detailOperation.OPERATION_NUMBER,
+          "P_EMPLOYEE_NUM": personId,
+          "P_RESOURCE_CODE": detailOperation.RESOURCE_CODE
+        }
+      }
+    }
+    console.log('payload Clock In**', payload)
+    try {
+      const response = await axios.post(`${baseURL}/woOpraction/xx_clock_in/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
+
+      });
+      setIsloading(false);
+      const { X_STATUS } = response.data.OutputParameters;
+      console.log('return status and Response', response, X_STATUS)
+      if (response.status === 200) {
+        if (X_STATUS === null)
+          ToastError("No data found");
+        else {
+          setClockInOutStatus(X_STATUS);
+          console.log('check clock in Status', clockInOutStatus)
+        }
+      }
+    } catch (error) {
+      setIsloading(false);
+      ToastError(error.toString());
+    }
+  };
+
+  const handleClockInOut = async (mode) => {
+    console.log('mode', mode)
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    console.log('operation details**', operationDetails, personId)
+    const payload = {
+      "XX_CLOCK_IN_OUT_Input": {
+        "InputParameters": {
+          "P_ORGANIZATION_ID": orgId,
+          "P_WIP_ENTITY_ID": operationDetails.WIP_ENTITY_ID,
+          "P_OP_SEQ": operationDetails.OPERATION_NUMBER,
+          "P_EMPLOYEE_NUM": personId,
+          "P_USER_ID": userId,
+          "P_RESOURCE_CODE": operationDetails.RESOURCE_CODE,
+          "P_TYPE": mode
+        }
+      }
+    }
+    console.log('payload clock out ***** Neww', orgId, payload)
+    try {
+      const response = await axios.post(`${baseURL}/woOpraction/xx_clock_in_out/`,
+        payload, {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        },
+
+      });
+      setIsloading(false);
+      const { X_STATUS } = response.data.OutputParameters;
+      const { X_ERROR_MESSAGE } = response.data.OutputParameters;
+      console.log('response clock out**', response)
+      handleClockIn();
+      if (response.status === 200) {
+        if (X_STATUS === "S") {
+          ToastSuccess(X_ERROR_MESSAGE);
+        }
+        else {
+          ToastError(X_ERROR_MESSAGE)
+        }
+      }
+    } catch (error) {
+      setIsloading(false);
+      ToastError(error.toString());
+    }
+  }
   const handleAddMaterial = (data) => {
     navigation.navigate('Work Order Add Material', { data });
   };
@@ -103,27 +206,27 @@ const OperationResult = ({ navigation, route }) => {
   const handleOperationDetails = () => {
     // navigation.navigate('Operation Result');
   };
-  const handleCompletion =  async() => {
-    navigation.navigate("Operation Completion",{operationDetails})
- //   console.log(operationDetails)
+  const handleCompletion = async () => {
+    navigation.navigate("Operation Completion", { operationDetails })
+    //   console.log(operationDetails)
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-     const payload = {
-    //   "XX_COMPLET_OPRACTION_Input": {
-    //     "InputParameters": {
-    //       "p_user_id": userId,
-    //       "P_wip_entity_id": entityId,
-    //       "p_organization_id": orgId,
-    //       "P_SEQ_NUM": sequenceNumber,
-    //       "P_DEPARTMENT_ID": departmentId,
-    //       "p_actual_start_date": startDate,
-    //       "p_actual_end_date": endDate,
-    //       "p_actual_duration": duration
-    //     }
-    //   }
-     }
+    const payload = {
+      //   "XX_COMPLET_OPRACTION_Input": {
+      //     "InputParameters": {
+      //       "p_user_id": userId,
+      //       "P_wip_entity_id": entityId,
+      //       "p_organization_id": orgId,
+      //       "P_SEQ_NUM": sequenceNumber,
+      //       "P_DEPARTMENT_ID": departmentId,
+      //       "p_actual_start_date": startDate,
+      //       "p_actual_end_date": endDate,
+      //       "p_actual_duration": duration
+      //     }
+      //   }
+    }
     try {
       const response = await axios.post(`${baseURL}/woOpraction/xx_complet_opraction/`,
         payload, {
@@ -134,19 +237,19 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      const {X_RETURN_STATUS}  = response.data.OutputParameters;
-      if(response.status === 200 &&  "S" === X_RETURN_STATUS)
-      {ToastSuccess("Description is Updated");}
-      else{
-          ToastError("Error");
+      const { X_RETURN_STATUS } = response.data.OutputParameters;
+      if (response.status === 200 && "S" === X_RETURN_STATUS) { ToastSuccess("Description is Updated"); }
+      else {
+        ToastError("Error");
       }
       console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
-    
+
     } catch (error) {
       setIsloading(false);
       ToastError(error.toString());
     }
   };
+
 
   return (
     <View style={styles.container}>
@@ -249,20 +352,85 @@ const OperationResult = ({ navigation, route }) => {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={toggleModal}
-            style={{ alignItems: 'center' }}
-            title="Close">
-            <Icon name="clock" size={30} color={Colors.BlueLagoon} />
-            <Text
-              style={{
-                color: 'black',
-                fontSize: fontScale(14),
-                textAlign: 'center',
-              }}>
-              {t('Clock-in')}
-            </Text>
-          </TouchableOpacity>
+          <View
+          //  onPress={toggleModal}
+          // style={{ alignItems: 'center' }}
+          //   title="Close" 
+          >
+            {clockInOutStatus === "CLOCK_IN" && (
+              <TouchableOpacity onPress={() => handleClockInOut("CLOCK_IN")} style={{ alignItems: 'center' }}>
+                <Icon name="clock" size={30} color={Colors.BlueLagoon} />
+                <Text
+                  style={{
+                    color: 'black',
+                    fontSize: fontScale(14),
+                    textAlign: 'center',
+                  }}>
+
+                  {t('Clock-In')}
+                </Text></TouchableOpacity>)}
+
+            {clockInOutStatus === "CLOCK_OUT/HOLD" && (
+              <View style={{ flexDirection: 'row', }} >
+                <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleClockInOut("CLOCK_OUT")}>
+                  <Icon name="clock" size={30} color={Colors.BlueLagoon} />
+                  <Text
+                    style={{
+                      color: 'black',
+                      fontSize: fontScale(14)
+                      ,
+                      textAlign: 'center',
+                    }}>
+
+
+                    {t('Clock-Out')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{ alignItems: 'center', marginLeft: wp(2) }} onPress={() => handleClockInOut("HOLD")}>
+                  <Icon name="controller-paus" size={30} color={Colors.BlueLagoon} />
+                  <Text
+                    style={{
+                      color: 'black',
+                      fontSize: fontScale(14)
+                      ,
+                      textAlign: 'center',
+                    }}>
+
+
+                    {t('Hold')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {clockInOutStatus === "RESUME" && (
+              <View style={{ flexDirection: 'row' }} >
+                <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleClockInOut("CLOCK_OUT")}>
+                  <Icon name="clock" size={30} color={Colors.BlueLagoon} />
+                  <Text
+                    style={{
+                      color: 'black',
+                      fontSize: fontScale(14)
+                      ,
+                      textAlign: 'center',
+                    }}>
+                    {t('Clock-Out')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{ flexDirection: 'column', alignItems: 'center', marginLeft: wp(2) }} onPress={() => handleClockInOut("RESUME")}>
+                  <Icon name="controller-play" size={30} color={Colors.BlueLagoon} />
+                  <Text
+                    style={{
+                      color: 'black',
+                      fontSize: fontScale(14)
+                      ,
+                      textAlign: 'center',
+                    }}>
+                    {t('Resume')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
 
           <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleCompletion}>
             <Icon name="layers" size={30} color={Colors.BlueLagoon} />

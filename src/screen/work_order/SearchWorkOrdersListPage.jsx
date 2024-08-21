@@ -26,11 +26,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
   const {OutPutKey} = route.params;
-  //console.log('route****',route.params.OutPutKey,OutPutKey)
+  
 
   const fromMenu = route.params.from;
   
   const parsedData = parseResponse({ data: route.params.data },OutPutKey);
+  console.log('route****&&&',parsedData.PRIORITY,OutPutKey)
   const { t, i18n } = useTranslation();
 
   const goToWorkOrderDetails = async (data) => {
@@ -83,10 +84,11 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Department')}:</Text>
                 <Text style={styles.textValue}>
-                  {item.OWNING_DEPARTMENT}
+                  {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
                 </Text>
               </View>
-              {/* <Icon
+              {item.PRIORITY === "High Priority" ?
+               <Icon
                 name="alert"
                 size={wp(7)}
                 color="red"
@@ -95,7 +97,8 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                   right: wp(4),
                   top: wp(3),
                 }}
-              /> */}
+              /> 
+            :null}
             </TouchableOpacity>
           ))}
         </View>
