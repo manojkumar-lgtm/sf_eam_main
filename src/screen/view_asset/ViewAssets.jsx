@@ -63,10 +63,18 @@ const ViewAssets = ({ navigation }) => {
           }
         }
       )
-      const Data = response.data;
-      console.log('Data',Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
       setIsloading(false);
-      navigation.navigate('Asset Result', { Data });
+      const Data = response.data;
+      const { GET_SEARCH_RESULTS } = response.data.OutputParameters;
+      console.log('View Assets Response ',GET_SEARCH_RESULTS, response, Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
+      if (response.status === 200) {
+        if (GET_SEARCH_RESULTS === null) {
+          ToastError("No data found");
+        }
+        else {
+          navigation.navigate('Asset Result', { Data });
+        }
+      }
     }
     catch (error) {
       setIsloading(false);
@@ -74,27 +82,27 @@ const ViewAssets = ({ navigation }) => {
     }
 
   };
-  const handleCancel = ()=>{
+  const handleCancel = () => {
     navigation.goBack()
   };
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <View>
-      <TextInputField
-        label="Asset Number"
-        value={assetNumber}
-        onChangeText={handleAssetNumber}
-      />
-      <SelectBox
-        label={t('Category')}
-        value={category}
-        onSelect={handleCategory}
-        endPoint={'/viewAssets/get_asset_category/'}
-        responseKey={'GET_ASSET_CATEGORY'}
-        OrgId={'?P_CATEGORY='}
-      />
-      {/* <SelectBox
+        <TextInputField
+          label="Asset Number"
+          value={assetNumber}
+          onChangeText={handleAssetNumber}
+        />
+        <SelectBox
+          label={t('Category')}
+          value={category}
+          onSelect={handleCategory}
+          endPoint={'/viewAssets/get_asset_category/'}
+          responseKey={'GET_ASSET_CATEGORY'}
+          OrgId={'?P_CATEGORY='}
+        />
+        {/* <SelectBox
         label={t('Asset Route')}
         value={assetRoute}
         onSelect={handleAssetRoute}
@@ -102,22 +110,22 @@ const ViewAssets = ({ navigation }) => {
         responseKey={''}
         OrgId={''}
       /> */}
-      <SelectBox
-        label={t('Asset Status')}
-        value={assetStatus}
-        onSelect={handleAssetStatus}
-        endPoint={'/viewAssets/get_asset_status/'}
-        responseKey={'GET_ASSET_STATUS'}
-        OrgId={'?P_STATUS='}
-      />
-      <View style={{
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        marginTop: hp(2)
-      }}>
-        <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
-        <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
-      </View>
+        <SelectBox
+          label={t('Asset Status')}
+          value={assetStatus}
+          onSelect={handleAssetStatus}
+          endPoint={'/viewAssets/get_asset_status/'}
+          responseKey={'GET_ASSET_STATUS'}
+          OrgId={'?P_STATUS='}
+        />
+        <View style={{
+          flexDirection: 'row',
+          justifyContent: 'space-around',
+          marginTop: hp(2)
+        }}>
+          <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={handleSearch} />
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
+        </View>
       </View>
     </View>
   )

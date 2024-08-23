@@ -268,12 +268,21 @@ const OperationResult = ({ navigation, route }) => {
           <Text style={styles.textValue}>{operationDetails.OPERATION_NUMBER}</Text>
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Department')}:</Text>
-          <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
+          <Text style={styles.textTitle}>{t('Operation Description')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.OP_DESC}</Text>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>
           <OperationModal Data={operationDetails} />
         </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Long Description')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.LONG_DESCRIPTION}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Department')}:</Text>
+          <Text style={styles.textValue}>{operationDetails.DEPARTMENT_CODE}</Text>
+        </View>
+       
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Resource Sequence Number')}:</Text>
           <Text style={styles.textValue}>{operationDetails.RESOURCE_SEQ_NUM}</Text>
@@ -306,11 +315,12 @@ const OperationResult = ({ navigation, route }) => {
             </View>
           </View>
         </View>
-
-        <View
+  
+      </View>
+      <View
           style={{
             flexDirection: 'row',
-            bottom: -hp(37),
+            bottom: -hp(28),
             backgroundColor: '#FFFFFF',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -444,7 +454,6 @@ const OperationResult = ({ navigation, route }) => {
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
     </View>
   );
 };

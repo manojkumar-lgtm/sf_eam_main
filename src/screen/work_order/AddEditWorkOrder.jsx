@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
@@ -14,24 +14,22 @@ import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage
 import DocumentPicker from 'react-native-document-picker';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
+import RNFS from 'react-native-fs';
+
+const parseResponse = (response) => {
+  const rows = response.data.OutputParameters.ASSET_NUMBER.Row;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
 
 const AddEditWorkOrder = ({ navigation, route }) => {
- // const fromRequestDetails = route?.params?.RequestDetails || {};
- //const fromReqDescription = route?.params?.RequestDetails?.DESCRIPTION || "";
- console.log('route create wrk Order',route)
-  // const {RequestDetails}= route.params;
-  // if(RequestDetails)
-  // {
-  //  setAssetNumber(RequestDetails.ASSET_NUMBER);
+  console.log('route create wrk Order', route)
 
-  // }
-  // const assetNum = route.params.RequestDetails.ASSET_NUMBER;
-  // const fromReqDescription = route.params.RequestDetails.DESCRIPTION;
-  // const fromReqDepartment = route.params.RequestDetails.DEPARTMENT_CODE;
-  // const fromReqStartDate = route.params.RequestDetails.REPORTED_DATE;
-  // const fromReqEndDate = route.params.RequestDetails.EXP_RESOLUTION_DATE;
-  // const fromReqNumber = route.params.RequestDetails.REQUEST_NUMBER;
-  // const fromReqStatus = route.params.RequestDetails.STATUS;
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
   const [assetNumber, setAssetNumber] = useState('');
@@ -59,10 +57,11 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [height, setHeight] = useState(40);
   const [loading, setIsloading] = useState(false);
   const [userId, setUserId] = useState('');
- const [departmentDescription, setDepartmentDescription] = useState('');
- 
+  const [departmentDescription, setDepartmentDescription] = useState('');
+  const [singleFile, setSingleFile] = useState([]);
+  const [getVisible, setVisible] = useState(false);
 
-  
+
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
@@ -82,9 +81,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         setUserId('');
       }
     };
-    
-    const {RequestDetails}= route.params;
-    if(RequestDetails) { 
+
+    const { RequestDetails } = route.params;
+    if (RequestDetails) {
       setAssetNumber(RequestDetails.ASSET_NUMBER);
       setDescription(RequestDetails.DESCRIPTION);
       setDepartment(RequestDetails.DEPARTMENT_CODE);
@@ -93,13 +92,68 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       setRequestNum(RequestDetails.REQUEST_NUMBER);
       setAssetGroup(RequestDetails.ASSET_GROUP);
     }
-      
+
+    const getAssetNumber = async () => {
+      setIsloading(true);
+      const baseURL = await AsyncStorage.getItem('instance_url');
+      const credentials = await getUserCredentials();
+      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+      try {
+        const response = await axios.get(`${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`,
+          {
+            headers: {
+              'Authorization': authHeader,
+              'Content-Type': 'application/json'
+            }
+          }
+        )
+        setIsloading(false);
+        const parsedData = parseResponse({ data: response.data });
+        console.log('Get Asset Number Response**', parsedData[0].INSTANCE_NUMBER)
+
+        if (response.status === 200) {
+          if (parsedData === null) {
+           // ToastError("Asset number details data not found")
+          }
+          else {
+            setAssetNumber(parsedData[0].INSTANCE_NUMBER);
+            setDescription(parsedData[0].DESCRIPTIVE_TEXT);
+            setDepartment(parsedData[0].OWNING_DEPARTMENT);
+            setDepartmentID(parsedData[0].OWNING_DEPARTMENT_ID);
+            setDepartmentDescription(parsedData[0].DESCRIPTION);
+            setStartDate(parsedData[0].REPORTED_DATE);
+            setCompletionDate(parsedData[0].EXP_RESOLUTION_DATE);
+            setRequestNum(parsedData[0].REQUEST_NUMBER);
+            setAssetGroup(parsedData[0].ASSET_GROUP);
+            setWIPAccount(parsedData[0].WIP_ACCOUNTING_CLASS_CODE);;
+          }
+        }
+        else {
+          ToastError("Error");
+        }
+
+      }
+      catch (error) {
+        setIsloading(false);
+        ToastError(error.toString());
+      }
+    };
+
     getOrgID();
     getUserID();
+    getAssetNumber();
   }, []);
 
   const handleSelectAssetNumber = option => {
     setAssetNumber(option.INSTANCE_NUMBER);
+    setDescription(option.DESCRIPTIVE_TEXT);
+    setAssetGroup(option.ASSET_GROUP);
+    setAssetGroupID(option.INVENTORY_ITEM_ID);
+    setWIPAccount(option.WIP_ACCOUNTING_CLASS_CODE);
+    setDepartment(option.OWNING_DEPARTMENT);
+    setDepartmentID(option.OWNING_DEPARTMENT_ID);
+    setDepartmentDescription(option.DESCRIPTION);
+
   };
 
   const handleDescription = description => {
@@ -155,8 +209,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const handleDuration = duration => {
     setDuration(duration);
   }
-  const handleDepartmentDescription = (deptDesc)=>{
-   setDepartmentDescription(deptDesc);
+  const handleDepartmentDescription = (deptDesc) => {
+    setDepartmentDescription(deptDesc);
   }
 
   const handleStartDate = StartDate => {
@@ -187,12 +241,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       "XX_CREATE_WO_Input": {
         "InputParameters": {
           "P_ORG_ID": orgId,
-          "P_ASSET_GROUP_ID": assetGroupID,//**
+          "P_ASSET_GROUP_ID": assetGroupID,
           "P_ASSET_NUMBER": assetNumber,
           "P_USER_NAME": credentials.username,
-          "P_OWNING_DEPARTMENT": departmentID, //** 
+          "P_OWNING_DEPARTMENT": departmentID,
           "P_CLASS_CODE": wipAccount,
-          "P_STATUS_TYPE": statusID,  
+          "P_STATUS_TYPE": statusID,
           "P_PRIORITY": priorityID,
           "P_DESCRIPTION": description,
           "P_ASSET_ACTIVITY_ID": assetActivityID,
@@ -204,7 +258,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       }
     };
-    console.log('payload',payload)
+    console.log('payload Create Work order', payload)
     try {
       const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
         payload, {
@@ -213,10 +267,10 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           'Content-Type': 'application/json'
         }
       });
-      
+
       if (response.status === 200) {
         const { X_WORK_ORDER_NUM } = response.data.OutputParameters;
-        console.log("X_WORK_ORDER_NUM ===> ",X_WORK_ORDER_NUM);
+        console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
         ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
         navigation.goBack();
       } else {
@@ -229,9 +283,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       ToastError(error.toString());
     }
   };
-  
+
   const HandleAttachment = async () => {
-  //  setIsloading(true);
+    //  setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader =
@@ -280,38 +334,72 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     //   ToastError("Error", error);
     // }
   };
-  
-  const convertToBlob = async (uri) => {
-    // try {
-    //   const response = await fetch(uri);
-    //   const blob = await response.blob();
-    // //  setBlobData(blob);
-    // } catch (err) {
-    //  // setError('Failed to convert image to Blob');
-    //   console.error(err);
-    // }
-  };
-  const selectDoc = async () => {
 
+  // const convertToBlob = async (uri) => {
+  //   // try {
+  //   //   const response = await fetch(uri);
+  //   //   const blob = await response.blob();
+  //   // //  setBlobData(blob);
+  //   // } catch (err) {
+  //   //  // setError('Failed to convert image to Blob');
+  //   //   console.error(err);
+  //   // }
+  // };
+
+  const getFileContent = async (data) => {
+    const attachmentFiles = [];
+    data.map(async (el, id) => {
+      console.log("el-->", el)
+      const filePath = Platform.OS === "android" ? el.uri : el.uri;
+      let filebase64 = "";
+      //   const originalString = filePath;
+      //  const substringToRemove = 'data:image/png;base64,';
+      // const newString = originalString.split(substringToRemove).join('');
+      //  filebase64 = await RNFS.readFile(filePath, "base64");
+      console.log('filePath****', filebase64filePath.replace("file://", ""))
+      attachmentFiles.push(
+        {
+          DatatypeCode: "FILE",
+          Title: "Attachment Files",
+          Description: "FILE UPLOAD from REST",
+          FileName: el.name,
+          UploadedFileContentType: el.type,
+          CategoryName: "MISC",
+          FileContents: filePath
+        }
+
+      )
+      console.log('attachment files', attachmentFiles)
+
+    })
+
+  }
+
+
+
+  const selectDoc = async () => {
+    setIsloading(true);
+    const fileArray = singleFile;
     try {
-      // const doc = await DocumentPicker.pick({
-      //   type: [DocumentPicker.types.pdf],
-      //   allowMultiSelection: true
-      // });
-      // const doc = await DocumentPicker.pickSingle()
-      const doc = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
-      });
-      const uri = doc.uri;
-      const ConvertURI = convertToBlob(uri);
-      setDocName(doc);
-      //     HandleAttachment();
-    } catch (err) {
-      if (DocumentPicker.isCancel(err))
-        console.log('User cancelled the upload', err);
-      else console.log(err);
+      const res = await DocumentPicker.pick({ type: [DocumentPicker.types.allFiles], allowMultiSelection: true });
+      console.log('res : ' + JSON.stringify(res));
+      fileArray.push(res[0]);
+      setSingleFile(fileArray)
+      console.log("upload array", singleFile)
+      getFileContent(singleFile)
+
+      // setDocName(doc);
+      setIsloading(false);
+    } catch (error) {
+      setIsloading(false);
+      if (DocumentPicker.isCancel(err)) {
+        alert('Canceled');
+      } else {
+        alert('Unknown Error: ' + JSON.stringify(err));
+        throw err;
+      }
     }
-  };
+  }
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
@@ -336,16 +424,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onChangeText={handleDescription}
           multiline={true}
           textInputStyle={{
-          //maxHeight: hp(14),
             height: height,
-
-
           }}
-          // numberOfLines={5}
           onContentSizeChange={(event) => {
             setHeight(event.nativeEvent.contentSize.height);
           }}
-        /> 
+        />
         <SelectBox
           value={assetGroup}
           label={t('Asset Group')}
@@ -353,8 +437,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/get_asset_group/'}
           responseKey={'GET_ASSET_GROUP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
-       
-        /> 
+
+        />
         <SelectBox
           value={wipAccount}
           label={t('WIP Accounting Class')}
@@ -363,24 +447,35 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           responseKey={'WIP_ACCOUNTING'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WIP_ACCOUNTING=`}
         // isRequired="Required"
-        /> 
-         <SelectBox
+        />
+        <SelectBox
           value={department}
           label={t('Department')}
           onSelect={handleDepartment}
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-        
-        /> 
 
-        <TextInputField label={t('Department Description')} onChangeText={handleDepartmentDescription}  editable ={false}/>
-         <DateAndTime
-          label={t('Scheduled Start Date')}       
-          onSelect={handleStartDate}             
-        /> 
+        />
+        <TextInputField
+          value={departmentDescription}
+          label={t('Department Description')}
+          onChangeText={handleDepartmentDescription}
+          editable={false}
+          multiline={true}
+          textInputStyle={{
+            height: height,
+          }}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
+        />
+        <DateAndTime
+          label={t('Scheduled Start Date')}
+          onSelect={handleStartDate}
+        />
 
-       <DateAndTime
+        <DateAndTime
           label={t('Scheduled Completion Date')}
           onSelect={handleCompletionDate}
         />
@@ -406,16 +501,16 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/get_asset_activity/'}
           responseKey={'GET_ASSET_ACTIVITY'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
-        /> 
-         <SelectBox
+        />
+        <SelectBox
           value={firm}
           label={t('Firm')}
           onSelect={handleFirm}
           endPoint={'/workOrder/list_of_firm/'}
           responseKey={'LIST_OF_FIRM'}
-        /> 
+        />
 
-      
+
 
         <SelectBox
           value={status}
@@ -423,16 +518,16 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onSelect={handleStatus}
           endPoint={'/workReq/list_of_status/'}
           responseKey={'LIST_OF_STATUS'}
-   
-        /> 
-         <SelectBox
+
+        />
+        <SelectBox
           value={workOrderType}
           label={t('Work Order Type')}
           onSelect={handleWorkOrderType}
           endPoint={'/workOrder/work_order_type/'}
           responseKey={'WORK_ORDER_TYPE'}
-      
-        /> 
+
+        />
         <SelectBox
           value={shutdownType}
           label={t('Shutdown Type')}
@@ -440,9 +535,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/shutdown_type/'}
           responseKey={'SHUTDOWN_TYPE'}
         // isRequired="Required"
-        /> 
+        />
 
-         <SelectBox
+        <SelectBox
           value={priority}
           label={t('Priority')}
           onSelect={handlePriority}
@@ -450,12 +545,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           responseKey={'LIST_OF_PRIORITY'}
         // OrgId={'?P_MEANING='}
         // isRequired="Required"
-        /> 
+        />
 
-        {/* <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
 
-         
-          <TouchableOpacity onPress={HandleAttachment}>
+
+          <TouchableOpacity onPress={selectDoc}>
             <View
               style={styles.attachmentContainer}>
               <Icon
@@ -477,7 +572,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           <View style={{ marginTop: hp(5.5) }}>
             <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
           </View>
-        </View> */}
+        </View>
         <View
           style={{
             flexDirection: 'row',

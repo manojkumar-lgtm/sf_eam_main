@@ -139,7 +139,7 @@ const Menu = ({ navigation }) => {
     },
     {
       id: '3',
-      title: 'Add Operation',
+      title: 'Operations',
       icon: AddOperationIcon,
       onPress: AddOperation,
     },

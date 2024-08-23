@@ -37,7 +37,7 @@ const ReassignModal = (props) => {
     const { t, i18n } = useTranslation();
     const [notes, setNotes] = useState('');
     const [action, setAction] = useState('');
-    const [assignUserName, setAssignUserName]= useState('');
+    const [assignUserName, setAssignUserName] = useState('');
 
     useEffect(() => {
         const getPersonID = async () => {
@@ -65,10 +65,10 @@ const ReassignModal = (props) => {
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
-                    "p_person_id": personId,
-                    "p_action": "Accept",
-                    "p_notification_id": NotificationId,
-                    "p_notes": NoteData
+                    "P_PERSON_ID": personId,
+                    "P_ACTION": "Accept",
+                    "P_NOTIFICATION_ID": NotificationId,
+                    "P_NOTES": NoteData
                 }
             }
         }
@@ -80,16 +80,15 @@ const ReassignModal = (props) => {
                     'Authorization': authHeader,
                     'Content-Type': 'application/json'
                 },
-
             });
             setIsloading(false);
-            console.log('response', response, response.status)
+            console.log('Approved Response', response, response.data)
             const { P_SUCCESS_FLAG } = response.data.OutputParameters;
             const { P_ERROR_MSG } = response.data.OutputParameters;
             console.log('P_Error_Message', P_ERROR_MSG)
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
-                    ToastSuccess("Notification Approved");
+                    ToastSuccess("Approved Successfully");
                     navigate.goBack();
                 }
                 else
@@ -112,10 +111,10 @@ const ReassignModal = (props) => {
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
-                    "p_person_id": personId,
-                    "p_action": "Reject",
-                    "p_notification_id": NotificationId,
-                    "p_notes": NoteData
+                    "P_PERSON_ID": personId,
+                    "P_ACTION": "Reject",
+                    "P_NOTIFICATION_ID": NotificationId,
+                    "P_NOTES": NoteData
                 }
             }
         }
@@ -130,12 +129,13 @@ const ReassignModal = (props) => {
 
             });
             setIsloading(false);
+            console.log('Reject Response', response, response.data, payload)
             const { P_SUCCESS_FLAG } = response.data.OutputParameters;
             const { P_ERROR_MSG } = response.data.OutputParameters;
             console.log('P_Error_Message', P_ERROR_MSG)
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
-                    ToastSuccess("Notification Approved");
+                    ToastSuccess("Rejected Successfully");
                     navigate.goBack();
                 }
                 else
@@ -160,14 +160,14 @@ const ReassignModal = (props) => {
                 "InputParameters": {
                     "P_NOTIFICATION_ID": NotificationId,
                     "P_MODE": value,
-                    "P_NEW_ROLE": assignUserName, 
-                    "P_COMMENTS": comment, 
+                    "P_NEW_ROLE": assignUserName,
+                    "P_COMMENTS": comment,
                     "P_PERSON_ID": personId
                 }
 
             }
         }
-        console.log('payload submit*** ',payload,`${baseURL}/woNotifications/reassign_notif/`)
+        console.log('payload submit*** ', payload, `${baseURL}/woNotifications/reassign_notif/`)
         try {
             const response = await axios.post(`${baseURL}/woNotifications/reassign_notif/`,
                 payload, {
@@ -178,21 +178,19 @@ const ReassignModal = (props) => {
 
             });
             setIsloading(false);
-              console.log('response modal assign',response.data.OutputParameters)
-              const { P_SUCCESS_FLAG} = response.data.OutputParameters;
-              const {P_ERROR_MSG} = response.data.OutputParameters;
-              console.log('P Error _Msg',P_ERROR_MSG)
-            if (response.status = 200)
-            { 
-                if(P_SUCCESS_FLAG ==="S")
-                {
-                    ToastSuccess(P_ERROR_MSG)
+            console.log('response modal assign', response.data.OutputParameters)
+            const { P_SUCCESS_FLAG } = response.data.OutputParameters;
+            const { P_ERROR_MSG } = response.data.OutputParameters;
+            console.log('P Error _Msg', P_ERROR_MSG)
+            if (response.status = 200) {
+                if (P_SUCCESS_FLAG === "S") {
+                    ToastSuccess("Reassigned Successfully")
                     navigate.goBack();
                 }
                 else {
                     ToastError(P_ERROR_MSG)
-                  } 
-                    
+                }
+
             }
             else { ToastError("Error"); }
         } catch (error) {
@@ -207,13 +205,13 @@ const ReassignModal = (props) => {
         navigate.goBack();
     };
     const handleReassignModal = () => {
-        setIsloading(true);      
+        setIsloading(true);
         setModalVisible(!modalVisible);
         setIsloading(false);
     };
-    const handleModalActionMode = (value)=>{
+    const handleModalActionMode = (value) => {
         setValue(value)
-        console.log("valueee",value)
+        console.log("valueee", value)
     }
 
 
@@ -242,29 +240,29 @@ const ReassignModal = (props) => {
                             endPoint={'/woNotifications/get_assignee_lov/?P_DISPLAY_NAME='}
                             responseKey={'GET_ASSIGNEE_LOV'}
                         />
-                        
 
-                        <View style={{marginLeft:-wp(2), marginBottom: hp(1),flexDirection:"column", }}>
+
+                        <View style={{ marginLeft: -wp(2), marginBottom: hp(1), flexDirection: "column", }}>
                             <RadioButton.Group
-                                onValueChange={newValue =>  handleModalActionMode(newValue)}                    
+                                onValueChange={newValue => handleModalActionMode(newValue)}
                                 value={value}
                             >
                                 <View style={{ flexDirection: 'row', gap: 5 }}>
                                     <RadioButton value="D" color="#008AA9" />
-                                    <Text style={{ color: '#000000', fontSize: 16,marginTop:hp(0.5) }}>
+                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: hp(0.5) }}>
                                         {t('Delegate your response')}
                                     </Text>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 5 }}>
                                     <RadioButton value="T" color="#008AA9" />
-                                    <Text style={{ color: '#000000', fontSize: 16, marginTop:hp(0.5) }}>
+                                    <Text style={{ color: '#000000', fontSize: 16, marginTop: hp(0.5) }}>
                                         {t('Transfer notification ownership')}
                                     </Text>
                                 </View>
                             </RadioButton.Group>
                         </View>
                         <View style={{ marginLeft: 8 }}>
-                            <TextInputField label={t('Comments')} value={comment} onChangeText={ handleComments} />
+                            <TextInputField label={t('Comments')} value={comment} onChangeText={handleComments} />
                         </View>
 
                         <View
@@ -355,8 +353,8 @@ const styles = StyleSheet.create({
         marginBottom: hp(10),
     },
     modalView: {
-       // marginTop: hp(5),
-         width: '100%',
+        // marginTop: hp(5),
+        width: '100%',
         height: '50%',
         backgroundColor: Colors.white,
         borderRadius: 15,

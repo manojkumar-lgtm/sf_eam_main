@@ -133,6 +133,10 @@ const OperationList = ({ navigation, route }) => {
           <Text style={styles.textValue}>{item.OPERATION_NUMBER}</Text>
         </View>
         <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Operation Description')}:</Text>
+          <Text style={styles.textValue}>{item.OP_DESC}</Text>
+        </View>
+        <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Department')}:</Text>
           <Text style={styles.textValue}>{item.DEPARTMENT_CODE}</Text>
         </View>
