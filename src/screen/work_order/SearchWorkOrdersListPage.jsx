@@ -26,10 +26,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
   const {OutPutKey} = route.params;
-  
-
   const fromMenu = route.params.from;
-  
   const parsedData = parseResponse({ data: route.params.data },OutPutKey);
   console.log('route****&&&',parsedData.PRIORITY,OutPutKey)
   const { t, i18n } = useTranslation();
@@ -50,11 +47,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     if(fromMenu === "ADD_MATERIAL") {
       navigation.navigate('Work Order Add Material', { data });
     }
-    
+
   };
   const loadWorkOrderRequestSearchScreen = () => {
     navigation.navigate('Search Request',fromMenu);
   };
+  
   const loadWorkOrderSearchScreen = () => {
     navigation.navigate('Search Work Order',fromMenu);
   };
@@ -88,17 +86,17 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                 </Text>
               </View>
               {item.PRIORITY === "High Priority" ?
-               <Icon
-                name="alert"
-                size={wp(7)}
-                color="red"
-                style={{
-                  position: 'absolute',
-                  right: wp(4),
-                  top: wp(3),
-                }}
-              /> 
-            :null}
+                <Icon
+                  name="alert"
+                  size={wp(7)}
+                  color="red"
+                  style={{
+                    position: 'absolute',
+                    right: wp(4),
+                    top: wp(3),
+                  }}
+                />
+                :null}
             </TouchableOpacity>
           ))}
         </View>
@@ -122,7 +120,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ alignItems: 'center' }}
-            onPress={()=>GoToCreateWorkOrderPage()} 
+            onPress={()=>GoToCreateWorkOrderPage()}
           >
             <Icon
               name="page-add"
@@ -140,7 +138,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
 
 
-{!fromWorkOrder && (
+      {!fromWorkOrder && (
         <View style={styles.bottomView}>
           {/* {parsedData.map((item, index) => (
             <View> */}
@@ -157,7 +155,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
               {t("Search Work Order")}
             </Text>
           </TouchableOpacity>
-         
+
           {/* </View>
           ))} */}
         </View>

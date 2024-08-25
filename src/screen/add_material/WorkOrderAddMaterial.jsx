@@ -17,11 +17,11 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 const WorkOrderAddMaterial = ({ navigation, route }) => {
-  console.log('From Menu Add Material',route)
+  console.log('From Operation Result Add Material',route)
   // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || {};
   // const fromDescription = route?.params?.data?.DESCRIPTION || {};
  // const entityId = 
@@ -50,6 +50,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [comment, setComment] = useState('');
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
+  const [entityId ,setEntityId]= useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -61,6 +62,17 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       }
       else { setOrgId(''); }
     };
+      
+    const fromOperationResult = route.params.data;
+     if(fromOperationResult)
+     {
+      setOperation(fromOperationResult.OPERATION_NUMBER)
+      setOperationDescription(fromOperationResult.OP_DESC);
+      setEntityId(fromOperationResult.WIP_ENTITY_ID);
+      
+     }
+
+
     getOrgID();
   }, []);
 
@@ -147,6 +159,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         }
       }
     }
+    console.log('Add Material payload',payload)
     try {
       const response = await axios.post(`${baseURL}/woMaterial/xx_add_material/`,
         payload, {
@@ -157,7 +170,16 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      return response;
+      console.log('response Add Material',response.data, response)
+      const {X_RETURN_STATUS} = response.data.OutputParameters;
+      if(response.status === 200)
+      {
+            if(X_RETURN_STATUS === "S")
+            {ToastSuccess("Material Added")}
+      }
+      else{
+        ToastError("Error")
+      }
     } catch (error) {
       setIsloading(false);
       ToastError(error.toString());
@@ -333,6 +355,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={operation}
           label={t('Operation')}
           onChangeText={handleOperation}
+          editable={false}
         />
         <SelectBox
           value={itemType}
@@ -378,6 +401,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={operationDescription}
           label={t('Operation Description')}
           onChangeText={handleOperationDescription}
+          editable={false}
         />
         <SelectBox
           value={subinventory}
@@ -423,12 +447,12 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           label={t('Currency')}
           onChangeText={handleCurrency}
         />
-        <TextInputField
+        {/* <TextInputField
           value={itemCost}
           label={t('Item Cost')}
           onChangeText={handleItemCost}
           keyboardType="number-pad"
-        />
+        /> */}
         <SelectBox
           value={autoRequestMaterial}
           label={t('Auto Request Material')}

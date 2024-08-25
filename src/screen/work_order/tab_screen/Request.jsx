@@ -16,23 +16,40 @@ const parseResponse = (response) => {
   });
 };
 
-const Request = ({navigation, route}) => {  
+const Request = ({navigation, route}) => {
   console.log('request route',route.params.data)
   const parsedData = parseResponse({ data: route.params.data });
-//  const parsedData = [];
+  //  const parsedData = [];
   const {t, i18n} = useTranslation();
   const goToRequestDetails = (data) => {
     navigation.navigate('Request Details', { data });
   };
 
+  const details = [
+    { title: 'Request Number', key: 'REQUEST_NUMBER' },
+    { title: 'Asset Group', key: 'ASSET_GROUP' },
+    { title: 'Asset Type', key: 'ASSET_TYPE' },
+    { title: 'Description', key: 'DESCRIPTION' },
+    { title: 'Department', key: 'DEPARTMENT_CODE' },
+    { title: 'Reported Date', key: 'REPORTED_DATE' },
+    { title: 'Expiry Resolution Date', key: 'EXP_RESOLUTION_DATE' },
+    { title: 'Status', key: 'STATUS' },
+  ];
+
   return (
     <ScrollView style={styles.container}>
       <View >
-      {parsedData.map((item, index) => (
-        <TouchableOpacity 
-        onPress={()=>goToRequestDetails(item)}
-        style={styles.cardContainer} key={index}>
-          <View style={styles.textContainer}>
+        {parsedData.map((item, index) => (
+          <TouchableOpacity
+            onPress={()=>goToRequestDetails(item)}
+            style={styles.cardContainer} key={index}>
+            {details.map(({title, key}) => (
+              <View key={key} style={styles.textContainer}>
+                <Text style={styles.textTitle}>{t(title)}</Text>
+                <Text style={styles.textValue}>{item[key]}</Text>
+              </View>
+            ))}
+            {/* <View style={styles.textContainer}>
             <Text style={styles.textTitle}>{t('Request Number')}</Text>
             <Text style={styles.textValue}>{item.REQUEST_NUMBER}</Text>
           </View>
@@ -66,10 +83,10 @@ const Request = ({navigation, route}) => {
         <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Status')}</Text>
         <Text style={styles.textValue}>{item.STATUS}</Text>
-      </View>
-          {/* <Icon name="alert" size={30} color="red" style={styles.icon} /> */}
-        </TouchableOpacity>
-      ))}
+      </View> */}
+            {/* <Icon name="alert" size={30} color="red" style={styles.icon} /> */}
+          </TouchableOpacity>
+        ))}
       </View>
     </ScrollView>
   );
@@ -79,7 +96,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding:20
+    padding: 20
   },
   cardContainer: {
     marginTop: 10,

@@ -6,7 +6,7 @@ import { hp } from '../constants/Styles';
 
 const TextInputField = ({label,Required=false,onChangeText,right,left,value,onContentSizeChange,secureTextEntry=false,textInputStyle,numberOfLines,multiline=false,editable,keyboardType}) => {
  // const [text, setText] = useState(value);
-  console.log('value',value)
+  //console.log('value',value)
   const onTextChange = (value)=>{
    // setText(value)
     onChangeText(value)

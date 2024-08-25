@@ -11,11 +11,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 
 const WorkOrderAddOperation = ({ navigation,route }) => {
- // console.log('route add operation',route.params.data.OPERATION_SEQ_NUM);
-  const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
+  console.log('route add operation',route);
+  //const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
   // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
   // const fromDescription = route?.params?.data?.DESCRIPTION  || "";
  // console.log('fromDescription ',fromDescription.length)
@@ -53,7 +53,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
       else { setOrgId(''); }
     };
@@ -67,6 +67,10 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
         setUserId('');
       }
     };
+    const getEntityId = route.params.data.WIP_ENTITY_ID;
+    if(getEntityId)
+    {setEntityId(getEntityId)}
+    
 
     getOrgID();
     getUserID();
@@ -88,6 +92,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
   const handleResource = (option) => {
     setResource(option.RESOURCE_CODE);
     setResourceId(option.RESOURCE_ID);
+    console.log("option",)
   };
   const handleNumberOfHours = (value) => {
     setNumberOfHours(value);
@@ -129,13 +134,14 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
           "P_EMPLOYEE": numberOfEmployee,
           "P_HOURS": numberOfHours,
           "P_PERSON_EQU": personOrEquipment,
-          "P_OP_SEQ_NUMBER": operationSequenceNumber,
+          "P_OP_SEQ_NUMBER": operation,
           "P_LONG_DESCRIPTION": longDescription,
           "P_START_DATE": startTime,
           "P_COMPLETION_DATE": endTime
         }
       }
     };
+    console.log('Operation Response and Payload',payload)
     try {
       const response = await axios.post(`${baseURL}/woOpraction/xx_create_operation/`,
         payload, {
@@ -146,7 +152,21 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
 
       });
       setIsloading(false);
-      return response;
+     console.log("Add Operation Response",response.data)
+      const {X_RETURN_STATUS} = response.data.OutputParameters;
+     if(response.status === 200)
+     {
+       if(X_RETURN_STATUS ==="S")
+       {
+       ToastSuccess("Operation Created")
+     }
+     else{
+      ToastError("Error");
+     }
+    }
+     else{
+      ToastError("Error");
+     }
     } catch (error) {
       setIsloading(false);
       ToastError(error.toString());

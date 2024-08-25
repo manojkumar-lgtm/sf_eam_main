@@ -7,10 +7,25 @@ import { useTranslation } from 'react-i18next'
 const WorkOrderResult = ({ route }) => {
   const { t, i18n } = useTranslation();
   const WorkOrderDetails = route.params.data;
-
+  const details = [
+    { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
+    { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
+    { title: 'Asset Number', key: 'ASSET_NUMBER' },
+    { title: 'Department', key: 'OWNING_DEPARTMENT' },
+    { title: 'Description', key: 'DESCRIPTION' },
+    { title: 'Asset Group', key: 'ASSET_GROUP' },
+    { title: 'Status', key: 'STATUS' },
+  ];
   return (
     <View style={styles.container}>
-      <View style={styles.textContainer}>
+        {details.map(({ title, key }) => (
+    <View key={key} style={styles.textContainer}>
+      <Text style={styles.textTitle}>{t(title)}</Text>
+      <Text style={styles.textValue}>{WorkOrderDetails[key]}</Text>
+    </View>
+      ))}
+
+      {/* <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Work Order')}</Text>
         <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_NAME}</Text>
       </View>
@@ -37,7 +52,7 @@ const WorkOrderResult = ({ route }) => {
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Status')}</Text>
         <Text style={styles.textValue}>{WorkOrderDetails.STATUS}</Text>
-      </View>
+      </View> */}
     </View>
   )
 }

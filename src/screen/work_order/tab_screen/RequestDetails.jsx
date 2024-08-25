@@ -13,9 +13,25 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
   const goToCreateWorkOrder = () => {
     navigation.navigate('Create Work Order', { RequestDetails });
   };
+  const requestDetails = [
+    { title: 'Request Number', key: 'REQUEST_NUMBER' },
+    { title: 'Asset Group', key: 'ASSET_GROUP' },
+    { title: 'Asset Type', key: 'ASSET_TYPE' },
+    { title: 'Department', key: 'DEPARTMENT_CODE' },
+    { title: 'Description', key: 'DESCRIPTION' },
+    { title: 'Reported Date', key: 'REPORTED_DATE' },
+    { title: 'Expiry Resolution Date', key: 'EXP_RESOLUTION_DATE' },
+    { title: 'Status', key: 'STATUS' },
+  ];
   return (
     <View style={styles.container}>
-      <View style={styles.textContainer}>
+      {requestDetails.map(({title, key}) => (
+        <View key={key} style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t(title)}</Text>
+          <Text style={styles.textValue}>{RequestDetails[key]}</Text>
+        </View>
+      ))}
+      {/* <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Request Number')}</Text>
         <Text style={styles.textValue}>{RequestDetails.REQUEST_NUMBER}</Text>
       </View>
@@ -46,7 +62,7 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Status')}</Text>
         <Text style={styles.textValue}>{RequestDetails.STATUS}</Text>
-      </View>
+      </View> */}
       <TouchableOpacity onPress={goToCreateWorkOrder} style={{ marginTop: hp(40), alignSelf: 'flex-end', position: 'absolute' }}>
         <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: wp(4), marginTop: hp(5) }} color={'#008AA9'} />
       </TouchableOpacity>
