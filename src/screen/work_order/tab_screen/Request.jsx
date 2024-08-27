@@ -25,14 +25,23 @@ const Request = ({navigation, route}) => {
     navigation.navigate('Request Details', { data });
   };
 
+  const formatDateTime = date => {
+    const dateObject = new Date(date);
+    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+  };
+  
+  console.log("PARSED DATA ===> ", parsedData);
+  const startDate = formatDateTime(parsedData[0].REPORTED_DATE);
+  const completionDate = formatDateTime(parsedData[0].EXP_RESOLUTION_DATE);
+
   const details = [
     { title: 'Request Number', key: 'REQUEST_NUMBER' },
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Asset Type', key: 'ASSET_TYPE' },
     { title: 'Description', key: 'DESCRIPTION' },
     { title: 'Department', key: 'DEPARTMENT_CODE' },
-    { title: 'Reported Date', key: 'REPORTED_DATE' },
-    { title: 'Expiry Resolution Date', key: 'EXP_RESOLUTION_DATE' },
+    // { title: 'Reported Date', key: 'REPORTED_DATE' },
+    // { title: 'Expiry Resolution Date', key: 'EXP_RESOLUTION_DATE' },
     { title: 'Status', key: 'STATUS' },
   ];
 
@@ -49,6 +58,14 @@ const Request = ({navigation, route}) => {
                 <Text style={styles.textValue}>{item[key]}</Text>
               </View>
             ))}
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Expected Start Date')}</Text>
+              <Text style={styles.textValue}>{startDate}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.textTitle}>{t('Expected Resolution Date')}</Text>
+              <Text style={styles.textValue}>{completionDate}</Text>
+            </View>
             {/* <View style={styles.textContainer}>
             <Text style={styles.textTitle}>{t('Request Number')}</Text>
             <Text style={styles.textValue}>{item.REQUEST_NUMBER}</Text>

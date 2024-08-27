@@ -350,7 +350,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
               value={personOrEquipment}
               label={t('Person Or Equipment')}
               onSelect={handlePersonOrEquipment}
-              endPoint={'/woOpraction/list_of_equipment/'}
+              endPoint={'/woOpraction/list_of_equipment/?P_PERSON_NAME='}
               responseKey={'LIST_OF_EQUIPMENT'}
             //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
             />

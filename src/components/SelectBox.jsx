@@ -223,7 +223,7 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.PRC_CONTEXT_CODE}</Text>
                 </TouchableOpacity>
               );
-              case "GET_ASSET_CATEGORY":
+            case "GET_ASSET_CATEGORY":
               return (
                 <TouchableOpacity
                   onPress={() => {
@@ -233,7 +233,7 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.CATEGORY_NAME}</Text>
                 </TouchableOpacity>
               );
-              case "GET_ASSET_STATUS":
+            case "GET_ASSET_STATUS":
               return (
                 <TouchableOpacity
                   onPress={() => {
@@ -243,7 +243,7 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.INSTANCESTATUS}</Text>
                 </TouchableOpacity>
               );
-              case "GET_ASSIGNEE_LOV":
+            case "GET_ASSIGNEE_LOV":
               return (
                 <TouchableOpacity
                   onPress={() => {
@@ -253,6 +253,16 @@ const SelectBox = ({
                   <Text style={styles.item}>{item.DISPLAY_NAME}</Text>
                 </TouchableOpacity>
               );
+            case "LIST_OF_EQUIPMENT":
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      onSelect(item);
+                      setClicked(false);
+                    }}>
+                    <Text style={styles.item}>{item.FULL_NAME}</Text>
+                  </TouchableOpacity>
+                );
               //GET_ASSET_STATUS
            
       default:

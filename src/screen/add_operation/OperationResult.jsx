@@ -35,7 +35,8 @@ const OperationResult = ({ navigation, route }) => {
   const formatDateTime = date => {
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
-  }; 
+  };
+  
   const startDate = formatDateTime(operationDetails.SCHEDULED_START_DATE);
   const completionDate = formatDateTime(operationDetails.SCHEDULED_COMPLETION_DATE);
 

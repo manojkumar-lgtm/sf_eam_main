@@ -9,13 +9,26 @@ const WorkOrderResult = ({ route }) => {
   const WorkOrderDetails = route.params.data;
   const details = [
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
-    { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
+    // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
     { title: 'Asset Number', key: 'ASSET_NUMBER' },
     { title: 'Department', key: 'OWNING_DEPARTMENT' },
     { title: 'Description', key: 'DESCRIPTION' },
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Status', key: 'STATUS' },
+    // { title: 'Schedule Start Date', key: 'START_DATE' },
+    // { title: 'Schedule COmpletion Date', key: 'COMPLETION_DATE' }
   ];
+
+  // console.log("Details ===> ", WorkOrderDetails);
+
+  const formatDateTime = date => {
+    const dateObject = new Date(date);
+    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+  };
+  
+  const startDate = formatDateTime(WorkOrderDetails.START_DATE);
+  const completionDate = formatDateTime(WorkOrderDetails.COMPLETION_DATE);
+
   return (
     <View style={styles.container}>
         {details.map(({ title, key }) => (
@@ -25,15 +38,15 @@ const WorkOrderResult = ({ route }) => {
     </View>
       ))}
 
-      {/* <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Work Order')}</Text>
-        <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_NAME}</Text>
+       <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Schedule Start Date')}</Text>
+        <Text style={styles.textValue}>{startDate}</Text>
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Work Order Id')}</Text>
-        <Text style={styles.textValue}>{WorkOrderDetails.WIP_ENTITY_ID}</Text>
+        <Text style={styles.textTitle}>{t('Schedule Completion Date')}</Text>
+        <Text style={styles.textValue}>{completionDate}</Text>
       </View>
-      <View style={styles.textContainer}>
+      {/*<View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Asset Number')}</Text>
         <Text style={styles.textValue}>{WorkOrderDetails.ASSET_NUMBER}</Text>
       </View>

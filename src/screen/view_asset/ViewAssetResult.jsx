@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { fontScale } from '../../constants/Styles';
 
 const parseResponse = (response) => {
-  const rows = response.data.OutputParameters.GET_SEARCH_RESULTS.Row;
+  const rows = response.data.OutputParameters.GET_WO_ASSET.Row;
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {

@@ -19,10 +19,19 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
     { title: 'Asset Type', key: 'ASSET_TYPE' },
     { title: 'Department', key: 'DEPARTMENT_CODE' },
     { title: 'Description', key: 'DESCRIPTION' },
-    { title: 'Reported Date', key: 'REPORTED_DATE' },
-    { title: 'Expiry Resolution Date', key: 'EXP_RESOLUTION_DATE' },
+    // { title: 'Expected Start Date', key: 'REPORTED_DATE' },
+    // { title: 'Expected Resolution Date', key: 'EXP_RESOLUTION_DATE' },
     { title: 'Status', key: 'STATUS' },
   ];
+
+  const formatDateTime = date => {
+    const dateObject = new Date(date);
+    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+  };
+  
+  const startDate = formatDateTime(RequestDetails.REPORTED_DATE);
+  const completionDate = formatDateTime(RequestDetails.EXP_RESOLUTION_DATE);
+
   return (
     <View style={styles.container}>
       {requestDetails.map(({title, key}) => (
@@ -31,15 +40,15 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
           <Text style={styles.textValue}>{RequestDetails[key]}</Text>
         </View>
       ))}
-      {/* <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Request Number')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.REQUEST_NUMBER}</Text>
+       <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Expected Start Date')}</Text>
+        <Text style={styles.textValue}>{startDate}</Text>
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Asset Group')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.ASSET_GROUP}</Text>
+        <Text style={styles.textTitle}>{t('Expected Resolution Date')}</Text>
+        <Text style={styles.textValue}>{completionDate}</Text>
       </View>
-      <View style={styles.textContainer}>
+      {/*<View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Asset Type')}</Text>
         <Text style={styles.textValue}>{RequestDetails.ASSET_TYPE}</Text>
       </View>
