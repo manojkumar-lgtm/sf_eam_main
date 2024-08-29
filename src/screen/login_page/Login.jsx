@@ -130,11 +130,13 @@ const LoginPage = ({navigation}) => {
       <Image source={images.loginLogo} style={styles.logo} />
       <TextInputField
         label={t('Username')}
+        Required ={'Required'}
         value={username}
         onChangeText={setUsername}
       />
       <TextInputField
         label={t('Password')}
+        Required ={'Required'}
         value={password}
         onChangeText={setPassword}
         secureTextEntry={true}

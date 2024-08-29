@@ -96,8 +96,10 @@ const OperationResult = ({ navigation, route }) => {
   const handleClockIn = async () => {
     setIsloading(true);
     const detailOperation = route.params.data;
+   
     if (detailOperation) {
       setOperationDetails(detailOperation);
+     
     }
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -230,7 +232,7 @@ const OperationResult = ({ navigation, route }) => {
             "p_user_id": userId,
             "P_wip_entity_id": operationDetails.WIP_ENTITY_ID,
             "p_organization_id": orgId,
-            "P_SEQ_NUM": sequenceNumber,
+            "P_SEQ_NUM": operationDetails.RESOURCE_SEQ_NUM,
             "P_DEPARTMENT_ID": operationDetails.DEPARTMENT_ID,
             "p_actual_start_date": startDate,
             "p_actual_end_date": completionDate,

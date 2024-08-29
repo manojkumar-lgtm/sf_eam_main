@@ -28,7 +28,6 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   const {OutPutKey} = route.params;
   const fromMenu = route.params.from;
   const parsedData = parseResponse({ data: route.params.data },OutPutKey);
-  console.log('route****&&&',parsedData.PRIORITY,OutPutKey)
   const { t, i18n } = useTranslation();
 
   const goToWorkOrderDetails = async (data) => {
@@ -50,7 +49,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
   };
   const loadWorkOrderRequestSearchScreen = () => {
-    navigation.navigate('Search Request',fromMenu);
+    navigation.navigate('Search Request',{ parsedData });
   };
   
   const loadWorkOrderSearchScreen = () => {
@@ -58,7 +57,8 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   };
 
   const GoToCreateWorkOrderPage = (data) => {
-    navigation.navigate('Create Work Order',{data});
+   navigation.navigate('Create Work Order',{data});
+   // console.log('data',{parsedData})
   };
 
   return (
@@ -75,9 +75,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
               </View>
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Description')}:</Text>
-                <Text style={styles.textValue}>
-                  {item.DESCRIPTION}
-                </Text>
+                <Text style={styles.textValue}>  {item.DESCRIPTION} </Text>
               </View>
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Department')}:</Text>
@@ -85,6 +83,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                   {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
                 </Text>
               </View>
+              {/* <View style={[styles.textContainer, { marginTop: 15 }]}>
+                <Text style={styles.textTitle}>{t('Created By User')}:</Text>
+                <Text style={styles.textValue}>  {""}</Text>
+              </View>
+              */}
+             
               {item.PRIORITY === "High Priority" ?
                 <Icon
                   name="alert"
@@ -107,7 +111,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
             <View> */}
           <TouchableOpacity
             style={{ alignItems: 'center' }}
-            onPress={loadWorkOrderRequestSearchScreen}
+            onPress={()=>loadWorkOrderRequestSearchScreen()}
           >
             <Icon
               name="page-search"

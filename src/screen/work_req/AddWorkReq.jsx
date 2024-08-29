@@ -340,11 +340,13 @@ const AddWorkReq = ({ navigation }) => {
         <TextInputField
           value={preferredTimeToWork}
           label={t("Preferred Time to Work")}
+          Required ={'Required'}
           onChangeText={handlePreferredTimeToWork}
         />
         <TextInputField
           value={telMobile}
           label={t("Tel(EXT)/Mobile")}
+          Required ={'Required'}
           onChangeText={handleTelMobile}
         />
         <SelectBox
@@ -382,6 +384,7 @@ const AddWorkReq = ({ navigation }) => {
         <SelectBox
           value={assetNumber}
           label={t('Asset Number')}
+          Required ={true}
           onSelect={handleAssetNumber}
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
@@ -400,6 +403,7 @@ const AddWorkReq = ({ navigation }) => {
         <SelectBox
           value={assignedDepartment}
           label={t('Assigned Department')}
+          Required ={true}
           onSelect={handleAssignedDepartment}
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
@@ -408,6 +412,7 @@ const AddWorkReq = ({ navigation }) => {
         <SelectBox
           value={priority}
           label={t('Priority')}
+          Required ={true}
           onSelect={handlePriority}
           endPoint={'/workReq/list_of_priority/'}
           responseKey={'LIST_OF_PRIORITY'}
@@ -420,16 +425,19 @@ const AddWorkReq = ({ navigation }) => {
         <TextInputField
           value={requestStartDate}
           label={t('Request By Start Date')}
+          Required ={'Required'}
           onChangeText={handleRequestStartDate}
         />
         <TextInputField
           value={requestCompletionDate}
           label={t('Request By Completion Date')}
+          Required ={'Required'}
           onChangeText={handleRequestCompletionDate}
         />
         <TextInputField
           value={description}
           label={t('Description')}
+          Required ={'Required'}
           onChangeText={handleDescription}
         />
         <View

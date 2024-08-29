@@ -5,6 +5,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import CommonButton from '../../components/CommonButton';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
+import DateAndTime from '../../components/DateAndTime';
 import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,12 +14,12 @@ import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 
-const WorkOrderAddOperation = ({ navigation,route }) => {
-  console.log('route add operation',route);
+const WorkOrderAddOperation = ({ navigation, route }) => {
+  console.log('route add operation', route);
   //const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
   // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
   // const fromDescription = route?.params?.data?.DESCRIPTION  || "";
- // console.log('fromDescription ',fromDescription.length)
+  // console.log('fromDescription ',fromDescription.length)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
   const [operation, setOperation] = useState('');
@@ -68,9 +69,8 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
       }
     };
     const getEntityId = route.params.data.WIP_ENTITY_ID;
-    if(getEntityId)
-    {setEntityId(getEntityId)}
-    
+    if (getEntityId) { setEntityId(getEntityId) }
+
 
     getOrgID();
     getUserID();
@@ -141,7 +141,7 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
         }
       }
     };
-    console.log('Operation Response and Payload',payload)
+    console.log('Operation Response and Payload', payload)
     try {
       const response = await axios.post(`${baseURL}/woOpraction/xx_create_operation/`,
         payload, {
@@ -152,21 +152,19 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
 
       });
       setIsloading(false);
-     console.log("Add Operation Response",response.data)
-      const {X_RETURN_STATUS} = response.data.OutputParameters;
-     if(response.status === 200)
-     {
-       if(X_RETURN_STATUS ==="S")
-       {
-       ToastSuccess("Operation Created")
-     }
-     else{
-      ToastError("Error");
-     }
-    }
-     else{
-      ToastError("Error");
-     }
+      console.log("Add Operation Response", response.data)
+      const { X_RETURN_STATUS } = response.data.OutputParameters;
+      if (response.status === 200) {
+        if (X_RETURN_STATUS === "S") {
+          ToastSuccess("Operation Created")
+        }
+        else {
+          ToastError("Error");
+        }
+      }
+      else {
+        ToastError("Error");
+      }
     } catch (error) {
       setIsloading(false);
       ToastError(error.toString());
@@ -179,104 +177,104 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
   const RenderPageContent = page => {
     switch (page) {
       case 1:
-       // return (
-          // <ScrollView style={{
-          //   marginBottom: hp(6),
-          // }}
-          //   showsVerticalScrollIndicator={false}
-          // >
-          //   <TextInputField
-          //     value={operation}
-          //     label={t('Operation')}
-          //     onChangeText={handleOperation}
-          //   />
-          //   <TextInputField
-          //     value={description?description:fromDescription}
-          //     label={t('Description')}
-          //     onChangeText={handleDescription}
-          //   //  multiline={fromDescription.length> 36?true:false}
-          //   //   textInputStyle={{  //when description increased then this code
-          //   //      height:fromDescription.length> 36? height:null
-          //   //   }}
-          //   //   onContentSizeChange={(event) => {
-          //   //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
-          //   //   }} 
-          //   />
-          //   <SelectBox
-          //     value={department ?department:departmentCode}
-          //     label={t('Department')}
-          //     onSelect={handleDepartment}
-          //     endPoint={'/workReq/assigned_dep/'}
-          //     responseKey={'ASSIGNED_DEP'}
-          //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-          //   // isRequired="Required"
-          //   />
-          //   <TextInputField
-          //     value={resourceSequence}
-          //     label={t('Resource Sequence')}
-          //     onChangeText={handleResourceSequence}
-          //   />
-          //   <SelectBox
-          //     value={resource}
-          //     label={t('Resource')}
-          //     onSelect={handleResource}
-          //     endPoint={'/woOpraction/list_of_resource/'}
-          //     responseKey={'LIST_OF_RESOURCE'}
-          //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
-          //   // isRequired="Required"
-          //   />
-          //   <TextInputField
-          //     value={numberOfHours}
-          //     label={t('Number of Hours')}
-          //     onChangeText={handleNumberOfHours}
-          //   />
-          //   <TextInputField
-          //     value={numberOfEmployee}
-          //     label={t('Number of Employee')}
-          //     onChangeText={handleNumberOfEmployee}
-          //   />
-          //   <SelectBox
-          //     value={personOrEquipment}
-          //     label={t('Person Or Equipment')}
-          //     onSelect={handlePersonOrEquipment}
-          //     endPoint={'/woOpraction/list_of_equipment/'}
-          //     responseKey={'LIST_OF_EQUIPMENT'}
-          //   //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
-          //   />
-          // </ScrollView>
-       // );
+      // return (
+      // <ScrollView style={{
+      //   marginBottom: hp(6),
+      // }}
+      //   showsVerticalScrollIndicator={false}
+      // >
+      //   <TextInputField
+      //     value={operation}
+      //     label={t('Operation')}
+      //     onChangeText={handleOperation}
+      //   />
+      //   <TextInputField
+      //     value={description?description:fromDescription}
+      //     label={t('Description')}
+      //     onChangeText={handleDescription}
+      //   //  multiline={fromDescription.length> 36?true:false}
+      //   //   textInputStyle={{  //when description increased then this code
+      //   //      height:fromDescription.length> 36? height:null
+      //   //   }}
+      //   //   onContentSizeChange={(event) => {
+      //   //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
+      //   //   }} 
+      //   />
+      //   <SelectBox
+      //     value={department ?department:departmentCode}
+      //     label={t('Department')}
+      //     onSelect={handleDepartment}
+      //     endPoint={'/workReq/assigned_dep/'}
+      //     responseKey={'ASSIGNED_DEP'}
+      //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+      //   // isRequired="Required"
+      //   />
+      //   <TextInputField
+      //     value={resourceSequence}
+      //     label={t('Resource Sequence')}
+      //     onChangeText={handleResourceSequence}
+      //   />
+      //   <SelectBox
+      //     value={resource}
+      //     label={t('Resource')}
+      //     onSelect={handleResource}
+      //     endPoint={'/woOpraction/list_of_resource/'}
+      //     responseKey={'LIST_OF_RESOURCE'}
+      //     OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
+      //   // isRequired="Required"
+      //   />
+      //   <TextInputField
+      //     value={numberOfHours}
+      //     label={t('Number of Hours')}
+      //     onChangeText={handleNumberOfHours}
+      //   />
+      //   <TextInputField
+      //     value={numberOfEmployee}
+      //     label={t('Number of Employee')}
+      //     onChangeText={handleNumberOfEmployee}
+      //   />
+      //   <SelectBox
+      //     value={personOrEquipment}
+      //     label={t('Person Or Equipment')}
+      //     onSelect={handlePersonOrEquipment}
+      //     endPoint={'/woOpraction/list_of_equipment/'}
+      //     responseKey={'LIST_OF_EQUIPMENT'}
+      //   //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
+      //   />
+      // </ScrollView>
+      // );
       case 2:
       //  return (
-          // <ScrollView style={{
-          //   marginBottom: hp(6),
-          // }}
-          //   showsVerticalScrollIndicator={false}
-          // >
-          //   <TextInputField
-          //     value={startTime}
-          //     label={t('Start Time')}
-          //     onChangeText={handleStartTime}
-          //   />
-          //   <TextInputField
-          //     value={endTime}
-          //     label={t('End Time')}
-          //     onChangeText={handleEndTime}
-          //   />
-          //   <TextInputField
-          //     value={duration}
-          //     label={t('Duration')}
-          //     onChangeText={handleDuration}
-          //   />
-          //   <TextInputField
-          //     value={longDescription}
-          //     label={t('Long Description')}
-          //     onChangeText={handleLongDescription}
-          //   />
-          //   <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
-          //     <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
-          //     <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
-          //   </View>
-          // </ScrollView>
+      // <ScrollView style={{
+      //   marginBottom: hp(6),
+      // }}
+      //   showsVerticalScrollIndicator={false}
+      // >
+      //   <TextInputField
+      //     value={startTime}
+      //     label={t('Start Time')}
+      //     onChangeText={handleStartTime}
+      //   />
+      //   <TextInputField
+      //     value={endTime}
+      //     label={t('End Time')}
+      //     onChangeText={handleEndTime}
+      //   />
+      //   <TextInputField
+      //     value={duration}
+      //     label={t('Duration')}
+      //     onChangeText={handleDuration}
+      //   />
+      //   <TextInputField
+      //     value={longDescription}
+      //     label={t('Long Description')}
+      //     onChangeText={handleLongDescription}
+      //   />
+      //   <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
+      //     <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
+      //     <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+      //   </View>
+      // </ScrollView>
       //  );
       default:
         return null;
@@ -290,96 +288,94 @@ const WorkOrderAddOperation = ({ navigation,route }) => {
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <ScrollView style={{
-            marginBottom: hp(6),
-          }}
-            showsVerticalScrollIndicator={false}
-          >
-            <TextInputField
-              value={operation}
-              label={t('Operation')}
-              onChangeText={handleOperation}
-            />
-            <TextInputField
-              value={description}
-              label={t('Description')}
-              onChangeText={handleDescription}
-            //  multiline={fromDescription.length> 36?true:false}
-            //   textInputStyle={{  //when description increased then this code
-            //      height:fromDescription.length> 36? height:null
-            //   }}
-            //   onContentSizeChange={(event) => {
-            //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
-            //   }} 
-            />
-            <SelectBox
-              value={department}
-              label={t('Department')}
-              onSelect={handleDepartment}
-              endPoint={'/workReq/assigned_dep/'}
-              responseKey={'ASSIGNED_DEP'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-            // isRequired="Required"
-            />
-            <TextInputField
-              value={resourceSequence}
-              label={t('Resource Sequence')}
-              onChangeText={handleResourceSequence}
-            />
-            <SelectBox
-              value={resource}
-              label={t('Resource')}
-              onSelect={handleResource}
-              endPoint={'/woOpraction/list_of_resource/'}
-              responseKey={'LIST_OF_RESOURCE'}
-              OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
-            // isRequired="Required"
-            />
-            <TextInputField
-              value={numberOfHours}
-              label={t('Number of Hours')}
-              onChangeText={handleNumberOfHours}
-              keyboardType="number-pad"
-            />
-            <TextInputField
-              value={numberOfEmployee}
-              label={t('Number of Employee')}
-              onChangeText={handleNumberOfEmployee}
-              keyboardType="number-pad"
-            />
-            <SelectBox
-              value={personOrEquipment}
-              label={t('Person Or Equipment')}
-              onSelect={handlePersonOrEquipment}
-              endPoint={'/woOpraction/list_of_equipment/?P_PERSON_NAME='}
-              responseKey={'LIST_OF_EQUIPMENT'}
-            //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
-            />
-            <TextInputField
-              value={startTime}
-              label={t('Start Time')}
-              onChangeText={handleStartTime}
-            />
-            <TextInputField
-              value={endTime}
-              label={t('End Time')}
-              onChangeText={handleEndTime}
-            />
-            <TextInputField
-              value={duration}
-              label={t('Duration')}
-              onChangeText={handleDuration}
-               keyboardType="number-pad"
-            />
-            <TextInputField
-              value={longDescription}
-              label={t('Long Description')}
-              onChangeText={handleLongDescription}
-            />
-            <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
-              <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
-              <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
-            </View>
-          </ScrollView>
+        marginBottom: hp(6),
+      }}
+        showsVerticalScrollIndicator={false}
+      >
+        <TextInputField
+          value={operation}
+          label={t('Operation')}
+          onChangeText={handleOperation}
+        />
+        <TextInputField
+          value={description}
+          label={t('Description')}
+          onChangeText={handleDescription}
+        //  multiline={fromDescription.length> 36?true:false}
+        //   textInputStyle={{  //when description increased then this code
+        //      height:fromDescription.length> 36? height:null
+        //   }}
+        //   onContentSizeChange={(event) => {
+        //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
+        //   }} 
+        />
+        <SelectBox
+          value={department}
+          label={t('Department')}
+          onSelect={handleDepartment}
+          endPoint={'/workReq/assigned_dep/'}
+          responseKey={'ASSIGNED_DEP'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+        // isRequired="Required"
+        />
+        <TextInputField
+          value={resourceSequence}
+          label={t('Resource Sequence')}
+          onChangeText={handleResourceSequence}
+        />
+        <SelectBox
+          value={resource}
+          label={t('Resource')}
+          onSelect={handleResource}
+          endPoint={'/woOpraction/list_of_resource/'}
+          responseKey={'LIST_OF_RESOURCE'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
+        // isRequired="Required"
+        />
+        <TextInputField
+          value={numberOfHours}
+          label={t('Number of Hours')}
+          onChangeText={handleNumberOfHours}
+          keyboardType="number-pad"
+        />
+        <TextInputField
+          value={numberOfEmployee}
+          label={t('Number of Employee')}
+          onChangeText={handleNumberOfEmployee}
+          keyboardType="number-pad"
+        />
+        <SelectBox
+          value={personOrEquipment}
+          label={t('Person Or Equipment')}
+          onSelect={handlePersonOrEquipment}
+          endPoint={'/woOpraction/list_of_equipment/?P_PERSON_NAME='}
+          responseKey={'LIST_OF_EQUIPMENT'}
+        //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
+        />
+        <DateAndTime
+          label={t('Start Time')}
+          onSelect={handleStartTime}
+        />
+        <DateAndTime
+          label={t('End Time')}
+          onSelect={handleEndTime}
+        />
+        <TextInputField
+          value={duration}
+          label={t('Duration')}
+          onChangeText={handleDuration}
+          keyboardType="number-pad"
+        />
+        <TextInputField
+          value={longDescription}
+          label={t('Long Description')}
+          onChangeText={handleLongDescription}
+        />
+        <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
+          <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
+          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
+        </View>
+      </ScrollView>
       {/* {RenderPageContent(currentPage)} */}
       {/* <View style={styles.bottomView}>
         {currentPage > 1 && (
@@ -405,8 +401,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-   padding: 20,
-   // padding: wp(2),
+    padding: 20,
+    // padding: wp(2),
   },
   bottomView: {
     backgroundColor: 'white',

@@ -15,8 +15,11 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Description', key: 'DESCRIPTION' },
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Status', key: 'STATUS' },
-    // { title: 'Schedule Start Date', key: 'START_DATE' },
-    // { title: 'Schedule COmpletion Date', key: 'COMPLETION_DATE' }
+    { title: 'Work Order Type', key: 'WORK_ORDER_TYPE' },
+    { title: 'Priority', key: 'PRIORITY' },
+    // { title: 'Work Request', key: '' },
+
+
   ];
 
   // console.log("Details ===> ", WorkOrderDetails);
@@ -25,20 +28,24 @@ const WorkOrderResult = ({ route }) => {
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
-  
+
   const startDate = formatDateTime(WorkOrderDetails.START_DATE);
   const completionDate = formatDateTime(WorkOrderDetails.COMPLETION_DATE);
 
   return (
     <View style={styles.container}>
-        {details.map(({ title, key }) => (
-    <View key={key} style={styles.textContainer}>
-      <Text style={styles.textTitle}>{t(title)}</Text>
-      <Text style={styles.textValue}>{WorkOrderDetails[key]}</Text>
-    </View>
+      {details.map(({ title, key }) => (
+        <View key={key} style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t(title)}</Text>
+          <Text style={styles.textValue}>{WorkOrderDetails[key]}</Text>
+        </View>
       ))}
 
-       <View style={styles.textContainer}>
+      <View style={styles.textContainer}>
+        <Text style={styles.textTitle}>{t('Duration')}</Text>
+        <Text style={styles.textValue}>{parseFloat(WorkOrderDetails.DURATION_IN_HOURS).toFixed(3)}</Text>
+      </View>
+      <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Schedule Start Date')}</Text>
         <Text style={styles.textValue}>{startDate}</Text>
       </View>

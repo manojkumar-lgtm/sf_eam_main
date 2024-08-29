@@ -14,7 +14,7 @@ import { ToastError } from '../../utils/Utils';
 
 
 const SearchWorkOrderRequest = ({ navigation,route }) => {
-  console.log('route***',route)
+  console.log('Search Request route*****',route);
   const navigatedFrom = route.params;
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
@@ -71,6 +71,7 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    console.log('search wo request',`${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`)
     try {
       const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
       console.log("WEBSERVICE URL ===> ", webserviceURL);

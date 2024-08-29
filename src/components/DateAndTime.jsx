@@ -1,30 +1,53 @@
-import {View, Text, ScrollView, StyleSheet} from 'react-native';
-import React, {useState, useCallback} from 'react';
-import {TextInput} from 'react-native-paper';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { TextInput } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import Colors from '../constants/Colors';
-import {hp} from '../constants/Styles';
+import { hp } from '../constants/Styles';
 
-const DateAndTime = ({label, Required = false, onSelect,value}) => {
+const DateAndTime = ({ label, Required = false, onSelect, defaultValue }) => {
   const [text, setText] = useState('');
   const [show, setShow] = useState(false);
-  const [selectedDate, setSelectedDate] = useState();
+  const [selectedDate, setSelectedDate] = useState('')
   const [date, setDate] = useState('');
-  
+
   const handleDateChange = (text) => {
     setDate(text);
+    console.log('changed date', date)
   };
 
   const showDatepicker = () => {
     setShow(true);
   };
 
+  const formatDateTime = date => {
+    const dateObject = new Date(date);
+    const formattedDate = dateObject.toLocaleDateString('en-GB').split('/').join('-');
+    const formattedTime = dateObject.toLocaleTimeString('en-US', { hour12: false })
+    return `${formattedDate} ${formattedTime}`;
+  };
+
   const onChange = (event, date) => {
+    console.log('date', date)
+    const dateObject = new Date(date);
+    const emulatorCurrentDate = new Date();
+    dateObject.setHours(emulatorCurrentDate.getHours());
+    dateObject.setMinutes(emulatorCurrentDate.getMinutes());
+    dateObject.setSeconds(emulatorCurrentDate.getSeconds());
+    const formattedDate = moment(dateObject).format('DD-MM-YYYY HH:mm:ss');
+
+    console.log("formateeedd Date", formattedDate);
+
+    const getSelectionDate = formatDateTime(date);
+    console.log('getSelectionDate**', getSelectionDate)
     if (event.type === 'set') {
+      // setDate(getSelectionDate);
       setSelectedDate(date || selectedDate);
       setShow(false);
-      onSelect(moment(date || selectedDate).format('DD-MM-YYYY'));
+      //  onSelect(getSelectionDate);
+      onSelect(moment(date || selectedDate).format('DD-MM-YYYY HH:mm:ss'))
+      console.log('selected Date', selectedDate)
     }
     setShow(false);
   };
@@ -44,7 +67,12 @@ const DateAndTime = ({label, Required = false, onSelect,value}) => {
       )}
       <TextInput
         label={Required === 'Required' ? label + ' *' : label}
-        value={selectedDate ? moment(selectedDate).format('DD-MM-YYYY') : null}
+        //  value={ selectedDate?moment(selectedDate).format('DD-MM-YYYY')?defaultValue:null}
+        value={
+          selectedDate
+            ? moment(selectedDate).format('DD-MM-YYYY HH:mm:ss')
+            : (defaultValue || null)
+        }       // value={defaultValue ? defaultValue : selectedDate.format('DD-MM-YYYY')}
         onChangeText={handleDateChange}
         mode="outlined"
         editable={false}

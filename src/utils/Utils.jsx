@@ -15,15 +15,22 @@ import Toast from 'react-native-toast-message'
       type: 'error',
       text1: "Error",
       text2: message,
-      position: 'top'
+      position: 'top',
+      visibilityTime:10000,
+      autoHide:true,
+      swipeable: true
     })
   }
+
 
   export const ToastSuccess = (message) => {
     Toast.show({
       type: 'success',
       text1: 'Success',
       text2: message,
-      position: 'top'
+      position: 'top',
+      visibilityTime:10000,
+      autoHide:true,
+      swipeable: true 
     })
   }

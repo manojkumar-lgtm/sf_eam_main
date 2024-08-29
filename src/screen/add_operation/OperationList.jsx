@@ -24,7 +24,7 @@ const parseResponse = (response) => {
 
 
 const OperationList = ({ navigation, route }) => {
-  // console.log('route',route.params.data.WIP_ENTITY_NAME);
+ //  console.log('Operation Details Route',route.params.data);
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   // const [orgId, setOrgId] = useState('');

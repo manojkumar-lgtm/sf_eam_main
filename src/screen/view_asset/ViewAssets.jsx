@@ -66,7 +66,7 @@ const ViewAssets = ({ navigation }) => {
       setIsloading(false);
       const Data = response.data;
       const { GET_WO_ASSET } = response.data.OutputParameters;
-      // console.log('View Assets Response ',GET_SEARCH_RESULTS, response, Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
+       console.log('View Assets Response ', response, Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
       if (response.status === 200) {
         if (GET_WO_ASSET === null) {
           ToastError("No data found");
@@ -79,6 +79,7 @@ const ViewAssets = ({ navigation }) => {
     catch (error) {
       setIsloading(false);
       ToastError(error.toString());
+      console.log('assets error',error)
     }
 
   };

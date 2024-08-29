@@ -17,7 +17,9 @@ import { ToastError, ToastSuccess } from '../../utils/Utils';
 import RNFS from 'react-native-fs';
 
 const parseResponse = (response) => {
+  console.log('parseResponse ', response)
   const rows = response.data.OutputParameters.ASSET_NUMBER.Row;
+  console.log('row', rows)
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {
@@ -28,7 +30,7 @@ const parseResponse = (response) => {
 };
 
 const AddEditWorkOrder = ({ navigation, route }) => {
-  console.log('route create wrk Order', route)
+  console.log('from Request details route create wrk Order', route.params)
 
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -60,6 +62,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [departmentDescription, setDepartmentDescription] = useState('');
   const [singleFile, setSingleFile] = useState([]);
   const [getVisible, setVisible] = useState(false);
+  const [requestDetails, setRequestDetails] = useState('')
 
 
   useEffect(() => {
@@ -82,67 +85,70 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
     };
 
-    const { RequestDetails } = route.params;
+    const { RequestDetails } = route.params
     if (RequestDetails) {
-      setAssetNumber(RequestDetails.ASSET_NUMBER);
+      setRequestDetails(RequestDetails)
+      setAssetNumber(RequestDetails.ASSET_NUMBER);      
       setDescription(RequestDetails.DESCRIPTION);
       setDepartment(RequestDetails.DEPARTMENT_CODE);
       setStartDate(RequestDetails.REPORTED_DATE);
       setCompletionDate(RequestDetails.EXP_RESOLUTION_DATE);
       setRequestNum(RequestDetails.REQUEST_NUMBER);
-      setAssetGroup(RequestDetails.ASSET_GROUP);
+      setAssetGroup(RequestDetails.ASSET_GROUP);    
+      getAssetNumber(); 
     }
-
-    const getAssetNumber = async () => {
-      setIsloading(true);
-      const baseURL = await AsyncStorage.getItem('instance_url');
-      const credentials = await getUserCredentials();
-      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-      try {
-        const response = await axios.get(`${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`,
-          {
-            headers: {
-              'Authorization': authHeader,
-              'Content-Type': 'application/json'
-            }
-          }
-        )
-        setIsloading(false);
-        const parsedData = parseResponse({ data: response.data });
-        console.log('Get Asset Number Response**', parsedData[0].INSTANCE_NUMBER)
-
-        if (response.status === 200) {
-          if (parsedData === null) {
-           // ToastError("Asset number details data not found")
-          }
-          else {
-            setAssetNumber(parsedData[0].INSTANCE_NUMBER);
-            setDescription(parsedData[0].DESCRIPTIVE_TEXT);
-            setDepartment(parsedData[0].OWNING_DEPARTMENT);
-            setDepartmentID(parsedData[0].OWNING_DEPARTMENT_ID);
-            setDepartmentDescription(parsedData[0].DESCRIPTION);
-            setStartDate(parsedData[0].REPORTED_DATE);
-            setCompletionDate(parsedData[0].EXP_RESOLUTION_DATE);
-            setRequestNum(parsedData[0].REQUEST_NUMBER);
-            setAssetGroup(parsedData[0].ASSET_GROUP);
-            setWIPAccount(parsedData[0].WIP_ACCOUNTING_CLASS_CODE);;
-          }
-        }
-        else {
-          ToastError("Error");
-        }
-
-      }
-      catch (error) {
-        setIsloading(false);
-        ToastError(error.toString());
-      }
-    };
-
     getOrgID();
     getUserID();
-    getAssetNumber();
-  }, []);
+
+  }, [orgId,userId]);
+
+  const getAssetNumber = async () => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    
+    try {
+      const response = await axios.get(`${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${requestDetails.ORGANIZATION_ID}&P_ASSET_NUMBER=${requestDetails.ASSET_NUMBER}`,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+      console.log('url', `${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
+      setIsloading(false);
+      const parsedData = parseResponse({ data: response.data });
+      console.log('asset ParsedData', parsedData)
+
+      if (response.status === 200) {
+        if (parsedData === null) {
+          // ToastError("Asset number details data not found")
+        }
+        else {
+          setAssetNumber(parsedData[0].INSTANCE_NUMBER);
+          setDescription(parsedData[0].DESCRIPTIVE_TEXT);
+          setDepartment(parsedData[0].OWNING_DEPARTMENT);
+          setDepartmentID(parsedData[0].OWNING_DEPARTMENT_ID);
+          setDepartmentDescription(parsedData[0].DESCRIPTION);
+          setStartDate(parsedData[0].REPORTED_DATE);
+          setCompletionDate(parsedData[0].EXP_RESOLUTION_DATE);
+          setRequestNum(parsedData[0].REQUEST_NUMBER);
+          setAssetGroup(parsedData[0].ASSET_GROUP);
+          setWIPAccount(parsedData[0].WIP_ACCOUNTING_CLASS_CODE);;
+        }
+      }
+      else {
+        ToastError("Error");
+      }
+
+    }
+    catch (error) {
+      setIsloading(false);
+      ToastError(error.toString());
+    }
+  };
 
   const handleSelectAssetNumber = option => {
     setAssetNumber(option.INSTANCE_NUMBER);
@@ -433,6 +439,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <SelectBox
           value={assetGroup}
           label={t('Asset Group')}
+          Required={true}
           onSelect={handleAssetGroup}
           endPoint={'/workOrder/get_asset_group/'}
           responseKey={'GET_ASSET_GROUP'}
@@ -442,6 +449,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <SelectBox
           value={wipAccount}
           label={t('WIP Accounting Class')}
+          Required={true}
           onSelect={handleWIPAccount}
           endPoint={'/workOrder/wip_accounting/'}
           responseKey={'WIP_ACCOUNTING'}
@@ -523,6 +531,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <SelectBox
           value={workOrderType}
           label={t('Work Order Type')}
+          Required={true}
           onSelect={handleWorkOrderType}
           endPoint={'/workOrder/work_order_type/'}
           responseKey={'WORK_ORDER_TYPE'}

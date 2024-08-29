@@ -7,7 +7,11 @@ import SelectBox from '../../components/SelectBox';
 import Icon from 'react-native-vector-icons/AntDesign';
 import CommonButton from '../../components/CommonButton';
 import { fontScale, hp,wp } from '../../constants/Styles';
-import { getOrgId } from '../../StoreData/Storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError,ToastSuccess } from '../../utils/Utils';
 const SearchWorkReq = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const [status, setStatus] = useState('');
@@ -33,8 +37,36 @@ const SearchWorkReq = ({ navigation }) => {
   const GoToAddWorkReqPage = () => {
     navigation.navigate('Add Work Request');
   };
-  const GoToWorkReqResultPage = () => {
+  const GoToWorkReqResultPage = async() => {
     navigation.navigate('Work Request Result');
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    try {
+      const response = await axios.get(`${baseURL}/workReq/work_request_search/?P_ORGANIZATION_ID=${orgId}&P_REQUEST_STATUS=${status}&P_REQ_DEPT=${assignedDepartment}&P_ASSET_NUMBER=${assetNumber}&P_ASSET_TYPE=${assetType}&P_REQUEST_NUMBER=${reqNum}`,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+      setIsloading(false);
+      if(response.status === 200)
+      {
+
+      }
+      else{
+        ToastError('Error');
+
+      }
+    } 
+    catch(error){
+      setIsloading(false);
+      ToastError(error.toString());
+
+    }
   };
   const handleStatus = value => {
     setStatus(value);

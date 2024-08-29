@@ -21,10 +21,6 @@ import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 const WorkOrderAddMaterial = ({ navigation, route }) => {
-  console.log('From Operation Result Add Material',route)
-  // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || {};
-  // const fromDescription = route?.params?.data?.DESCRIPTION || {};
- // const entityId = 
   const { t, i18n } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1); 
   const [operation, setOperation] = useState('');
@@ -447,12 +443,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           label={t('Currency')}
           onChangeText={handleCurrency}
         />
-        {/* <TextInputField
-          value={itemCost}
-          label={t('Item Cost')}
-          onChangeText={handleItemCost}
-          keyboardType="number-pad"
-        /> */}
+        
         <SelectBox
           value={autoRequestMaterial}
           label={t('Auto Request Material')}
