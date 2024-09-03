@@ -444,7 +444,7 @@ const AddWorkReq = ({ navigation }) => {
           style={{
             flexDirection: 'row',
             marginBottom: 20,
-            justifyContent: 'space-between',
+            justifyContent: 'space-around',
             alignItems: 'center',
           }}>
 

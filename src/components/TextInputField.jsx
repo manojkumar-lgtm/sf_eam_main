@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useRef} from 'react';
 import { I18nManager, StyleSheet, View, } from 'react-native';
 import { Button, TextInput } from 'react-native-paper';
 import Colors from '../constants/Colors';
@@ -6,6 +6,7 @@ import { hp } from '../constants/Styles';
 
 const TextInputField = ({ label, Required = false, onChangeText, right, left, value, onContentSizeChange, secureTextEntry = false, textInputStyle, numberOfLines, multiline = false, editable, keyboardType }) => {
   // const [text, setText] = useState(value);
+ // const nextInputRef = useRef(null);
   //console.log('value',value)
   const onTextChange = (value) => {
     // setText(value)
@@ -30,6 +31,11 @@ const TextInputField = ({ label, Required = false, onChangeText, right, left, va
         secureTextEntry={secureTextEntry}
         onContentSizeChange={onContentSizeChange}
         keyboardType={keyboardType}
+        // ref ={nextInputRef}
+        // onSubmitEditing={() => {
+        //   if (nextInputRef.current) {
+        //     nextInputRef.current.focus();
+        //   }}}
       />
     </View>
   )

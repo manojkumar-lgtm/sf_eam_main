@@ -41,6 +41,7 @@ import Responsibility from './src/screen/responsibility/Responsibility';
 import AssetDetails from './src/screen/view_asset/ViewAssetsDetails';
 import DigitalSignature from './src/screen/add_operation/DigitalSignature';
 import SignatureModal from './src/screen/add_operation/SignatureModal';
+import sampleScreen from './src/screen/add_operation/sampleScreen';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -251,7 +252,10 @@ const App = () => {
           options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Completion"
           component={SignatureModal}></Stack.Screen>
-        
+         <Stack.Screen
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          name="sampleScreenss"
+          component={sampleScreen}></Stack.Screen>
         
       </Stack.Navigator>
     );

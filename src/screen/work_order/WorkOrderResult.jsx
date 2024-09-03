@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 const WorkOrderResult = ({ route }) => {
   const { t, i18n } = useTranslation();
   const WorkOrderDetails = route.params.data;
+  console.log('work order Details',WorkOrderDetails)
   const details = [
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
     // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },

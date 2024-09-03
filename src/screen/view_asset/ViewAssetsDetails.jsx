@@ -5,15 +5,17 @@ import { useTranslation } from 'react-i18next';
 import { fontScale } from '../../constants/Styles';
 
 const AssetDetails = ({ navigation, route }) => {
+  console.log('Summary Details', route)
   const { t, i18n } = useTranslation();
   const AssetDetails = JSON.parse(JSON.stringify(route.params.route.params.data));
 
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
+
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Asset Group Description')}</Text>
-          <Text style={styles.textValue}>{AssetDetails.AG_DESCRIPTION}</Text>
+          <Text style={styles.textValue}>{AssetDetails.ASSET_GROUP_DESC}</Text>
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('SERIAL_NUMBER')}</Text>
@@ -29,7 +31,7 @@ const AssetDetails = ({ navigation, route }) => {
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('CONCATENATED_SEGMENTS')}</Text>
-          <Text style={styles.textValue}>{AssetDetails.CONCATENATED_SEGMENTS}</Text>
+          <Text style={styles.textValue}>{AssetDetails.ASSET_NUMBER}</Text>
         </View>
       </View>
     </View>

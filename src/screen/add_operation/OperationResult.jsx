@@ -262,6 +262,9 @@ const OperationResult = ({ navigation, route }) => {
       ToastError(error.toString());
     }
   };
+  const sampleAttachment = ()=>{
+    navigation.navigate("sampleScreenss")
+  }
   const details = [
     { label: t('Work Order'), value: operationDetails.WORK_ORDER },
     { label: t('WO Description'), value: operationDetails.WO_DESC },
@@ -287,7 +290,7 @@ const OperationResult = ({ navigation, route }) => {
       </View>
     ))}
           <View style={{ flexDirection: 'row', gap: 10, Left: 0, top:1 }}>
-            <TouchableOpacity onPress={selectDoc}>
+            <TouchableOpacity onPress={sampleAttachment}>
               <SeparateAttachmentIcon />
             </TouchableOpacity>
             <View style={{ marginTop: hp(5.5) }}>
@@ -350,11 +353,7 @@ const OperationResult = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
 
-        <View
-        //  onPress={toggleModal}
-        // style={{ alignItems: 'center' }}
-        //   title="Close" 
-        >
+        <View>
           {clockInOutStatus === "CLOCK_IN" && (
             <TouchableOpacity onPress={() => handleClockInOut("CLOCK_IN")} style={{ alignItems: 'center' }}>
               <Icon name="clock" size={30} color={Colors.BlueLagoon} />
@@ -364,10 +363,8 @@ const OperationResult = ({ navigation, route }) => {
                   fontSize: fontScale(14),
                   textAlign: 'center',
                 }}>
-
                 {t('Clock-In')}
               </Text></TouchableOpacity>)}
-
           {clockInOutStatus === "CLOCK_OUT/HOLD" && (
             <View style={{ flexDirection: 'row', }} >
               <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleClockInOut("CLOCK_OUT")}>
@@ -375,26 +372,20 @@ const OperationResult = ({ navigation, route }) => {
                 <Text
                   style={{
                     color: 'black',
-                    fontSize: fontScale(14)
-                    ,
+                    fontSize: fontScale(14),
                     textAlign: 'center',
                   }}>
-
-
                   {t('Clock-Out')}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ alignItems: 'center', marginLeft: wp(2) }} onPress={() => handleClockInOut("HOLD")}>
+              <TouchableOpacity style={{ alignItems: 'center',marginLeft: wp(3) }} onPress={() => handleClockInOut("HOLD")}>
                 <Icon name="controller-paus" size={30} color={Colors.BlueLagoon} />
                 <Text
                   style={{
                     color: 'black',
-                    fontSize: fontScale(14)
-                    ,
+                    fontSize: fontScale(14),
                     textAlign: 'center',
                   }}>
-
-
                   {t('Hold')}
                 </Text>
               </TouchableOpacity>
@@ -402,13 +393,12 @@ const OperationResult = ({ navigation, route }) => {
           )}
           {clockInOutStatus === "RESUME" && (
             <View style={{ flexDirection: 'row' }} >
-              <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleClockInOut("CLOCK_OUT")}>
+              <TouchableOpacity style={{ alignItems: 'center',marginRight: wp(2) }} onPress={() => handleClockInOut("CLOCK_OUT")}>
                 <Icon name="clock" size={30} color={Colors.BlueLagoon} />
                 <Text
                   style={{
                     color: 'black',
-                    fontSize: fontScale(14)
-                    ,
+                    fontSize: fontScale(14),
                     textAlign: 'center',
                   }}>
                   {t('Clock-Out')}
@@ -419,8 +409,7 @@ const OperationResult = ({ navigation, route }) => {
                 <Text
                   style={{
                     color: 'black',
-                    fontSize: fontScale(14)
-                    ,
+                    fontSize: fontScale(14),
                     textAlign: 'center',
                   }}>
                   {t('Resume')}
