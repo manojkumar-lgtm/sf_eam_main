@@ -184,7 +184,7 @@ const Menu = ({ navigation }) => {
           <Text
             variant="bodyMedium"
             style={{
-              marginTop: 10,
+              marginTop: hp(2),
               textAlign: 'center',
               fontSize: fontScale(14),
               color: '#000000',

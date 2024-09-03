@@ -15,8 +15,12 @@ const parseResponse = (response) => {
   });
 };
 const ViewAssetResult = ({ navigation, route }) => {
-  const parsedData = parseResponse({ data: route.params.Data});
-  console.log('parsed Data View Assets',parsedData)
+ 
+  console.log('route from bottom',JSON.stringify(route))
+  const parsedData = parseResponse({ data: route.params.route.params.Data});
+
+  console.log('parsed Data View Assets',parsedData[0])
+  const assetResult = parsedData[0]
   const { t, i18n } = useTranslation();
   const [highlight, isHighLight] = useState(false)
   useEffect(() => {
@@ -39,33 +43,34 @@ const ViewAssetResult = ({ navigation, route }) => {
   const handleShowAssetDetails = (data) => {
     navigation.navigate('ViewAssetBottomSheet', { data })
   }
+  const results = [
+    { title: 'Asset Description', key: 'ASSET_DESC' },
+    { title: 'Asset Group', key: 'ASSET_GROUP' },
+    { title: 'Asset Group Description', key: 'ASSET_GROUP_DESC' },
+    { title: 'Asset Number', key: 'ASSET_NUMBER' },
+    { title: 'Inventory Item ID', key: 'INVENTORY_ITEM_ID' },
+    { title: 'Last Valid Organization ID', key: 'LAST_VLD_ORGANIZATION_ID' },
+    { title: 'Linear Asset', key: 'LINEAR_ASSET' },
+    { title: 'Maintainable Flag', key: 'MAINTAINABLE_FLAG' },
+    { title: 'Maintainable Flag Display', key: 'MAINTAINABLE_FLAG_DISPLAY' },
+    { title: 'Network Asset Flag Display', key: 'NETWORK_ASSET_FLAG_DISPLAY' },
+    { title: 'Parent Asset Group', key: 'PARENT_ASSET_GROUP' },
+    { title: 'Parent Instance Number', key: 'PARENT_INSTANCE_NUMBER' },
+    { title: 'Serial Number', key: 'SERIAL_NUMBER' },
+    { title: 'WIP Accounting Class Code', key: 'WIP_ACCOUNTING_CLASS_CODE' }
+];
   return (
-    <ScrollView>
-      <View style={styles.container}>
-        {parsedData.map((item, index) => (
-          <TouchableOpacity
-            style={styles.cardContainer} key={index} onPress={() => handleShowAssetDetails(item)}>
-            <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Asset Number')}:</Text>
-              <Text style={styles.textValue}>{item.CONCATENATED_SEGMENTS}</Text>
-            </View>
-
-            <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Serial Number')}:</Text>
-              <Text style={styles.textValue}>{item.SERIAL_NUMBER}</Text>
-            </View>
-
-            <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Asset Group Description')}:</Text>
-              <Text style={styles.textValue}>{item.AG_DESCRIPTION}</Text>
-            </View>
-            <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Equipment Serial Number')}:</Text>
-              <Text style={styles.textValue}>{item.SERIAL_NUMBER}</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-
+    <ScrollView style={styles.container}>
+          <View
+            style={styles.cardContainer}>
+               {results.map(({title, key}) => (
+                <View key={key} style={styles.textContainer}>
+                    <Text style={styles.textTitle}>{t(title)}:</Text>
+                    <Text style={styles.textValue}>
+                        { assetResult[key]}
+                    </Text>
+                </View>
+            ))}
       </View>
     </ScrollView>
   )

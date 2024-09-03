@@ -72,7 +72,7 @@ const ViewAssets = ({ navigation }) => {
           ToastError("No data found");
         }
         else {
-          navigation.navigate('Asset Result', { Data });
+          navigation.navigate('ViewAssetBottomSheet', { Data });
         }
       }
     }

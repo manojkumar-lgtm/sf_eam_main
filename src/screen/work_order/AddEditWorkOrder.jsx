@@ -586,7 +586,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           style={{
             flexDirection: 'row',
             marginBottom: 20,
-            justifyContent: 'space-between',
+            justifyContent: 'space-around',
             alignItems: 'center',
           }}>
           <CommonButton onPress={HandleCreateWorkOrder} label={t('Create')} btnField="isNotCancelBtn" />

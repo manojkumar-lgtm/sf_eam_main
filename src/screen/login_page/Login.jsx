@@ -31,8 +31,9 @@ const LoginPage = ({navigation}) => {
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
-    const baseURL = await AsyncStorage.getItem('instance_url');
+   const baseURL = await AsyncStorage.getItem('instance_url');
     navigation.navigate('Instance',{baseURL});
+   // navigation.navigate('sampleScreenss')
   };
 
   useEffect(() => {

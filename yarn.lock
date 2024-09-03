@@ -4776,6 +4776,11 @@ react-native-asset@^2.1.1:
     sha1-file "^1.0.4"
     xcode "^2.0.0"
 
+react-native-base64@^0.2.1:
+  version "0.2.1"
+  resolved "https://registry.npmjs.org/react-native-base64/-/react-native-base64-0.2.1.tgz"
+  integrity sha512-eHgt/MA8y5ZF0aHfZ1aTPcIkDWxza9AaEk4GcpIX+ZYfZ04RcaNahO+527KR7J44/mD3efYfM23O2C1N44ByWA==
+
 react-native-document-picker@^9.3.0:
   version "9.3.0"
   resolved "https://registry.npmjs.org/react-native-document-picker/-/react-native-document-picker-9.3.0.tgz"

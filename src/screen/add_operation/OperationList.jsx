@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity,ScrollView} from 'react-native';
 import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import axios from 'axios';
 import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
+
 
 const parseResponse = (response) => {
 //  console.log("PARSE RESPONSE ===> ", response);
@@ -114,7 +115,7 @@ const OperationList = ({ navigation, route }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <CustomProgressBar visible={loading} />
       { operationData.map((item, index) => (
       <TouchableOpacity
@@ -158,7 +159,7 @@ const OperationList = ({ navigation, route }) => {
           <Text style={{ color: 'black', fontSize: fontScale(14), textAlign: 'center' }}>{t('Search')}</Text>
         </TouchableOpacity>
       </View> */}
-    </View>
+    </ScrollView>
   );
 };
 

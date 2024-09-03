@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
@@ -92,6 +92,7 @@ const Responsibility = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
+        <ScrollView showsVerticalScrollIndicator={false}>
       {parsedData.map((item, index) => (
         <View style={styles.cardContainer} key={index}>
           <View style={{ flexDirection: 'row' }}>
@@ -128,6 +129,8 @@ const Responsibility = ({ navigation, route }) => {
 
         </View>
       ))}
+      </ScrollView>
+
     </View>
   );
 };
