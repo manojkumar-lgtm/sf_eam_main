@@ -1,3 +1,4 @@
+
 import {
   View,
   Text,
@@ -397,7 +398,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#ccc',
     fontWeight: 'bold',
-    color: '#000000',
     fontFamily: 'Mulish-SemiBold',
   },
   outlineStyle: {
