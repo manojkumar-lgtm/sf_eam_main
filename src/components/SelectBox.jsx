@@ -40,7 +40,7 @@ const SelectBox = ({
     const shouldFetchOptions = !OrgId || textValue;
 
     if (shouldFetchOptions) {
-        setClicked(prevState => !prevState);
+        setClicked(prevState => !prevState);   
         if (!clicked) {
             fetchLOVOptions(responseKey, OrgId, textValue);
         }
@@ -333,7 +333,7 @@ const SelectBox = ({
   }
 
   return (
-    <ScrollView keyboardShouldPersistTaps='handled'>
+    // <ScrollView keyboardShouldPersistTaps='handled'>
     <View>
       <CustomProgressBar visible={loading}/>
       <TextInput
@@ -369,16 +369,17 @@ const SelectBox = ({
         }
       />
       {clicked && (
-        <View style={styles.dropdown}>
+        <View style={styles.dropdown}>         
           <FlatList
             keyExtractor={(item, index) => 'key' + index}
             data={listData}
             renderItem={renderItem}
+            nestedScrollEnabled={true}
           />
         </View>
       )}
     </View>
-    </ScrollView>
+    // </ScrollView>
   );
 };
 
@@ -390,7 +391,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     marginTop: 5,
     maxHeight: hp(22),
-  },
+  }, 
   item: {
     padding: wp(3),
     borderBottomWidth: 1,

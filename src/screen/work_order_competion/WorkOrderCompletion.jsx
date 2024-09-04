@@ -27,6 +27,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
   const [orgId, setOrgId] = useState('');
   const [fromWorkOrders, setFromWorkOrders] = useState('');
   const [entityId,setEntityId]= useState('');
+  const[isDropdownOpen, setIsDropdownOpen] = useState(false);
  // const orgId = route.params.data.ORGANIZATION_ID;
   //const entityId = route.params.data.WIP_ENTITY_ID;
 
@@ -86,6 +87,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
     setActualEndDateTime(date);
   };
   const handleContextValue = (option) => {
+    setIsDropdownOpen(false);
     setContextValue(option.PRC_CONTEXT_CODE);
   };
   const handleSatisfactionComments = (value) => {
@@ -144,7 +146,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <View>
+      <View scrollEnabled={!isDropdownOpen}>
       <DateAndTime
         label={t("Actual Start Date and Time")}
         Required ={'Required'}
@@ -171,7 +173,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
         endPoint={'/woCompleted/list_of_context_value/'}
         responseKey={'LIST_OF_CONTEXT_VALUE'}
         OrgId={"?P_CONTEXT_CODE="}
-      // isRequired="Required"
+        onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
       />
       <TextInputField
         value={satisfactionComments}

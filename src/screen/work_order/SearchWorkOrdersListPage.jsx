@@ -5,7 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/Foundation';
@@ -23,13 +23,16 @@ const parseResponse = (response,key) => {
 };
 
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
+  const [processedStartDate, setProcessedStartDate] = useState("");
+  const [processedCompletionDate,setProcessedCompletionDate] = useState("")
+  const [processedData, setProcessedData] = useState([])
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
   const {OutPutKey} = route.params;
   const fromMenu = route.params.from;
   const parsedData = parseResponse({ data: route.params.data },OutPutKey);
   const { t, i18n } = useTranslation();
-
+  console.log('parsed Data Work Orders',parsedData[0])
   const goToWorkOrderDetails = async (data) => {
     if(fromMenu === "WORK_ORDER") {
       navigation.navigate('Work Order Details', { data });
@@ -60,6 +63,14 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
    navigation.navigate('Create Work Order',{data});
    // console.log('data',{parsedData})
   };
+  
+  
+  const formatDate = (dateString) => {
+    const dateObject = new Date(dateString);
+    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+  };
+
+ 
 
   return (
     <View style={{ flex: 1 }}>
@@ -83,6 +94,17 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                   {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
                 </Text>
               </View>
+              {!fromWorkOrder && (
+                <View>
+              <View style={[styles.textContainer, { marginTop: 15 }]}>
+                <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
+                <Text style={styles.textValue}>  {formatDate(item.START_DATE)} </Text>
+              </View>
+              <View style={[styles.textContainer, { marginTop: 15 }]}>
+                <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
+                <Text style={styles.textValue}>  {formatDate(item.COMPLETION_DATE)} </Text>
+              </View>
+              </View>)}
               {/* <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Created By User')}:</Text>
                 <Text style={styles.textValue}>  {""}</Text>

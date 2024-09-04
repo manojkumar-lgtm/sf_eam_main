@@ -63,6 +63,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [singleFile, setSingleFile] = useState([]);
   const [getVisible, setVisible] = useState(false);
   const [requestDetails, setRequestDetails] = useState('')
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
 
   useEffect(() => {
@@ -84,30 +85,29 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         setUserId('');
       }
     };
-
     const { RequestDetails } = route.params
     if (RequestDetails) {
       setRequestDetails(RequestDetails)
-      setAssetNumber(RequestDetails.ASSET_NUMBER);      
+      setAssetNumber(RequestDetails.ASSET_NUMBER);
       setDescription(RequestDetails.DESCRIPTION);
       setDepartment(RequestDetails.DEPARTMENT_CODE);
       setStartDate(RequestDetails.REPORTED_DATE);
       setCompletionDate(RequestDetails.EXP_RESOLUTION_DATE);
       setRequestNum(RequestDetails.REQUEST_NUMBER);
-      setAssetGroup(RequestDetails.ASSET_GROUP);    
-      getAssetNumber(); 
+      setAssetGroup(RequestDetails.ASSET_GROUP);
+      getAssetNumber();
     }
     getOrgID();
     getUserID();
 
-  }, [orgId,userId]);
+  }, [orgId, userId]);
 
   const getAssetNumber = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    
+
     try {
       const response = await axios.get(`${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${requestDetails.ORGANIZATION_ID}&P_ASSET_NUMBER=${requestDetails.ASSET_NUMBER}`,
         {
@@ -149,8 +149,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       ToastError(error.toString());
     }
   };
-
   const handleSelectAssetNumber = option => {
+    setIsDropdownOpen(false);
     setAssetNumber(option.INSTANCE_NUMBER);
     setDescription(option.DESCRIPTIVE_TEXT);
     setAssetGroup(option.ASSET_GROUP);
@@ -161,53 +161,61 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     setDepartmentDescription(option.DESCRIPTION);
 
   };
-
   const handleDescription = description => {
     setDescription(description);
   }
-
   const handleAssetGroup = option => {
+    setIsDropdownOpen(false);
     setAssetGroup(option.SEGMENT1);
     setAssetGroupID(option.INVENTORY_ITEM_ID);
   };
 
   const handleWIPAccount = option => {
+    setIsDropdownOpen(false);
     setWIPAccount(option.CLASS_CODE);
   };
 
   const handleDepartment = option => {
+    setIsDropdownOpen(false);
     setDepartment(option.DEPARTMENT_CODE);
     setDepartmentID(option.DEPARTMENT_ID);
   };
 
   const handleReqNum = option => {
+    setIsDropdownOpen(false);
     setRequestNum(option.WORK_REQUEST_NUMBER);
   };
 
   const handleAssetActivity = option => {
+    setIsDropdownOpen(false);
     setAssetActivity(option.SEGMENT1);
     setAssetActivityID(option.INVENTORY_ITEM_ID);
   };
 
   const handleFirm = option => {
+    setIsDropdownOpen(false);
     setFirm(option.MEANING);
   };
 
   const handleStatus = option => {
+    setIsDropdownOpen(false);
     setStatus(option.MEANING);
     setStatusID(option.LOOKUP_CODE);
   };
 
   const handleWorkOrderType = option => {
+    setIsDropdownOpen(false);
     setWorkOrderType(option.MEANING);
     setWorkOrderTypeID(option.LOOKUP_CODE);
   };
 
   const handleShutdownType = option => {
+    setIsDropdownOpen(false);
     setShutdownType(option.MEANING);
   };
 
   const handlePriority = option => {
+    setIsDropdownOpen(false);
     setPriority(option.MEANING);
     setPriorityID(option.LOOKUP_CODE);
   };
@@ -220,13 +228,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   }
 
   const handleStartDate = StartDate => {
-
-    // const date = new Date(fromRequestDetails.REPORTED_DATE);
-    // const day = String(date.getDate()).padStart(2, '0');
-    // const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
-    // const year = date.getFullYear();
-    // const formattedDate = `${day}-${month}-${year}`;
-    // let reportDate = formattedDate ? formattedDate : StartDate;
     setStartDate(StartDate);
   };
 
@@ -379,9 +380,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
 
     })
 
-  }
-
-
+  };
 
   const selectDoc = async () => {
     setIsloading(true);
@@ -409,13 +408,10 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-
-      <ScrollView style={{
-        marginBottom: hp(6),
-      }}
+      <ScrollView style={{ marginBottom: hp(6) }}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!isDropdownOpen}
       >
-
         <SelectBox
           value={assetNumber}
           label={t('Asset Number')}
@@ -423,6 +419,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={description}
@@ -444,7 +441,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/get_asset_group/'}
           responseKey={'GET_ASSET_GROUP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
-
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={wipAccount}
@@ -454,7 +451,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/wip_accounting/'}
           responseKey={'WIP_ACCOUNTING'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WIP_ACCOUNTING=`}
-        // isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={department}
@@ -463,7 +460,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={departmentDescription}
@@ -474,26 +471,21 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           textInputStyle={{
             height: height,
           }}
-          onContentSizeChange={(event) => {
-            setHeight(event.nativeEvent.contentSize.height);
-          }}
+          onContentSizeChange={(event) => { setHeight(event.nativeEvent.contentSize.height); }}
         />
         <DateAndTime
           label={t('Scheduled Start Date')}
           onSelect={handleStartDate}
         />
-
         <DateAndTime
           label={t('Scheduled Completion Date')}
           onSelect={handleCompletionDate}
         />
-
         <TextInputField
           value={duration}
           label={t('Duration')}
           onChangeText={handleDuration}
         />
-
         <SelectBox
           value={requestNum}
           label={t('Request Number')}
@@ -501,6 +493,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/get_request_number/'}
           responseKey={'GET_REQUEST_NUMBER'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WORK_REQ_NUM=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={assetActivity}
@@ -509,6 +502,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           endPoint={'/workOrder/get_asset_activity/'}
           responseKey={'GET_ASSET_ACTIVITY'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={firm}
@@ -516,17 +510,15 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onSelect={handleFirm}
           endPoint={'/workOrder/list_of_firm/'}
           responseKey={'LIST_OF_FIRM'}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-
-
-
         <SelectBox
           value={status}
           label={t('Status')}
           onSelect={handleStatus}
           endPoint={'/workReq/list_of_status/'}
           responseKey={'LIST_OF_STATUS'}
-
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={workOrderType}
@@ -535,7 +527,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onSelect={handleWorkOrderType}
           endPoint={'/workOrder/work_order_type/'}
           responseKey={'WORK_ORDER_TYPE'}
-
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={shutdownType}
@@ -543,22 +535,17 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onSelect={handleShutdownType}
           endPoint={'/workOrder/shutdown_type/'}
           responseKey={'SHUTDOWN_TYPE'}
-        // isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-
         <SelectBox
           value={priority}
           label={t('Priority')}
           onSelect={handlePriority}
           endPoint={'/workReq/list_of_priority/'}
           responseKey={'LIST_OF_PRIORITY'}
-        // OrgId={'?P_MEANING='}
-        // isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-
         <View style={{ flexDirection: 'row', gap: 10 }}>
-
-
           <TouchableOpacity onPress={selectDoc}>
             <View
               style={styles.attachmentContainer}>
@@ -585,7 +572,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <View
           style={{
             flexDirection: 'row',
-            marginBottom: 20,
+            marginBottom: hp(2),
             justifyContent: 'space-around',
             alignItems: 'center',
           }}>
@@ -593,13 +580,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
         </View>
       </ScrollView>
-
-
-
-
-
-
-
 
       {/* <View style={styles.bottomView}>
         {currentPage > 1 && (

@@ -20,6 +20,7 @@ import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
+
 const OperationResult = ({ navigation, route }) => {
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
@@ -96,10 +97,8 @@ const OperationResult = ({ navigation, route }) => {
   const handleClockIn = async () => {
     setIsloading(true);
     const detailOperation = route.params.data;
-   
     if (detailOperation) {
-      setOperationDetails(detailOperation);
-     
+      setOperationDetails(detailOperation);   
     }
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -219,48 +218,10 @@ const OperationResult = ({ navigation, route }) => {
   const handleOperationDetails = () => {
     // navigation.navigate('Operation Result');
   };
-  const handleCompletion = async () => {
+  const handleModalSignature = async () => {
+    setIsloading(true)
     navigation.navigate("Operation Completion", { operationDetails })
-    //   console.log(operationDetails)
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    const payload = {
-        "XX_COMPLET_OPRACTION_Input": {
-          "InputParameters": {
-            "p_user_id": userId,
-            "P_wip_entity_id": operationDetails.WIP_ENTITY_ID,
-            "p_organization_id": orgId,
-            "P_SEQ_NUM": operationDetails.RESOURCE_SEQ_NUM,
-            "P_DEPARTMENT_ID": operationDetails.DEPARTMENT_ID,
-            "p_actual_start_date": startDate,
-            "p_actual_end_date": completionDate,
-            "p_actual_duration": operationDetails.DURATION_HOURS
-          }
-        }
-    }
-    try {
-      const response = await axios.post(`${baseURL}/woOpraction/xx_complet_opraction/`,
-        payload, {
-        headers: {
-          'Authorization': authHeader,
-          'Content-Type': 'application/json'
-        },
-
-      });
-      setIsloading(false);
-      const { X_RETURN_STATUS } = response.data.OutputParameters;
-      if (response.status === 200 && "S" === X_RETURN_STATUS) { ToastSuccess("Description is Updated"); }
-      else {
-        ToastError("Error");
-      }
-      console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
-
-    } catch (error) {
-      setIsloading(false);
-      ToastError(error.toString());
-    }
+    setIsloading(false)
   };
   const sampleAttachment = ()=>{
     navigation.navigate("sampleScreenss")
@@ -289,6 +250,9 @@ const OperationResult = ({ navigation, route }) => {
         <Text style={styles.textValue}>{item.value}</Text>
       </View>
     ))}
+    <TouchableOpacity style ={{bottom:hp(20),alignSelf:'flex-end'}}>
+     <SeparateEditIcon/>
+     </TouchableOpacity>
           <View style={{ flexDirection: 'row', gap: 10, Left: 0, top:1 }}>
             <TouchableOpacity onPress={sampleAttachment}>
               <SeparateAttachmentIcon />
@@ -419,7 +383,7 @@ const OperationResult = ({ navigation, route }) => {
           )}
         </View>
 
-        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleCompletion}>
+        <TouchableOpacity style={{ alignItems: 'center' }} onPress={handleModalSignature}>
           <Icon name="layers" size={30} color={Colors.BlueLagoon} />
           <Text
             style={{

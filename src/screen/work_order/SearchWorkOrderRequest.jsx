@@ -11,10 +11,11 @@ import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
+import { hp } from '../../constants/Styles'
 
 
-const SearchWorkOrderRequest = ({ navigation,route }) => {
-  console.log('Search Request route*****',route);
+const SearchWorkOrderRequest = ({ navigation, route }) => {
+  console.log('Search Request route*****', route);
   const navigatedFrom = route.params;
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
@@ -26,6 +27,7 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
   const [dateTo, setDateTo] = useState('');
   const [requestNumber, setRequestNumber] = useState('');
   const [orgId, setOrgId] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -41,17 +43,20 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
   }, []);
 
   const handleAssetType = (option) => {
+    setIsDropdownOpen(false);
     console.log("ASSET TYPE ===>", option);
     setAssetType(option.MEANING);
   };
   const handleSelectDepartment = (option) => {
+    setIsDropdownOpen(false);
     setDepartment(option.DEPARTMENT_CODE);
   };
   const handleAssetGroup = (option) => {
+    setIsDropdownOpen(false);
     setAssetGroup(option.SEGMENT1);
   };
   const handleAssetNumber = (option) => {
-    console.log('option', option)
+    setIsDropdownOpen(false);
     setAssetNumber(option.INSTANCE_NUMBER);
   };
   const handleDateFrom = date => {
@@ -71,7 +76,7 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('search wo request',`${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`)
+    console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`)
     try {
       const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
       console.log("WEBSERVICE URL ===> ", webserviceURL);
@@ -88,12 +93,11 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
       const { WORK_REQUEST_SEARCH_WO } = response.data.OutputParameters;
       console.log('request search**', WORK_REQUEST_SEARCH_WO)
       if (response.status === 200) {
-        if (WORK_REQUEST_SEARCH_WO === null)  
-        {
+        if (WORK_REQUEST_SEARCH_WO === null) {
           ToastError("No data found");
         }
         else {
-          navigation.navigate('Request', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_REQUEST_SEARCH_WO" });  
+          navigation.navigate('Request', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_REQUEST_SEARCH_WO" });
         }
       }
       else {
@@ -112,15 +116,15 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <View>
+      <View scrollEnabled={!isDropdownOpen}>
         <SelectBox
           label={t('Asset Type')}
           value={assetType}
           onSelect={handleAssetType}
           endPoint={"/workReq/asset_type/"}
           responseKey={"ASSET_TYPE"}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-
         <SelectBox
           value={department}
           label={t('Department')}
@@ -128,6 +132,7 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
           endPoint={"/workReq/assigned_dep/"}
           responseKey={"ASSIGNED_DEP"}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={assetGroup}
@@ -136,16 +141,8 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
           endPoint={"/workOrder/get_asset_group/"}
           responseKey={"GET_ASSET_GROUP"}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_GROUP=`}
-        //isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-        {/* <SelectBox
-        value={assetNumber}
-        label={t("Asset Number")}
-        onSelect={handleAssetNumber}
-        endPoint={"/workReq/asset_number/"}
-        responseKey={"ASSET_NUMBER"}
-        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
-      /> */}
         <SelectBox
           value={assetNumber}
           label={t('Asset Number')}
@@ -153,24 +150,22 @@ const SearchWorkOrderRequest = ({ navigation,route }) => {
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-
         <DateAndTime
           label={t("Reported Date From")}
           onSelect={handleDateFrom}
         />
-
         <DateAndTime
           label={t("To")}
           onSelect={handleDateTo}
         />
-
         <TextInputField
           value={requestNumber}
           label={t("Request Number")}
           onChangeText={handleRequestNumber}
         />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: 20 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: hp(3) }}>
           <CommonButton label={t('Search')} btnField="isNotCancelBtn" onPress={getWorkOrderResults} />
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
         </View>

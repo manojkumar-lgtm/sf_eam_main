@@ -252,10 +252,10 @@ const App = () => {
           options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Completion"
           component={SignatureModal}></Stack.Screen>
-         <Stack.Screen
+         {/* <Stack.Screen
           options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="sampleScreenss"
-          component={sampleScreen}></Stack.Screen>
+          component={sampleScreen}></Stack.Screen> */}
         
       </Stack.Navigator>
     );
