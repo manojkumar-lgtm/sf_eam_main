@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#ccc',
     fontWeight: 'bold',
-    color: '#000000',
+    color: '#6D6D6D',
     fontFamily: 'Mulish-SemiBold',
   },
   outlineStyle: {
