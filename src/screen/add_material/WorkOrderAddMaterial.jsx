@@ -47,6 +47,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [entityId ,setEntityId]= useState('');
+  const[isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -54,7 +55,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
       else { setOrgId(''); }
     };
@@ -64,11 +65,8 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
      {
       setOperation(fromOperationResult.OPERATION_NUMBER)
       setOperationDescription(fromOperationResult.OP_DESC);
-      setEntityId(fromOperationResult.WIP_ENTITY_ID);
-      
+      setEntityId(fromOperationResult.WIP_ENTITY_ID);     
      }
-
-
     getOrgID();
   }, []);
 
@@ -79,12 +77,14 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     setOperation(value);
   };
   const handleItemType = (option) => {
+    setIsDropdownOpen(false);
     setItemType(option.MEANING);
   };
   const handleLineType = (value) => {
     setLineType(value);
   };
   const handleItem = (option) => {
+    setIsDropdownOpen(false);
     setItem(option.SEGMENT1);
     setItemId(option.INVENTORY_ITEM_ID);
   };
@@ -104,9 +104,11 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     setOperationDescription(value);
   };
   const handleSubinventory = (option) => {
+    setIsDropdownOpen(false);
     setSubinventory(option.SECONDARY_INVENTORY_NAME);
   };
   const handleLocator = (option) => {
+    setIsDropdownOpen(false);
     setLocator(option);
     setLocatorId(option);
   };
@@ -129,6 +131,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     setItemCost(value);
   };
   const handleAutoRequestMaterial = (option) => {
+    setIsDropdownOpen(false);
     setAutoRequestMaterial(option);
   };
   const handleComment = (value) => {
@@ -346,6 +349,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       <ScrollView
       style ={{ marginBottom: hp(6)}}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!isDropdownOpen}
       >
         <TextInputField
           value={operation}
@@ -359,6 +363,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           onSelect={handleItemType}
           endPoint={'/woMaterial/list_of_item_type/'}
           responseKey={'LIST_OF_ITEM_TYPE'}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={lineType}
@@ -372,6 +377,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           endPoint={'/woMaterial/list_of_item/'}
           responseKey={'LIST_OF_ITEM'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={itemDescription}
@@ -406,6 +412,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           endPoint={'/woMaterial/list_of_subinventory/'}
           responseKey={'LIST_OF_SUBINVENTORY'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINVENTORY_NAME=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={locator}
@@ -414,6 +421,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           endPoint={'/woMaterial/list_of_locator/'}
           responseKey={'LIST_OF_LOCATOR'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINV_CODE=&P_LOCATOR_NAME=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={onHand}
@@ -451,6 +459,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           endPoint={'/woMaterial/list_auto_request_mtl/'}
           responseKey={'LIST_AUTO_REQUEST_MTL'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={comment}

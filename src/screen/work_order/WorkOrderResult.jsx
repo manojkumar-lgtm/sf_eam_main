@@ -1,13 +1,19 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import React,{useEffect,useState,useCallback,useRef} from 'react'
 import Colors from '../../constants/Colors'
 import { fontScale } from '../../constants/Styles'
 import { useTranslation } from 'react-i18next'
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError,ToastSuccess } from '../../utils/Utils';
+
 
 const WorkOrderResult = ({ route }) => {
   const { t, i18n } = useTranslation();
-  const WorkOrderDetails = route.params.data;
-  console.log('work order Details',WorkOrderDetails)
+  const [loading, setIsloading] = useState(false);
+  const [assetResult,setAssetResult ] = useState('');
   const details = [
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
     // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
@@ -18,33 +24,89 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Status', key: 'STATUS' },
     { title: 'Work Order Type', key: 'WORK_ORDER_TYPE' },
     { title: 'Priority', key: 'PRIORITY' },
-    // { title: 'Work Request', key: '' },
-
-
   ];
+   useEffect(()=>{
+    // const getOrgID = async () => {
+    //   const orgIDData = await getOrgId();
+    //   if (orgIDData) {
+    //     const orgIDString = JSON.parse(orgIDData.orgID);
+    //     const orgID = orgIDString.map(org => org.ORG_ID);
+    //     setOrgId(orgID[0]);
+    //   }
+    //   else { setOrgId(''); }
+    // };
+  
+  const workOrderDetails = route.params.data;
+  if(workOrderDetails)
+  {
+    setAssetResult(workOrderDetails)
+  }
+  getWorkOrders(workOrderDetails.ASSET_NUMBER,workOrderDetails.LAST_VLD_ORGANIZATION_ID)
+ // getOrgID();
+},[])
 
-  // console.log("Details ===> ", WorkOrderDetails);
+const getWorkOrders = async (assetNumber,orgId) => {
+  console.log('assetNumber',orgId,assetNumber)
+  setIsloading(true);
+  const baseURL = await AsyncStorage.getItem('instance_url');
+  const credentials = await getUserCredentials();
+  const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+ console.log('url',`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
+  try {
+    const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetResult.ASSET_NUMBER}`,
+      {
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+      setIsloading(false);
+     
+ 
+      console.log('search**',response.data)
+          // if(response.status === 200 ){
+          //   if()
+          //     {
+               
+          //     }
+          //     else{
+             
+          //     } 
+          // }
+          // else {
+            
+          // }
+             
+  }
+  catch (error) {
+    setIsloading(false);
+    ToastError(error.toString());
+  }
+};
+  
 
   const formatDateTime = date => {
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
 
-  const startDate = formatDateTime(WorkOrderDetails.START_DATE);
-  const completionDate = formatDateTime(WorkOrderDetails.COMPLETION_DATE);
+  const startDate = formatDateTime(assetResult.START_DATE);
+  const completionDate = formatDateTime(assetResult.COMPLETION_DATE);
 
   return (
     <View style={styles.container}>
+       <CustomProgressBar visible={loading} />
       {details.map(({ title, key }) => (
         <View key={key} style={styles.textContainer}>
           <Text style={styles.textTitle}>{t(title)}</Text>
-          <Text style={styles.textValue}>{WorkOrderDetails[key]}</Text>
+          <Text style={styles.textValue}>{assetResult[key]}</Text>
         </View>
       ))}
 
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Duration')}</Text>
-        <Text style={styles.textValue}>{parseFloat(WorkOrderDetails.DURATION_IN_HOURS).toFixed(3)}</Text>
+        <Text style={styles.textValue}>{parseFloat(assetResult.DURATION_IN_HOURS).toFixed(3)}</Text>
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Schedule Start Date')}</Text>
@@ -56,7 +118,7 @@ const WorkOrderResult = ({ route }) => {
       </View>
       {/*<View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Asset Number')}</Text>
-        <Text style={styles.textValue}>{WorkOrderDetails.ASSET_NUMBER}</Text>
+        <Text style={styles.textValue}>{assetResult.ASSET_NUMBER}</Text>
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Department')}</Text>

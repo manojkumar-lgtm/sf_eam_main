@@ -25,7 +25,7 @@ const parseResponse = (response) => {
 const ViewAssetBottomSheet = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data});
 
-  console.log('route bottom tab',route,parsedData[0])
+//  console.log('route bottom tab',route,parsedData[0])
   const Tab = createBottomTabNavigator();
 
   const HeaderRight = () => {

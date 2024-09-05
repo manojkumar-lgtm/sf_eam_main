@@ -9,7 +9,7 @@ import { hp, wp } from '../../../constants/Styles';
 const RequestDetails = ({ navigation, route }) => {   //{route}
   const { t, i18n } = useTranslation();
   const RequestDetails = route.params.data;
-  console.log('request Details',RequestDetails)
+  console.log('request Details', RequestDetails)
   const goToCreateWorkOrder = () => {
     navigation.navigate('Create Work Order', { RequestDetails });
   };
@@ -28,19 +28,19 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
-  
+
   const startDate = formatDateTime(RequestDetails.REPORTED_DATE);
   const completionDate = formatDateTime(RequestDetails.EXP_RESOLUTION_DATE);
 
   return (
     <View style={styles.container}>
-      {requestDetails.map(({title, key}) => (
+      {requestDetails.map(({ title, key }) => (
         <View key={key} style={styles.textContainer}>
           <Text style={styles.textTitle}>{t(title)}</Text>
           <Text style={styles.textValue}>{RequestDetails[key]}</Text>
         </View>
       ))}
-       <View style={styles.textContainer}>
+      <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Expected Start Date')}</Text>
         <Text style={styles.textValue}>{startDate}</Text>
       </View>

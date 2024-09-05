@@ -23,13 +23,9 @@ const SearchWorkOrder = ({ navigation, route }) => {
   const [status, setStatus] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-
   const [orgId, setOrgId] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigatedFrom = route.params;
-  console.log('route work search',route)
-  // useEffect(() => {
-  //   setFromWorkOrder(route.params === "FROM_WORK_ORDER");
-  // }, []);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -37,7 +33,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
       if (orgIDData) {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
-        setOrgId(orgID);
+        setOrgId(orgID[0]);
       }
       else { setOrgId(''); }
     };
@@ -49,14 +45,17 @@ const SearchWorkOrder = ({ navigation, route }) => {
   };
 
   const handleSelectAssetNumber = option => {
+    setIsDropdownOpen(false);
     setAssetNumber(option.INSTANCE_NUMBER);
   };
 
   const handleSelectDepartment = option => {
+    setIsDropdownOpen(false);
     setDepartment(option.DEPARTMENT_CODE);
   };
 
   const handleStatus = option => {
+    setIsDropdownOpen(false);
     setStatus(option.MEANING);
   };
 
@@ -82,7 +81,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('url work search',`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
+    console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
     try {
       const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
         {
@@ -92,24 +91,23 @@ const SearchWorkOrder = ({ navigation, route }) => {
           }
         }
       )
-       // console.log('response search work Order' ,response.data.OutputParameters.WORK_ORDER_SEARCH)
-        setIsloading(false);
-        const Data = response.data;
-        const {WORK_ORDER_SEARCH} = response.data.OutputParameters;
-        console.log('search**',WORK_ORDER_SEARCH)
-            if(response.status === 200 ){
-              if( WORK_ORDER_SEARCH === null)
-                {
-                  ToastError("No data found");
-                }
-                else{
-                  navigation.navigate('Work Orders', {"data": Data,"from": navigatedFrom,"OutPutKey":"WORK_ORDER_SEARCH" });
-                } 
-            }
-            else {
-              ToastError("Error");
-            }
-               
+      // console.log('response search work Order' ,response.data.OutputParameters.WORK_ORDER_SEARCH)
+      setIsloading(false);
+      const Data = response.data;
+      const { WORK_ORDER_SEARCH } = response.data.OutputParameters;
+      console.log('search**', WORK_ORDER_SEARCH)
+      if (response.status === 200) {
+        if (WORK_ORDER_SEARCH === null) {
+          ToastError("No data found");
+        }
+        else {
+          navigation.navigate('Work Orders', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_ORDER_SEARCH" });
+        }
+      }
+      else {
+        ToastError("Error");
+      }
+
     }
     catch (error) {
       setIsloading(false);
@@ -119,61 +117,63 @@ const SearchWorkOrder = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <View>
-      <TextInputField
-        label="Work Order"
-        value={workOrder}
-        onChangeText={handleInputWorkOrder}
-      />
-      <SelectBox
-        label={t('Asset Number')}
-        value={assetNumber}
-        onSelect={handleSelectAssetNumber}
-        endPoint={'/workReq/asset_number/'}
-        responseKey={'ASSET_NUMBER'}
-        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
-      />
-      <DateAndTime
-        label={t('Start Date From')}
-        onSelect={handleInputDateFrom}
-      />
-      <DateAndTime
-        label={t('To')}
-        onSelect={handleInputDateTo}
-      />
-      <SelectBox
-        label={t('Department')}
-        value={department}
-        onSelect={handleSelectDepartment}
-        endPoint={'/workReq/assigned_dep/'}
-        responseKey={'ASSIGNED_DEP'}
-        OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-      />
-      <SelectBox
-        value={status}
-        label={t('Status')}
-        onSelect={handleStatus}
-        endPoint={'/workReq/list_of_status/'}
-        responseKey={'LIST_OF_STATUS'}
-      // OrgId={'?P_MEANING='}
-      />
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-around',
-          marginTop: hp(2),
-        }}>
-        <CommonButton
-          label={t('Search')}
-          btnField="isNotCancelBtn"
-          onPress={getSearchWorkOrder}
+      <View scrollEnabled={!isDropdownOpen}>
+        <TextInputField
+          label="Work Order"
+          value={workOrder}
+          onChangeText={handleInputWorkOrder}
         />
-        <CommonButton
-          label={t('Cancel')}
-          btnField="isCancelBtn"
-          onPress={handleCancelButton}
+        <SelectBox
+          label={t('Asset Number')}
+          value={assetNumber}
+          onSelect={handleSelectAssetNumber}
+          endPoint={'/workReq/asset_number/'}
+          responseKey={'ASSET_NUMBER'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-      </View>
+        <DateAndTime
+          label={t('Start Date From')}
+          onSelect={handleInputDateFrom}
+        />
+        <DateAndTime
+          label={t('To')}
+          onSelect={handleInputDateTo}
+        />
+        <SelectBox
+          label={t('Department')}
+          value={department}
+          onSelect={handleSelectDepartment}
+          endPoint={'/workReq/assigned_dep/'}
+          responseKey={'ASSIGNED_DEP'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+        />
+        <SelectBox
+          value={status}
+          label={t('Status')}
+          onSelect={handleStatus}
+          endPoint={'/workReq/list_of_status/'}
+          responseKey={'LIST_OF_STATUS'}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+        />
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+            marginTop: hp(2),
+          }}>
+          <CommonButton
+            label={t('Search')}
+            btnField="isNotCancelBtn"
+            onPress={getSearchWorkOrder}
+          />
+          <CommonButton
+            label={t('Cancel')}
+            btnField="isCancelBtn"
+            onPress={handleCancelButton}
+          />
+        </View>
       </View>
     </View>
   );

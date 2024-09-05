@@ -16,10 +16,6 @@ import { ToastError, ToastSuccess } from '../../utils/Utils';
 
 const WorkOrderAddOperation = ({ navigation, route }) => {
   console.log('route add operation', route);
-  //const operationSequenceNumber = route?.params?.data?.OPERATION_SEQ_NUM || "";
-  // const departmentCode = route?.params?.data?.DEPARTMENT_CODE || "";
-  // const fromDescription = route?.params?.data?.DESCRIPTION  || "";
-  // console.log('fromDescription ',fromDescription.length)
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
   const [operation, setOperation] = useState('');
@@ -41,6 +37,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const [userId, setUserId] = useState('');
   const [loading, setIsloading] = useState(false);
   const [entityId, setEntityId] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   //const [height, setHeight] = useState(fromDescription.length>30 ?40:10);
 
   useEffect(() => {
@@ -71,7 +68,6 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
     const getEntityId = route.params.data.WIP_ENTITY_ID;
     if (getEntityId) { setEntityId(getEntityId) }
 
-
     getOrgID();
     getUserID();
   }, []);
@@ -83,6 +79,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
     setDescription(value);
   };
   const handleDepartment = (option) => {
+    setIsDropdownOpen(false);
     setDepartment(option.DEPARTMENT_CODE);
     setDepartmentId(option.DEPARTMENT_ID);
   };
@@ -90,9 +87,9 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
     setResourceSequence(value);
   };
   const handleResource = (option) => {
+    setIsDropdownOpen(false);
     setResource(option.RESOURCE_CODE);
     setResourceId(option.RESOURCE_ID);
-    console.log("option",)
   };
   const handleNumberOfHours = (value) => {
     setNumberOfHours(value);
@@ -101,7 +98,8 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
     setNumberOfEmployee(value);
   };
   const handlePersonOrEquipment = (option) => {
-    setPersonOrEquipment(option);
+    setIsDropdownOpen(false);
+    setPersonOrEquipment(option.FULL_NAME);
   };
   const handleStartTime = (time) => {
     setStartTime(time);
@@ -291,6 +289,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
         marginBottom: hp(6),
       }}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!isDropdownOpen}
       >
         <TextInputField
           value={operation}
@@ -301,13 +300,6 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           value={description}
           label={t('Description')}
           onChangeText={handleDescription}
-        //  multiline={fromDescription.length> 36?true:false}
-        //   textInputStyle={{  //when description increased then this code
-        //      height:fromDescription.length> 36? height:null
-        //   }}
-        //   onContentSizeChange={(event) => {
-        //     fromDescription.length> 36? setHeight(event.nativeEvent.contentSize.height):null;
-        //   }} 
         />
         <SelectBox
           value={department}
@@ -316,7 +308,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
-        // isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={resourceSequence}
@@ -330,7 +322,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           endPoint={'/woOpraction/list_of_resource/'}
           responseKey={'LIST_OF_RESOURCE'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
-        // isRequired="Required"
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={numberOfHours}
@@ -348,9 +340,10 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           value={personOrEquipment}
           label={t('Person Or Equipment')}
           onSelect={handlePersonOrEquipment}
-          endPoint={'/woOpraction/list_of_equipment/?P_PERSON_NAME='}
+          endPoint={'/woOpraction/list_of_equipment/'}
           responseKey={'LIST_OF_EQUIPMENT'}
-        //   OrgId = {`?P_ORGANIZATION_ID=${orgId}&P_EQUIPMENT_NAME=`}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}?P_PERSON_NAME=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <DateAndTime
           label={t('Start Time')}

@@ -20,6 +20,7 @@ const ViewAssets = ({ navigation }) => {
   const [assetRoute, setAssetRoute] = useState('');
   const [assetStatus, setAssetStatus] = useState('');
   const [orgId, setOrgId] = useState('');
+  const[isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -40,12 +41,14 @@ const ViewAssets = ({ navigation }) => {
     setAssetNumber(value);
   };
   const handleCategory = (option) => {
+    setIsDropdownOpen(false);
     setCategory(option.CATEGORY_NAME);
   };
   const handleAssetRoute = (option) => {
     setAssetRoute(option)
   };
   const handleAssetStatus = (option) => {
+    setIsDropdownOpen(false);
     setAssetStatus(option.INSTANCESTATUS);
   };
 
@@ -66,7 +69,7 @@ const ViewAssets = ({ navigation }) => {
       setIsloading(false);
       const Data = response.data;
       const { GET_WO_ASSET } = response.data.OutputParameters;
-       console.log('View Assets Response ', response, Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
+       console.log('View Assets Response ', Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
       if (response.status === 200) {
         if (GET_WO_ASSET === null) {
           ToastError("No data found");
@@ -89,7 +92,7 @@ const ViewAssets = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <View>
+      <View scrollEnabled={!isDropdownOpen} >
         <TextInputField
           label="Asset Number"
           value={assetNumber}
@@ -102,6 +105,7 @@ const ViewAssets = ({ navigation }) => {
           endPoint={'/viewAssets/get_asset_category/'}
           responseKey={'GET_ASSET_CATEGORY'}
           OrgId={'?P_CATEGORY='}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)} 
         />
         {/* <SelectBox
         label={t('Asset Route')}
@@ -118,6 +122,7 @@ const ViewAssets = ({ navigation }) => {
           endPoint={'/viewAssets/get_asset_status/'}
           responseKey={'GET_ASSET_STATUS'}
           OrgId={'?P_STATUS='}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)} 
         />
         <View style={{
           flexDirection: 'row',

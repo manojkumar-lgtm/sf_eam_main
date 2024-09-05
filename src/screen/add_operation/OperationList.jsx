@@ -25,7 +25,7 @@ const parseResponse = (response) => {
 
 
 const OperationList = ({ navigation, route }) => {
- //  console.log('Operation Details Route',route.params.data);
+   console.log('Operation Details Route',route.params.data);
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   // const [orgId, setOrgId] = useState('');
@@ -59,12 +59,10 @@ const OperationList = ({ navigation, route }) => {
 
   const getOperationList = async(workOrder) => { //490290
     setIsloading(true);
-
     const orgIDData = await getOrgId();
     const orgIDString = JSON.parse(orgIDData.orgID);
     const orgID = orgIDString.map(org => org.ORG_ID);
     // setOrgId(orgID[0]);
-
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -79,11 +77,12 @@ const OperationList = ({ navigation, route }) => {
         }
       )
 
-      console.log("OPERATION RESPONSE ===> ",response.data.OutputParameters.LIST_OF_OPERATIONS);
+      console.log("OPERATION RESPONSE ===>** ",response.data);
       setIsloading(false);
       if(response.status == 200) {
         if(response.data.OutputParameters.LIST_OF_OPERATIONS) {
           setOperationData(parseResponse(response));
+          console.log('operation data**',operationData)
         } else {
           console.log("NO DATA FOUND ========");
           ToastError("Operations not found");
@@ -115,9 +114,12 @@ const OperationList = ({ navigation, route }) => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
+    <ScrollView showsVerticalScrollIndicator={false}>
+      <View >
       <CustomProgressBar visible={loading} />
-      { operationData.map((item, index) => (
+      
+      { operationData.map((item, index) => (        
       <TouchableOpacity
         onPress={()=>handleDetails(item)} key={index}
         style={styles.cardContainer}>
@@ -152,14 +154,18 @@ const OperationList = ({ navigation, route }) => {
           }}
         /> */}
       </TouchableOpacity>
+     
     ))}
+     
       {/* <View style={{ flexDirection: 'row', position: 'absolute', bottom: 10, left: 0, right: 0, alignSelf: 'center', justifyContent: 'center' }}>
         <TouchableOpacity onPress={GoToSearchWorkOrderPage} style={{ alignItems: 'center', }}>
           <Icon name='page-search' size={30} color="#008AA9" />
           <Text style={{ color: 'black', fontSize: fontScale(14), textAlign: 'center' }}>{t('Search')}</Text>
         </TouchableOpacity>
       </View> */}
+      </View>
     </ScrollView>
+    </View>
   );
 };
 
