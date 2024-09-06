@@ -105,6 +105,7 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
         <Tab.Screen
           name="Work Requests"
           component={WorkRequestDetails}
+          initialParams={{data: parsedData[0] }}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (

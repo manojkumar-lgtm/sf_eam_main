@@ -277,7 +277,7 @@ const OperationResult = ({ navigation, route }) => {
           //  marginTop: hp(25), 
           backgroundColor: '#FFFFFF',
           justifyContent: 'space-between',
-          alignItems: 'center',
+         // alignItems: 'center',
           paddingHorizontal: wp(5),
         }}>
         <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleAddOperation(operationDetails)}>
@@ -395,6 +395,7 @@ const OperationResult = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
       </View>
+      
     </View>
   );
 };

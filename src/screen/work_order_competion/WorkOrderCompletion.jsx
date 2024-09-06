@@ -54,31 +54,16 @@ const WorkOrderCompletion = ({ navigation, route }) => {
     getOrgID();
   }, []);
 
-  const formatDateTime = date => {
-    const dateObject = new Date(date); 
-    const formattedDate = dateObject.toLocaleDateString('en-GB').split('/').join('-');
-    const formattedTime = dateObject.toLocaleTimeString('en-US', { hour12: false })  
-    return `${formattedDate} ${formattedTime}`;
-  };
-  
-  const startDate = formatDateTime(fromWorkOrders.START_DATE);
-  const completionDate = formatDateTime(fromWorkOrders.COMPLETION_DATE);
-  console.log('start date',startDate,completionDate,)
 
+  const formatDate = (date) => {
+    const dateFormat = new Date(date);
+    return dateFormat.toLocaleString('sv-SE').replace('T', ' ');
+  }; 
+  const startDate = formatDate(fromWorkOrders.START_DATE);
+  const completionDate = formatDate(fromWorkOrders.COMPLETION_DATE);
  
-  // useEffect(()=>{
-  //   const handleActualStartDateTime = (date) => {
-  //     // const dateFormat = formatDateTime(date);
-  //        setActualStartDateTime(date);
-  //      //  console.log('Date Fields getting',date,dateFormat)
-  //      };
-  //      handleActualStartDateTime();
-  // },[actualStartDateTime])
-
   const handleActualStartDateTime = (date) => {
- // const dateFormat = formatDateTime(date);
     setActualStartDateTime(date);
-  //  console.log('Date Fields getting',date,dateFormat)
   };
   const handleActualDuration = (value) => {
     setActualDuration(value);
@@ -125,16 +110,16 @@ const WorkOrderCompletion = ({ navigation, route }) => {
 
       });
       setIsloading(false);
+      console.log('completion response',response.data)
       if (response.status === 200) {
-      //  navigation.goBack();
         ToastSuccess("Completion Submitted")
+        navigation.goBack();
       }
       else{
         ToastError("Error");
       }
       
     } catch (error) {
-      // console.log("ERROR ===> ", error);
       setIsloading(false);
       ToastError(error.toString());
     }

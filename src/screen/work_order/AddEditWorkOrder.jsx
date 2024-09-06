@@ -30,7 +30,7 @@ const parseResponse = (response) => {
 };
 
 const AddEditWorkOrder = ({ navigation, route }) => {
-  console.log('from Request details route create wrk Order', route.params)
+  console.log('from Request details route create wrk Order',JSON.stringify(route.params.parsedData[0]))
 
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -64,6 +64,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [getVisible, setVisible] = useState(false);
   const [requestDetails, setRequestDetails] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [workOrderDescription,setWorkOrderDescription] = useState('');
 
 
   useEffect(() => {
@@ -240,7 +241,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   };
 
   const HandleCreateWorkOrder = async () => {
-    setIsloading(true);
+   // setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -261,11 +262,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
           "P_REQUEST": requestNum,
-          "P_SCHEDULED_START_DATE": startDate,
+          "P_SCHEDULED_START_DATE": startDate? startDate:formatDate(),
         }
       }
     };
     console.log('payload Create Work order', payload)
+   // setIsloading(false);
     try {
       const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
         payload, {
@@ -405,6 +407,14 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
     }
   }
+  const formatDate = () => {
+    const date = new Date();
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
+ const handleOrderDescription = (value)=>{
+  setWorkOrderDescription(value);
+ }
+
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
@@ -414,7 +424,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       >
         <SelectBox
           value={assetNumber}
-          label={t('Asset Number')}
+          label={t('Asset Serial Number')}
           onSelect={handleSelectAssetNumber}
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
@@ -432,6 +442,18 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           onContentSizeChange={(event) => {
             setHeight(event.nativeEvent.contentSize.height);
           }}
+        />
+        <TextInputField
+          value={workOrderDescription}
+          label={t('Work Order Description')}
+          onChangeText={handleDescription}
+          // multiline={true}
+          // textInputStyle={{
+          //   height: height,
+          // }}
+          // onContentSizeChange={(event) => {
+          //   setHeight(event.nativeEvent.contentSize.height);
+          // }}
         />
         <SelectBox
           value={assetGroup}
@@ -476,10 +498,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <DateAndTime
           label={t('Scheduled Start Date')}
           onSelect={handleStartDate}
+          defaultValue={formatDate()}
         />
         <DateAndTime
           label={t('Scheduled Completion Date')}
           onSelect={handleCompletionDate}
+          defaultValue={formatDate()}
         />
         <TextInputField
           value={duration}

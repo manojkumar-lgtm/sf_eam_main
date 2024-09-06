@@ -38,13 +38,15 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const [loading, setIsloading] = useState(false);
   const [entityId, setEntityId] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  //const [height, setHeight] = useState(fromDescription.length>30 ?40:10);
+ const [fromOperationDetails, setFromOperationDetails] = useState('');
+ const [height, setHeight] = useState(10);
 
   useEffect(() => {
     navigation.setOptions({
       headerTitle: t('Operation'),
     });
   });
+ 
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
@@ -66,6 +68,29 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
       }
     };
     const getEntityId = route.params.data.WIP_ENTITY_ID;
+    const operationResult = route.params.data;
+   
+     if(operationResult)
+     { setFromOperationDetails(operationResult)
+       setOperation(operationResult.OPERATION_NUMBER);
+       setDescription(operationResult.OP_DESC);
+       setDepartment(operationResult.DEPARTMENT_CODE);
+       setDepartmentId(operationResult.DEPARTMENT_ID);
+       setResourceSequence(operationResult.RESOURCE_SEQ_NUM);
+       setResource(operationResult.RESOURCE_CODE);
+       setResourceId(operationResult.RESOURCE_ID);
+       setEntityId(operationResult.WIP_ENTITY_ID);
+       setDuration(operationResult.DURATION_HOURS);
+       setLongDescription(operationResult.LONG_DESCRIPTION)
+       const formatDate = (date) => {
+        const dateChange = new Date(date);
+        return dateChange.toLocaleString('sv-SE').replace('T', ' ');
+      };
+       setStartTime(formatDate(operationResult.SCHEDULED_START_DATE));
+       setEndTime(formatDate(operationResult.SCHEDULED_COMPLETION_DATE));
+       console.log('format Date',operationResult.SCHEDULED_START_DATE,startTime,formatDate())
+
+     }
     if (getEntityId) { setEntityId(getEntityId) }
 
     getOrgID();
@@ -300,6 +325,13 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           value={description}
           label={t('Description')}
           onChangeText={handleDescription}
+          multiline={true}
+          textInputStyle={{
+            height: height,
+          }}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
         />
         <SelectBox
           value={department}
@@ -348,10 +380,12 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
         <DateAndTime
           label={t('Start Time')}
           onSelect={handleStartTime}
+          defaultValue={startTime}
         />
         <DateAndTime
           label={t('End Time')}
           onSelect={handleEndTime}
+          defaultValue={endTime}
         />
         <TextInputField
           value={duration}
@@ -363,6 +397,14 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           value={longDescription}
           label={t('Long Description')}
           onChangeText={handleLongDescription}
+          multiline={true}
+          textInputStyle={{
+          
+            height: height,
+          }}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
         />
         <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
           <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />

@@ -21,7 +21,7 @@ import {
   import RNFS from 'react-native-fs';
   import { encode } from 'react-native-base64';
 
-const sampleScreen = () => {
+const AttachmentScreen = () => {
     const HandleAttachment = async () => {
         //  setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
@@ -48,12 +48,12 @@ const sampleScreen = () => {
 			"P_user_id": "1994",
 			"P_data_type": doc[0].type,
 			"P_desc": "",
-			"v_blob": base64Data
+			"v_blob": base64Data.slice(0, 100)
         }
     }
 
         };
-        const blob = new Blob([base64Data], { type: doc[0].type });
+        const blob = new Blob([base64Data.slice(0, 100)], { type: doc[0].type });
        
         console.log('blobs****',blob,doc[0]);
 // Output: Blob {size: 13, type: "text/plain"}
@@ -71,7 +71,7 @@ const sampleScreen = () => {
               },
             }
           )
-        //  console.log('response',response,)
+          console.log('attachment response',response,)
         }
          catch (error) {
           console.log('error', error)
@@ -94,4 +94,4 @@ const sampleScreen = () => {
   )
 }
 
-export default sampleScreen
+export default AttachmentScreen

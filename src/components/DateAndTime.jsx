@@ -46,7 +46,7 @@ const DateAndTime = ({ label, Required = false, onSelect, defaultValue }) => {
       setSelectedDate(date || selectedDate);
       setShow(false);
       //  onSelect(getSelectionDate);
-      onSelect(moment(date || selectedDate).format('DD-MM-YYYY HH:mm:ss'))
+      onSelect(moment(date || selectedDate).format('YYYY-MM-DD HH:mm:ss'))
       console.log('selected Date', selectedDate)
     }
     setShow(false);
@@ -70,7 +70,7 @@ const DateAndTime = ({ label, Required = false, onSelect, defaultValue }) => {
         //  value={ selectedDate?moment(selectedDate).format('DD-MM-YYYY')?defaultValue:null}
         value={
           selectedDate
-            ? moment(selectedDate).format('DD-MM-YYYY HH:mm:ss')
+            ? moment(selectedDate).format('YYYY-MM-DD HH:mm:ss')
             : (defaultValue || null)
         }       // value={defaultValue ? defaultValue : selectedDate.format('DD-MM-YYYY')}
         onChangeText={handleDateChange}

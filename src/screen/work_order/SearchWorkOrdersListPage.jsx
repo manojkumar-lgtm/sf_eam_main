@@ -35,7 +35,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   console.log('parsed Data Work Orders',parsedData[0])
   const goToWorkOrderDetails = async (data) => {
     if(fromMenu === "WORK_ORDER") {
-      navigation.navigate('Work Order Details', { data });
+      navigation.navigate('Work Order Details', { data,"from":fromMenu });
     }
 
     if(fromMenu === "ADD_OPERATION") {
@@ -59,8 +59,11 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     navigation.navigate('Search Work Order',fromMenu);
   };
 
-  const GoToCreateWorkOrderPage = (data) => {
-   navigation.navigate('Create Work Order',{data});
+  const GoToCreateWorkOrderPage = () => {
+    console.log('data',parsedData)
+   navigation.navigate('Create Work Order',{parsedData});
+  // navigation.navigate( { "data": response.data, "from": navigatedFrom,"OutPutKey":"GET_WORK_ORDER"});
+
    // console.log('data',{parsedData})
   };
   
@@ -93,18 +96,16 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                 <Text style={styles.textValue}>
                   {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
                 </Text>
-              </View>
-              {!fromWorkOrder && (
-                <View>
+              </View>               
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
-                <Text style={styles.textValue}>  {formatDate(item.START_DATE)} </Text>
+                <Text style={styles.textValue}>{formatDate(item.START_DATE)} </Text>
               </View>
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
-                <Text style={styles.textValue}>  {formatDate(item.COMPLETION_DATE)} </Text>
+                <Text style={styles.textValue}>{formatDate(item.COMPLETION_DATE)} </Text>
               </View>
-              </View>)}
+              
               {/* <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Created By User')}:</Text>
                 <Text style={styles.textValue}>  {""}</Text>

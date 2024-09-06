@@ -17,9 +17,8 @@ import { getOrgId, getUserCredentials, storeUserCredentials } from '../../StoreD
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DateAndTime from '../../components/DateAndTime';
 import axios from 'axios';
-
-
 
 const AddWorkReq = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -45,7 +44,7 @@ const AddWorkReq = ({ navigation }) => {
   const [requestCompletionDate, setRequestCompletionDate] = useState('');
   const [orgId, setOrgId] = useState('');
   const [loading, setIsloading] = useState(false);
-
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -76,6 +75,7 @@ const AddWorkReq = ({ navigation }) => {
     setTelMobile(value);
   };
   const handleRequestFor = (option) => {
+    setIsDropdownOpen(false);
     setRequestFor(option);
   };
   const handleDepartment = (value) => {
@@ -94,6 +94,7 @@ const AddWorkReq = ({ navigation }) => {
     setPatientOccupancy(value);
   };
   const handleAssetNumber = (option) => {
+    setIsDropdownOpen(false);
     setAssetNumber(option.INSTANCE_NUMBER);
   };
   const handleDescription = (value) => {
@@ -107,6 +108,7 @@ const AddWorkReq = ({ navigation }) => {
 
   };
   const handlePriority = (option) => {
+    setIsDropdownOpen(false);
     setPriority(option.MEANING);
     //setPriorityID(option.LOOKUP_CODE);
   };
@@ -139,14 +141,14 @@ const AddWorkReq = ({ navigation }) => {
           'Authorization': authHeader,
           'Content-Type': 'application/json'
         },
-         
+
       });
       setIsloading(false);
-      if(response.status === 200)
-      ToastSuccess("Work Request Created");
-      else 
-      ToastError("Error");
-     }
+      if (response.status === 200)
+        ToastSuccess("Work Request Created");
+      else
+        ToastError("Error");
+    }
     catch (error) {
       setIsloading(false);
       ToastError(error.toString());
@@ -321,6 +323,7 @@ const AddWorkReq = ({ navigation }) => {
         //  marginBottom: hp(6),
       }}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!isDropdownOpen}
       >
         <TextInputField
           value={requestNumber}
@@ -340,13 +343,13 @@ const AddWorkReq = ({ navigation }) => {
         <TextInputField
           value={preferredTimeToWork}
           label={t("Preferred Time to Work")}
-          Required ={'Required'}
+          Required={'Required'}
           onChangeText={handlePreferredTimeToWork}
         />
         <TextInputField
           value={telMobile}
           label={t("Tel(EXT)/Mobile")}
-          Required ={'Required'}
+          Required={'Required'}
           onChangeText={handleTelMobile}
         />
         <SelectBox
@@ -355,6 +358,7 @@ const AddWorkReq = ({ navigation }) => {
           onSelect={handleRequestFor}
           endPoint={""}
           responseKey={""}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={department}
@@ -384,11 +388,12 @@ const AddWorkReq = ({ navigation }) => {
         <SelectBox
           value={assetNumber}
           label={t('Asset Number')}
-          Required ={true}
+          Required={true}
           onSelect={handleAssetNumber}
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={description}
@@ -403,47 +408,49 @@ const AddWorkReq = ({ navigation }) => {
         <SelectBox
           value={assignedDepartment}
           label={t('Assigned Department')}
-          Required ={true}
+          Required={true}
           onSelect={handleAssignedDepartment}
           endPoint={'/workReq/assigned_dep/'}
           responseKey={'ASSIGNED_DEP'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT=`}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox
           value={priority}
           label={t('Priority')}
-          Required ={true}
+          Required={true}
           onSelect={handlePriority}
           endPoint={'/workReq/list_of_priority/'}
           responseKey={'LIST_OF_PRIORITY'}
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={status}
           label={t("Status")}
           onChangeText={handleStatus}
         />
-        <TextInputField
-          value={requestStartDate}
+        <DateAndTime
           label={t('Request By Start Date')}
-          Required ={'Required'}
-          onChangeText={handleRequestStartDate}
+          Required={'Required'}
+          onSelect={handleRequestStartDate}
+        ///defaultValue = {completionDate}
         />
-        <TextInputField
-          value={requestCompletionDate}
+        <DateAndTime
           label={t('Request By Completion Date')}
-          Required ={'Required'}
-          onChangeText={handleRequestCompletionDate}
+          Required={'Required'}
+          onSelect={handleRequestCompletionDate}
+        //  defaultValue = {completionDate}
         />
         <TextInputField
           value={description}
           label={t('Description')}
-          Required ={'Required'}
+          Required={'Required'}
           onChangeText={handleDescription}
         />
         <View
           style={{
             flexDirection: 'row',
-            marginBottom: 20,
+            marginBottom: hp(3),
             justifyContent: 'space-around',
             alignItems: 'center',
           }}>

@@ -11,15 +11,17 @@ import { ToastError,ToastSuccess } from '../../utils/Utils';
 
 
 const WorkOrderResult = ({ route }) => {
+  console.log('route',route.params)
+
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [assetResult,setAssetResult ] = useState('');
+  const [workOrderDetail,setWorkOrderDetails ] = useState('');
   const details = [
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
     // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
     { title: 'Asset Number', key: 'ASSET_NUMBER' },
     { title: 'Department', key: 'OWNING_DEPARTMENT' },
-    { title: 'Description', key: 'DESCRIPTION' },
+    { title: 'Description', key: 'DESCRIPTION'},
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Status', key: 'STATUS' },
     { title: 'Work Order Type', key: 'WORK_ORDER_TYPE' },
@@ -37,12 +39,17 @@ const WorkOrderResult = ({ route }) => {
     // };
   
   const workOrderDetails = route.params.data;
+  
+  console.log('workOrder Details',route)
   if(workOrderDetails)
   {
-    setAssetResult(workOrderDetails)
+    setWorkOrderDetails(workOrderDetails)  
   }
-  getWorkOrders(workOrderDetails.ASSET_NUMBER,workOrderDetails.LAST_VLD_ORGANIZATION_ID)
- // getOrgID();
+  if(route.params.from !== "WORK_ORDER" )
+  {
+    getWorkOrders(workOrderDetails.ASSET_NUMBER,workOrderDetails.LAST_VLD_ORGANIZATION_ID)
+  }
+
 },[])
 
 const getWorkOrders = async (assetNumber,orgId) => {
@@ -53,7 +60,7 @@ const getWorkOrders = async (assetNumber,orgId) => {
   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
  console.log('url',`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
   try {
-    const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetResult.ASSET_NUMBER}`,
+    const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${workOrderDetail.ASSET_NUMBER}`,
       {
         headers: {
           'Authorization': authHeader,
@@ -61,9 +68,7 @@ const getWorkOrders = async (assetNumber,orgId) => {
         }
       }
     )
-      setIsloading(false);
-     
- 
+      setIsloading(false); 
       console.log('search**',response.data)
           // if(response.status === 200 ){
           //   if()
@@ -91,8 +96,8 @@ const getWorkOrders = async (assetNumber,orgId) => {
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
 
-  const startDate = formatDateTime(assetResult.START_DATE);
-  const completionDate = formatDateTime(assetResult.COMPLETION_DATE);
+  const startDate = formatDateTime(workOrderDetail.START_DATE);
+  const completionDate = formatDateTime(workOrderDetail.COMPLETION_DATE);
 
   return (
     <View style={styles.container}>
@@ -100,13 +105,13 @@ const getWorkOrders = async (assetNumber,orgId) => {
       {details.map(({ title, key }) => (
         <View key={key} style={styles.textContainer}>
           <Text style={styles.textTitle}>{t(title)}</Text>
-          <Text style={styles.textValue}>{assetResult[key]}</Text>
+          <Text style={styles.textValue}>{workOrderDetail[key]}</Text>
         </View>
       ))}
 
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Duration')}</Text>
-        <Text style={styles.textValue}>{parseFloat(assetResult.DURATION_IN_HOURS).toFixed(3)}</Text>
+        <Text style={styles.textValue}>{parseFloat(workOrderDetail.DURATION_IN_HOURS).toFixed(3)}</Text>
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Schedule Start Date')}</Text>
@@ -118,7 +123,7 @@ const getWorkOrders = async (assetNumber,orgId) => {
       </View>
       {/*<View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Asset Number')}</Text>
-        <Text style={styles.textValue}>{assetResult.ASSET_NUMBER}</Text>
+        <Text style={styles.textValue}>{workOrderDetail.ASSET_NUMBER}</Text>
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.textTitle}>{t('Department')}</Text>

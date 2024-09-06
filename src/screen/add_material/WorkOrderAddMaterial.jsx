@@ -48,6 +48,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [orgId, setOrgId] = useState('');
   const [entityId ,setEntityId]= useState('');
   const[isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [height, setHeight] = useState(40);
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -404,6 +405,13 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           label={t('Operation Description')}
           onChangeText={handleOperationDescription}
           editable={false}
+          multiline={true}
+          textInputStyle={{
+            height: height,
+          }}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
         />
         <SelectBox
           value={subinventory}
