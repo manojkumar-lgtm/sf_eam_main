@@ -249,7 +249,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       "XX_CREATE_WO_Input": {
         "InputParameters": {
           "P_ORG_ID": orgId,
-          "P_ASSET_GROUP_ID": assetGroupID,
+          // "P_ASSET_GROUP_ID": assetGroupID,
           "P_ASSET_NUMBER": assetNumber,
           "P_USER_NAME": credentials.username,
           "P_OWNING_DEPARTMENT": departmentID,
@@ -257,12 +257,13 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_STATUS_TYPE": statusID,
           "P_PRIORITY": priorityID,
           "P_DESCRIPTION": description,
-          "P_ASSET_ACTIVITY_ID": assetActivityID,
+          // "P_ASSET_ACTIVITY_ID": assetActivityID,
           "P_WORK_ORDER_TYPE": workOrderTypeID,
           "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
           "P_REQUEST": requestNum,
           "P_SCHEDULED_START_DATE": startDate? startDate:formatDate(),
+          "P_SCHEDULED_COMPLETION_DATE": completionDate? completionDate:formatDate(),
         }
       }
     };
@@ -519,7 +520,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_WORK_REQ_NUM=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-        <SelectBox
+        {/* <SelectBox
           value={assetActivity}
           label={t('Asset Activity')}
           onSelect={handleAssetActivity}
@@ -527,7 +528,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           responseKey={'GET_ASSET_ACTIVITY'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
-        />
+        /> */}
         <SelectBox
           value={firm}
           label={t('Firm')}
