@@ -29,18 +29,7 @@ const DateAndTime = ({ label, Required = false, onSelect, defaultValue }) => {
   };
 
   const onChange = (event, date) => {
-    // console.log('date', date)
-    // const dateObject = new Date(date);
-    // const emulatorCurrentDate = new Date();
-    // dateObject.setHours(emulatorCurrentDate.getHours());
-    // dateObject.setMinutes(emulatorCurrentDate.getMinutes());
-    // dateObject.setSeconds(emulatorCurrentDate.getSeconds());
-    // const formattedDate = moment(dateObject).format('DD-MM-YYYY HH:mm:ss');
 
-    // console.log("formateeedd Date", formattedDate);
-
-    // const getSelectionDate = formatDateTime(date);
-    // console.log('getSelectionDate**', getSelectionDate)
     if (event.type === 'set') {
       // setDate(getSelectionDate);
       setSelectedDate(date || selectedDate);

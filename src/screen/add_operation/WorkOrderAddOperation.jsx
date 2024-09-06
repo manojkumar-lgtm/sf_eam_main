@@ -28,6 +28,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const [numberOfHours, setNumberOfHours] = useState('');
   const [numberOfEmployee, setNumberOfEmployee] = useState('');
   const [personOrEquipment, setPersonOrEquipment] = useState('');
+  const [employeeNumber, setEmployeeNumber] = useState('')
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [duration, setDuration] = useState('');
@@ -39,7 +40,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const [entityId, setEntityId] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
  const [fromOperationDetails, setFromOperationDetails] = useState('');
- const [height, setHeight] = useState(10);
+ const [height, setHeight] = useState(60);
 
   useEffect(() => {
     navigation.setOptions({
@@ -121,10 +122,13 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   };
   const handleNumberOfEmployee = (value) => {
     setNumberOfEmployee(value);
+
   };
   const handlePersonOrEquipment = (option) => {
     setIsDropdownOpen(false);
     setPersonOrEquipment(option.FULL_NAME);
+    setEmployeeNumber(option.EMPLOYEE_NUMBER);
+
   };
   const handleStartTime = (time) => {
     setStartTime(time);
@@ -156,7 +160,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           "P_RESOURCE_ID": resourceId,
           "P_EMPLOYEE": numberOfEmployee,
           "P_HOURS": numberOfHours,
-          "P_PERSON_EQU": personOrEquipment,
+          "P_PERSON_EQU": employeeNumber,
           "P_OP_SEQ_NUMBER": operation,
           "P_LONG_DESCRIPTION": longDescription,
           "P_START_DATE": startTime,

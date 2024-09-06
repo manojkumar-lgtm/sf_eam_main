@@ -30,7 +30,7 @@ const parseResponse = (response) => {
 };
 
 const AddEditWorkOrder = ({ navigation, route }) => {
-  console.log('from Request details route create wrk Order',JSON.stringify(route.params.parsedData[0]))
+  console.log('from Request details route create wrk Order',route,JSON.stringify(route.params))
 
   const [docName, setDocName] = useState('');
   const { t, i18n } = useTranslation();
@@ -46,8 +46,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [assetActivity, setAssetActivity] = useState('');
   const [assetActivityID, setAssetActivityID] = useState('');
   const [firm, setFirm] = useState('');
-  const [status, setStatus] = useState('');
-  const [statusID, setStatusID] = useState('');
+  const [status, setStatus] = useState('Draft');
+  const [statusID, setStatusID] = useState("17");
   const [workOrderType, setWorkOrderType] = useState('');
   const [workOrderTypeID, setWorkOrderTypeID] = useState('');
   const [shutdownType, setShutdownType] = useState('');
@@ -56,7 +56,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [startDate, setStartDate] = useState('');
   const [completionDate, setCompletionDate] = useState('');
   const [orgId, setOrgId] = useState('');
-  const [height, setHeight] = useState(40);
+  const [height, setHeight] = useState(60);
   const [loading, setIsloading] = useState(false);
   const [userId, setUserId] = useState('');
   const [departmentDescription, setDepartmentDescription] = useState('');
@@ -64,8 +64,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [getVisible, setVisible] = useState(false);
   const [requestDetails, setRequestDetails] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [workOrderDescription,setWorkOrderDescription] = useState('');
-
+  const [assetDescription,setAssetDescription] = useState('');
+  const [initialDateTime, setInitialDateTime] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -96,8 +96,11 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       setCompletionDate(RequestDetails.EXP_RESOLUTION_DATE);
       setRequestNum(RequestDetails.REQUEST_NUMBER);
       setAssetGroup(RequestDetails.ASSET_GROUP);
+
       getAssetNumber();
     }
+    const formattedDate = formatDate();
+    setInitialDateTime(formattedDate); 
     getOrgID();
     getUserID();
 
@@ -153,13 +156,14 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const handleSelectAssetNumber = option => {
     setIsDropdownOpen(false);
     setAssetNumber(option.INSTANCE_NUMBER);
-    setDescription(option.DESCRIPTIVE_TEXT);
+    setAssetDescription(option.DESCRIPTIVE_TEXT);
     setAssetGroup(option.ASSET_GROUP);
     setAssetGroupID(option.INVENTORY_ITEM_ID);
     setWIPAccount(option.WIP_ACCOUNTING_CLASS_CODE);
     setDepartment(option.OWNING_DEPARTMENT);
     setDepartmentID(option.OWNING_DEPARTMENT_ID);
     setDepartmentDescription(option.DESCRIPTION);
+    
 
   };
   const handleDescription = description => {
@@ -262,8 +266,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
           "P_REQUEST": requestNum,
-          "P_SCHEDULED_START_DATE": startDate? startDate:formatDate(),
-          "P_SCHEDULED_COMPLETION_DATE": completionDate? completionDate:formatDate(),
+          "P_SCHEDULED_START_DATE": startDate? startDate:initialDateTime,
+          "P_SCHEDULED_COMPLETION_DATE": completionDate? completionDate:initialDateTime,
         }
       }
     };
@@ -278,8 +282,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       });
 
-      if (response.status === 200) {
-        const { X_WORK_ORDER_NUM } = response.data.OutputParameters;
+      const { X_WORK_ORDER_NUM, X_STATUS } = response.data.OutputParameters;
+      if (X_STATUS === "S") {
         console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
         ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
         navigation.goBack();
@@ -412,9 +416,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     const date = new Date();
     return date.toLocaleString('sv-SE').replace('T', ' ');
   };
- const handleOrderDescription = (value)=>{
-  setWorkOrderDescription(value);
- }
+//  const handleOrderDescription = (value)=>{
+//   setAssetDescription(value);
+//  }
 
   return (
     <View style={styles.container}>
@@ -425,7 +429,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       >
         <SelectBox
           value={assetNumber}
-          label={t('Asset Serial Number')}
+          label={t('Asset Number')}
           onSelect={handleSelectAssetNumber}
           endPoint={'/workReq/asset_number/'}
           responseKey={'ASSET_NUMBER'}
@@ -444,18 +448,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
             setHeight(event.nativeEvent.contentSize.height);
           }}
         />
-        <TextInputField
-          value={workOrderDescription}
-          label={t('Work Order Description')}
-          onChangeText={handleDescription}
-          // multiline={true}
-          // textInputStyle={{
-          //   height: height,
-          // }}
-          // onContentSizeChange={(event) => {
-          //   setHeight(event.nativeEvent.contentSize.height);
-          // }}
-        />
+      
         <SelectBox
           value={assetGroup}
           label={t('Asset Group')}
@@ -496,15 +489,28 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           }}
           onContentSizeChange={(event) => { setHeight(event.nativeEvent.contentSize.height); }}
         />
+          <TextInputField
+          value={assetDescription}
+          label={t('Asset Description')}
+         // onChangeText={handleDescription}
+         editable={false}
+          multiline={true}
+          textInputStyle={{
+            height: height,
+          }}
+          onContentSizeChange={(event) => {
+            setHeight(event.nativeEvent.contentSize.height);
+          }}
+        />
         <DateAndTime
           label={t('Scheduled Start Date')}
           onSelect={handleStartDate}
-          defaultValue={formatDate()}
+          defaultValue={initialDateTime}
         />
         <DateAndTime
           label={t('Scheduled Completion Date')}
           onSelect={handleCompletionDate}
-          defaultValue={formatDate()}
+          defaultValue={initialDateTime}
         />
         <TextInputField
           value={duration}
@@ -570,7 +576,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           responseKey={'LIST_OF_PRIORITY'}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        {/* <View style={{ flexDirection: 'row', gap: 10 }}>
           <TouchableOpacity onPress={selectDoc}>
             <View
               style={styles.attachmentContainer}>
@@ -593,7 +599,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           <View style={{ marginTop: hp(5.5) }}>
             <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
           </View>
-        </View>
+        </View> */}
         <View
           style={{
             flexDirection: 'row',

@@ -47,7 +47,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     }
 
     if(fromMenu === "ADD_MATERIAL") {
-      navigation.navigate('Work Order Add Material', { data });
+      navigation.navigate('Work Order Add Material', { data,"from":fromMenu });
     }
 
   };
@@ -69,6 +69,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   
   
   const formatDate = (dateString) => {
+    console.log('datestring',dateString)
     const dateObject = new Date(dateString);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
@@ -77,7 +78,8 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView>
+      <ScrollView style={{flex:1}}>
+        
         <View style={styles.container}>
           {parsedData.map((item, index) => (
             <TouchableOpacity key={index}
@@ -99,11 +101,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
               </View>               
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
-                <Text style={styles.textValue}>{formatDate(item.START_DATE)} </Text>
+                <Text style={styles.textValue}>{formatDate(item.START_DATE?item.START_DATE:item.SCHEDULED_START_DATE)} </Text>
               </View>
+             
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
-                <Text style={styles.textValue}>{formatDate(item.COMPLETION_DATE)} </Text>
+                <Text style={styles.textValue}>{formatDate(item.COMPLETION_DATE?item.COMPLETION_DATE:item.SCHEDULED_COMPLETION_DATE )} </Text>
               </View>
               
               {/* <View style={[styles.textContainer, { marginTop: 15 }]}>
@@ -127,6 +130,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
             </TouchableOpacity>
           ))}
         </View>
+      
       </ScrollView>
       {fromWorkOrder && (
         <View style={styles.bottomView}>

@@ -190,7 +190,7 @@ const OperationResult = ({ navigation, route }) => {
     }
   }
   const handleAddMaterial = (data) => {
-    navigation.navigate('Work Order Add Material', { data });
+    navigation.navigate('Work Order Add Material', { data,"from":"OPERATION_RESULT"});
   };
   const closeModal = () => {
     setModalVisible(false);

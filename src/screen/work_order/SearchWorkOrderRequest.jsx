@@ -28,6 +28,7 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
   const [requestNumber, setRequestNumber] = useState('');
   const [orgId, setOrgId] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [initialDateTime, setInitialDateTime] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -39,6 +40,8 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
       }
       else { setOrgId(''); }
     };
+    const formattedDate = formatDate();
+    setInitialDateTime(formattedDate);
     getOrgID();
   }, []);
 
@@ -72,13 +75,13 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
     navigation.goBack();
   };
   const getWorkOrderResults = async () => {
-    setIsloading(true);
+    //setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`)
+    console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${initialDateTime}&P_EXP_RESOLUTION_DATE=${initialDateTime}&P_REQUEST_NUMBER=${requestNumber}`)
     try {
-      const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+      const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${formatDate()}&P_EXP_RESOLUTION_DATE=${formatDate()}&P_REQUEST_NUMBER=${requestNumber}`;
       console.log("WEBSERVICE URL ===> ", webserviceURL);
       const response = await axios.get(webserviceURL,
         {
@@ -112,6 +115,10 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
   const goToCreateWorkOrder = () => {
     navigation.navigate('Create Work Order');
   }
+  const formatDate = () => {
+    const date = new Date();
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
 
   return (
     <View style={styles.container}>
@@ -155,10 +162,12 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
         <DateAndTime
           label={t("Reported Date From")}
           onSelect={handleDateFrom}
+          defaultValue={initialDateTime}
         />
         <DateAndTime
           label={t("To")}
           onSelect={handleDateTo}
+          defaultValue={initialDateTime}
         />
         <TextInputField
           value={requestNumber}

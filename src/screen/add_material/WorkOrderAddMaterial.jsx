@@ -21,6 +21,7 @@ import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
 const WorkOrderAddMaterial = ({ navigation, route }) => {
+  console.log('route Add material',route.params.data)
   const { t, i18n } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1); 
   const [operation, setOperation] = useState('');
@@ -49,6 +50,9 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [entityId ,setEntityId]= useState('');
   const[isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [height, setHeight] = useState(40);
+  const [initialDateTime, setInitialDateTime] = useState('');
+  
+
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -62,12 +66,25 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     };
       
     const fromOperationResult = route.params.data;
-     if(fromOperationResult)
+    console.log('from operation result',fromOperationResult)
+     if(route.params.from === 'OPERATION_RESULT')
      {
+      console.log('goes',route.params.from)
       setOperation(fromOperationResult.OPERATION_NUMBER)
       setOperationDescription(fromOperationResult.OP_DESC);
-      setEntityId(fromOperationResult.WIP_ENTITY_ID);     
+      setEntityId(fromOperationResult.WIP_ENTITY_ID); 
+      setInitialDateTime(formatDate(route.params.data.SCHEDULED_START_DATE))
+          
      }
+     if(route.params.from === 'ADD_MATERIAL')
+     {
+      console.log('from add mateiral')
+      setInitialDateTime(defaultFormatDate())
+
+     }
+     
+    
+      
     getOrgID();
   }, []);
 
@@ -151,7 +168,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           "P_OPERATION_SEQ_NUM": operation,
           "P_WIP_ENTITY_ID": entityId, 
           "P_ITEM_TYPE": itemType,
-          "P_REQ_DATE": requiredDate,
+          "P_REQ_DATE":formatDate(route.params.data.SCHEDULED_START_DATE),
           "P_SUBINV": subinventory,
           "P_LOCATOR_ID": locatorId,
           "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial,
@@ -186,6 +203,14 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     }
   };
   const handleCancel = () => { navigation.goBack(); }
+  const formatDate = (formatDate) => {
+    const date = new Date(formatDate);
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
+  const defaultFormatDate = () => {
+    const date = new Date();
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
   // const RenderPageContent = page => {
   //   switch (page) {
   //     case 1:
@@ -399,6 +424,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         <DateAndTime
           label={t("Required Date")}
           onSelect={handleRequiredDate}
+          defaultValue={initialDateTime}
         />
         <TextInputField
           value={operationDescription}

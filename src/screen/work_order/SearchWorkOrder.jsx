@@ -26,6 +26,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
   const [orgId, setOrgId] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigatedFrom = route.params;
+  const [initialDateTime, setInitialDateTime] = useState('');
 
   useEffect(() => {
     const getOrgID = async () => {
@@ -37,6 +38,9 @@ const SearchWorkOrder = ({ navigation, route }) => {
       }
       else { setOrgId(''); }
     };
+    const formattedDate = formatDate();
+    setInitialDateTime(formattedDate);
+
     getOrgID();
   }, []);
 
@@ -81,9 +85,9 @@ const SearchWorkOrder = ({ navigation, route }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
+    console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${initialDateTime}&P_TO_DATE=${initialDateTime}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
     try {
-      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
+      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${initialDateTime}&P_TO_DATE=${initialDateTime?initialDateTime:dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -114,6 +118,10 @@ const SearchWorkOrder = ({ navigation, route }) => {
       ToastError(error.toString());
     }
   };
+  const formatDate = () => {
+    const date = new Date();
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
@@ -135,10 +143,12 @@ const SearchWorkOrder = ({ navigation, route }) => {
         <DateAndTime
           label={t('Start Date From')}
           onSelect={handleInputDateFrom}
+          defaultValue={initialDateTime}
         />
         <DateAndTime
           label={t('To')}
           onSelect={handleInputDateTo}
+          defaultValue={initialDateTime}
         />
         <SelectBox
           label={t('Department')}
