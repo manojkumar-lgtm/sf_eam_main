@@ -56,7 +56,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [startDate, setStartDate] = useState('');
   const [completionDate, setCompletionDate] = useState('');
   const [orgId, setOrgId] = useState('');
-  const [height, setHeight] = useState(60);
+  const [height, setHeight] = useState(80);
   const [loading, setIsloading] = useState(false);
   const [userId, setUserId] = useState('');
   const [departmentDescription, setDepartmentDescription] = useState('');
@@ -87,20 +87,31 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       }
     };
     const { RequestDetails } = route.params
+    const fromRequestDetails = route.params.from;
+    console.log('fromreeuqst detial',fromRequestDetails)
+    if(fromRequestDetails ==='REQUEST_DETAILS')
+    {    
     if (RequestDetails) {
       setRequestDetails(RequestDetails)
       setAssetNumber(RequestDetails.ASSET_NUMBER);
       setDescription(RequestDetails.DESCRIPTION);
       setDepartment(RequestDetails.DEPARTMENT_CODE);
-      setStartDate(RequestDetails.REPORTED_DATE);
-      setCompletionDate(RequestDetails.EXP_RESOLUTION_DATE);
+      setDepartmentID(RequestDetails.DEPARTMENT_ID)
+      setStartDate(defaultFormatDate(RequestDetails.REPORTED_DATE));
+      setCompletionDate(defaultFormatDate(RequestDetails.EXP_RESOLUTION_DATE));
       setRequestNum(RequestDetails.REQUEST_NUMBER);
       setAssetGroup(RequestDetails.ASSET_GROUP);
-
-      getAssetNumber();
-    }
+      setWIPAccount(requestDetails.WIP_ACCOUNTING_CLASS_CODE)
+     // setInitialDateTime(RequestDetails.REPORTED_DATE)
+      // const formattedDate = formatDate();
+      // setInitialDateTime(formattedDate);
+ 
+   //   getAssetNumber();
+    }}
+    else{
     const formattedDate = formatDate();
     setInitialDateTime(formattedDate); 
+    }
     getOrgID();
     getUserID();
 
@@ -121,14 +132,16 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           }
         }
       )
-      console.log('url', `${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
+      console.log('url',response.data, `${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
       setIsloading(false);
       const parsedData = parseResponse({ data: response.data });
-      console.log('asset ParsedData', parsedData)
+      console.log('asset ParsedData',response.data, parsedData)
+      const {ASSET_NUMBER}= response.data.OutputParameters;
+      console.log('asset Number data',ASSET_NUMBER)
 
       if (response.status === 200) {
         if (parsedData === null) {
-          // ToastError("Asset number details data not found")
+         //  ToastError("Asset number details data not found")
         }
         else {
           setAssetNumber(parsedData[0].INSTANCE_NUMBER);
@@ -140,7 +153,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           setCompletionDate(parsedData[0].EXP_RESOLUTION_DATE);
           setRequestNum(parsedData[0].REQUEST_NUMBER);
           setAssetGroup(parsedData[0].ASSET_GROUP);
-          setWIPAccount(parsedData[0].WIP_ACCOUNTING_CLASS_CODE);;
+          setWIPAccount(parsedData[0].WIP_ACCOUNTING_CLASS_CODE);
         }
       }
       else {
@@ -164,7 +177,6 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     setDepartmentID(option.OWNING_DEPARTMENT_ID);
     setDepartmentDescription(option.DESCRIPTION);
     
-
   };
   const handleDescription = description => {
     setDescription(description);
@@ -245,7 +257,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   };
 
   const HandleCreateWorkOrder = async () => {
-   // setIsloading(true);
+    setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -258,7 +270,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_USER_NAME": credentials.username,
           "P_OWNING_DEPARTMENT": departmentID,
           "P_CLASS_CODE": wipAccount,
-          "P_STATUS_TYPE": statusID,
+          "P_STATUS_TYPE": statusID, 
           "P_PRIORITY": priorityID,
           "P_DESCRIPTION": description,
           // "P_ASSET_ACTIVITY_ID": assetActivityID,
@@ -416,9 +428,10 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     const date = new Date();
     return date.toLocaleString('sv-SE').replace('T', ' ');
   };
-//  const handleOrderDescription = (value)=>{
-//   setAssetDescription(value);
-//  }
+  const defaultFormatDate = (dateFormat) => {
+    const date = new Date(dateFormat);
+    return date.toLocaleString('sv-SE').replace('T', ' ');
+  };
 
   return (
     <View style={styles.container}>
@@ -505,12 +518,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         <DateAndTime
           label={t('Scheduled Start Date')}
           onSelect={handleStartDate}
-          defaultValue={initialDateTime}
+         defaultValue={startDate?startDate:initialDateTime}
         />
         <DateAndTime
           label={t('Scheduled Completion Date')}
           onSelect={handleCompletionDate}
-          defaultValue={initialDateTime}
+          defaultValue={completionDate?completionDate:initialDateTime}
         />
         <TextInputField
           value={duration}

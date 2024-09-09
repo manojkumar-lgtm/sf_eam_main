@@ -69,7 +69,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   
   
   const formatDate = (dateString) => {
-    console.log('datestring',dateString)
+   // console.log('datestring',dateString)
     const dateObject = new Date(dateString);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
@@ -78,7 +78,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{flex:1}}>
+      <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false}>
         
         <View style={styles.container}>
           {parsedData.map((item, index) => (

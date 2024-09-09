@@ -11,7 +11,7 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
   const RequestDetails = route.params.data;
   console.log('request Details', RequestDetails)
   const goToCreateWorkOrder = () => {
-    navigation.navigate('Create Work Order', { RequestDetails });
+    navigation.navigate('Create Work Order', { RequestDetails,"from":"REQUEST_DETAILS" });
   };
   const requestDetails = [
     { title: 'Request Number', key: 'REQUEST_NUMBER' },
