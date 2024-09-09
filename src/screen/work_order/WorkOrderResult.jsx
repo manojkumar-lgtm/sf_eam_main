@@ -24,7 +24,7 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Description', key: 'DESCRIPTION'},
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Status', key: 'STATUS' },
-    { title: 'Work Order Type', key: 'WORK_ORDER_TYPE' },
+    { title: 'Work Order Type', key: 'WORK_ORDER_TYPE_DESC' },
     { title: 'Priority', key: 'PRIORITY' },
   ];
    useEffect(()=>{
