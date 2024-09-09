@@ -35,6 +35,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   console.log('parsed Data Work Orders',parsedData[0])
   const goToWorkOrderDetails = async (data) => {
     if(fromMenu === "WORK_ORDER") {
+      console.log("DATA =====> "), data;
       navigation.navigate('Work Order Details', { data,"from":fromMenu });
     }
 
@@ -69,7 +70,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   
   
   const formatDate = (dateString) => {
-   // console.log('datestring',dateString)
+    // console.log('datestring',dateString)
     const dateObject = new Date(dateString);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
