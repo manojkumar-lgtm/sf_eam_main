@@ -10,7 +10,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId, storeCreateWorkOrderFlag } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
@@ -88,7 +88,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     };
     const { RequestDetails } = route.params
     const fromRequestDetails = route.params.from;
-    console.log('fromreeuqst detial',fromRequestDetails)
+    console.log('fromreeuqst detial', RequestDetails,fromRequestDetails)
     if(fromRequestDetails ==='REQUEST_DETAILS')
     {    
     if (RequestDetails) {
@@ -101,7 +101,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       setCompletionDate(defaultFormatDate(RequestDetails.EXP_RESOLUTION_DATE));
       setRequestNum(RequestDetails.REQUEST_NUMBER);
       setAssetGroup(RequestDetails.ASSET_GROUP);
-      setWIPAccount(requestDetails.WIP_ACCOUNTING_CLASS_CODE)
+      setWIPAccount(RequestDetails.WIP_ACCOUNTING_CLASS_CODE)
+      setDepartmentDescription(RequestDetails.DEPT_DESC)
+      setAssetDescription(RequestDetails.ASSET_DESC)
      // setInitialDateTime(RequestDetails.REPORTED_DATE)
       // const formattedDate = formatDate();
       // setInitialDateTime(formattedDate);
@@ -216,8 +218,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
 
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.MEANING);
-    setStatusID(option.LOOKUP_CODE);
+    setStatus(option.STATUS);
+    setStatusID(option.STATUS_ID);
   };
 
   const handleWorkOrderType = option => {
@@ -298,7 +300,11 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       if (X_STATUS === "S") {
         console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
         ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
-        navigation.goBack();
+        if(route.params.from ==='REQUEST_DETAILS')
+        {
+          navigation.goBack();
+        }
+       
       } else {
         ToastError("Failed to create Work Order");
       }

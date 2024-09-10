@@ -41,6 +41,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
  const [fromOperationDetails, setFromOperationDetails] = useState('');
  const [height, setHeight] = useState(60);
+ const [initialDateTime, setInitialDateTime] = useState('');
 
   useEffect(() => {
     navigation.setOptions({
@@ -68,9 +69,10 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
         setUserId('');
       }
     };
-    const getEntityId = route.params.data.WIP_ENTITY_ID;
-    const operationResult = route.params.data;
    
+     if(route.params.from !== 'OPERATION_DETAILS'){  
+      const getEntityId = route.params.data.WIP_ENTITY_ID;
+      const operationResult = route.params.data;  
      if(operationResult)
      { setFromOperationDetails(operationResult)
        setOperation(operationResult.OPERATION_NUMBER);
@@ -89,11 +91,15 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
       };
        setStartTime(formatDate(operationResult.SCHEDULED_START_DATE));
        setEndTime(formatDate(operationResult.SCHEDULED_COMPLETION_DATE));
-       console.log('format Date',operationResult.SCHEDULED_START_DATE,startTime,formatDate())
+      // console.log('format Date',operationResult.SCHEDULED_START_DATE,startTime,formatDate())
 
      }
     if (getEntityId) { setEntityId(getEntityId) }
-
+    }else{
+      const formattedDate = formatDate();
+      setInitialDateTime(formattedDate); 
+      }
+  
     getOrgID();
     getUserID();
   }, []);
@@ -163,8 +169,8 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           "P_PERSON_EQU": employeeNumber,
           "P_OP_SEQ_NUMBER": operation,
           "P_LONG_DESCRIPTION": longDescription,
-          "P_START_DATE": startTime,
-          "P_COMPLETION_DATE": endTime
+          "P_START_DATE": startTime?startTime:initialDateTime,
+          "P_COMPLETION_DATE": endTime?endTime:initialDateTime
         }
       }
     };
@@ -310,6 +316,10 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const GoToPage = page => {
     setCurrentPage(page);
   };
+  const formatDate = () => {
+    const dateChange = new Date();
+    return dateChange.toLocaleString('sv-SE').replace('T', ' ');
+  };
 
   return (
     <View style={styles.container}>
@@ -384,12 +394,12 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
         <DateAndTime
           label={t('Start Time')}
           onSelect={handleStartTime}
-          defaultValue={startTime}
+          defaultValue={startTime?startTime:initialDateTime}
         />
         <DateAndTime
           label={t('End Time')}
           onSelect={handleEndTime}
-          defaultValue={endTime}
+          defaultValue={endTime?endTime:initialDateTime}
         />
         <TextInputField
           value={duration}

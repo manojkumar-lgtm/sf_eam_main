@@ -57,7 +57,7 @@ const OperationSearchWorkOrder = ({ navigation }) => {
     setDepartment(option.DEPARTMENT_CODE);
   };
   const handleStatus = (option) => {
-    setStatus(option.MEANING);
+    setStatus(option.STATUS);
   };
   const handleOperationSearch = async () => {
     setIsloading(true);

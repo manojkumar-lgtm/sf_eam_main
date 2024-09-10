@@ -80,7 +80,7 @@ const SelectBox = ({
               onSelect(item);
               setClicked(false);
             }}>
-            <Text style={styles.item}>{item.MEANING}</Text>
+            <Text style={styles.item}>{item.STATUS}</Text>
           </TouchableOpacity>
         );
       case "ASSET_TYPE":

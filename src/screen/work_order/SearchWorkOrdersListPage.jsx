@@ -25,14 +25,14 @@ const parseResponse = (response,key) => {
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
   const [processedStartDate, setProcessedStartDate] = useState("");
   const [processedCompletionDate,setProcessedCompletionDate] = useState("")
-  const [processedData, setProcessedData] = useState([])
+ // const [parsedData, setParsedData] = useState(null);
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
   const {OutPutKey} = route.params;
   const fromMenu = route.params.from;
-  const parsedData = parseResponse({ data: route.params.data },OutPutKey);
+  const parsedData = parseResponse({ data: route.params.data }, OutPutKey); 
   const { t, i18n } = useTranslation();
-  console.log('parsed Data Work Orders',parsedData[0])
+ // console.log('parsed Data Work Orders',parsedData[0]) 
   const goToWorkOrderDetails = async (data) => {
     if(fromMenu === "WORK_ORDER") {
       console.log("DATA =====> "), data;
@@ -79,7 +79,8 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false}>
+      
+      <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} showsVerticalScrollIndicator={false}>
         
         <View style={styles.container}>
           {parsedData.map((item, index) => (
@@ -133,6 +134,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
         </View>
       
       </ScrollView>
+ 
       {fromWorkOrder && (
         <View style={styles.bottomView}>
           {/* {parsedData.map((item, index) => (

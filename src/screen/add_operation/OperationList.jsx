@@ -2,8 +2,8 @@ import { View, Text, StyleSheet, TouchableOpacity,ScrollView} from 'react-native
 import React, { useState, useEffect } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
-import Icon from 'react-native-vector-icons/Foundation';
-import { fontScale, wp } from '../../constants/Styles';
+import Icon from 'react-native-vector-icons/AntDesign';
+import { fontScale,hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
@@ -14,6 +14,7 @@ import { ToastError } from '../../utils/Utils';
 const parseResponse = (response) => {
 //  console.log("PARSE RESPONSE ===> ", response);
   const rows = response.data.OutputParameters.LIST_OF_OPERATIONS.Row;
+  console.log('rows',rows)
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {
@@ -31,7 +32,7 @@ const OperationList = ({ navigation, route }) => {
   // const [orgId, setOrgId] = useState('');
   // const [personId, setPersonId] = useState('');
   const [operationData, setOperationData] = useState([]);
-  // const parsedData = parseResponse({ data: route?.params?.data || {} });
+  
   
   useEffect(() => {
     // getOrgID();
@@ -79,13 +80,17 @@ const OperationList = ({ navigation, route }) => {
 
       console.log("OPERATION RESPONSE ===>** ",response.data);
       setIsloading(false);
+     const {LIST_OF_OPERATIONS} = response.data.OutputParameters
+    console.log('list of operat',LIST_OF_OPERATIONS)
       if(response.status == 200) {
-        if(response.data.OutputParameters.LIST_OF_OPERATIONS) {
-          setOperationData(parseResponse(response));
-          console.log('operation data**',operationData)
-        } else {
+        if(LIST_OF_OPERATIONS !== null)
+        { 
+           setOperationData(parseResponse(response));
+        }
+       else {
           console.log("NO DATA FOUND ========");
-          ToastError("Operations not found");
+           setOperationData(LIST_OF_OPERATIONS)
+           console.log('opraiton list ',operationData)
         }
         
       } else {
@@ -101,8 +106,10 @@ const OperationList = ({ navigation, route }) => {
     }
   }
 
-  const GoToSearchWorkOrderPage = () => {
-    navigation.navigate('Operation Search Order');
+  const handleAddOperation = () => {
+    setIsloading(true)
+    navigation.navigate('Work Order Add Operation',{"from":"OPERATION_DETAILS"});
+    setIsloading(false)
   };
   
   const GoToOperationResultPage = () => {
@@ -119,7 +126,7 @@ const OperationList = ({ navigation, route }) => {
       <View >
       <CustomProgressBar visible={loading} />
       
-      { operationData.map((item, index) => (        
+      { operationData !== null? (operationData.map((item, index) => (        
       <TouchableOpacity
         onPress={()=>handleDetails(item)} key={index}
         style={styles.cardContainer}>
@@ -143,19 +150,12 @@ const OperationList = ({ navigation, route }) => {
           <Text style={styles.textTitle}>{t('Department')}:</Text>
           <Text style={styles.textValue}>{item.DEPARTMENT_CODE}</Text>
         </View>
-        {/* <Icon
-          name="alert"
-          size={wp(7)}
-          color="red"
-          style={{
-            position: 'absolute',
-            right: wp(4),
-            top: wp(3),
-          }}
-        /> */}
+        
       </TouchableOpacity>
      
-    ))}
+    ))):(<TouchableOpacity onPress={handleAddOperation} style ={{justifyContent: 'flex-end', alignItems: 'flex-end',marginTop:hp(70)}} >
+    <Icon name="pluscircle" size={50}  color={'#008AA9'} />
+  </TouchableOpacity>)}
      
       {/* <View style={{ flexDirection: 'row', position: 'absolute', bottom: 10, left: 0, right: 0, alignSelf: 'center', justifyContent: 'center' }}>
         <TouchableOpacity onPress={GoToSearchWorkOrderPage} style={{ alignItems: 'center', }}>
