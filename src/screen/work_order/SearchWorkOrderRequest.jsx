@@ -47,7 +47,7 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
 
   const handleAssetType = (option) => {
     setIsDropdownOpen(false);
-    console.log("ASSET TYPE ===>", option);
+    // console.log("ASSET TYPE ===>", option);
     setAssetType(option.MEANING);
   };
   const handleSelectDepartment = (option) => {
@@ -79,9 +79,10 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`)
+    const reportedDate = dateFrom.split(" ")[0];
+    console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${reportedDate}&P_REQUEST_NUMBER=${requestNumber}`)
     try {
-      const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${dateFrom}&P_EXP_RESOLUTION_DATE=${dateTo}&P_REQUEST_NUMBER=${requestNumber}`;
+      const webserviceURL = `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${reportedDate}&P_REQUEST_NUMBER=${requestNumber}`;
       console.log("WEBSERVICE URL ===> ", webserviceURL);
       const response = await axios.get(webserviceURL,
         {
@@ -112,9 +113,9 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
       ToastError(error.toString());
     };
   };
-  const goToCreateWorkOrder = () => {
-    navigation.navigate('Create Work Order');
-  }
+  // const goToCreateWorkOrder = () => {
+  //   navigation.navigate('Create Work Order');
+  // }
   const formatDate = () => {
     const date = new Date();
     return date.toLocaleString('sv-SE').replace('T', ' ');
@@ -164,11 +165,11 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
           onSelect={handleDateFrom}
       //   defaultValue={initialDateTime}
         />
-        <DateAndTime
+        {/* <DateAndTime
           label={t("To")}
           onSelect={handleDateTo}
        //   defaultValue={initialDateTime}
-        />
+        /> */}
         <TextInputField
           value={requestNumber}
           label={t("Request Number")}
