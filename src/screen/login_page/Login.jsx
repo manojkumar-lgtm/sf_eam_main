@@ -26,14 +26,14 @@ import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getI
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState('U2069'); //U2069
-  const [password, setPassword] = useState('A12345'); //A12345
+  const [username, setUsername] = useState(''); //U2069
+  const [password, setPassword] = useState(''); //A12345
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
-  // const baseURL = await AsyncStorage.getItem('instance_url');
-   // navigation.navigate('Instance',{baseURL});
-    navigation.navigate('attachment')
+  const baseURL = await AsyncStorage.getItem('instance_url');
+   navigation.navigate('Instance',{baseURL});
+    // navigation.navigate('attachment')
   };
 
   useEffect(() => {
