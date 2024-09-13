@@ -99,7 +99,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
       setIsloading(false);
       const Data = response.data;
       const { WORK_ORDER_SEARCH } = response.data.OutputParameters;
-      console.log('search**', WORK_ORDER_SEARCH)
+      console.log('search**',Data, WORK_ORDER_SEARCH)
       if (response.status === 200) {
         if (WORK_ORDER_SEARCH === null) {
           ToastError("No data found");

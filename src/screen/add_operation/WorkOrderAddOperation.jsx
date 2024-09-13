@@ -85,12 +85,10 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
        setEntityId(operationResult.WIP_ENTITY_ID);
        setDuration(operationResult.DURATION_HOURS);
        setLongDescription(operationResult.LONG_DESCRIPTION)
-       const formatDate = (date) => {
-        const dateChange = new Date(date);
-        return dateChange.toLocaleString('sv-SE').replace('T', ' ');
-      };
-       setStartTime(formatDate(operationResult.SCHEDULED_START_DATE));
-       setEndTime(formatDate(operationResult.SCHEDULED_COMPLETION_DATE));
+       const formattedDate = formatDate();
+       setInitialDateTime(formattedDate); 
+      //  setStartTime(formatDate(operationResult.SCHEDULED_START_DATE));
+      //  setEndTime(formatDate(operationResult.SCHEDULED_COMPLETION_DATE));
       // console.log('format Date',operationResult.SCHEDULED_START_DATE,startTime,formatDate())
 
      }
@@ -133,7 +131,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const handlePersonOrEquipment = (option) => {
     setIsDropdownOpen(false);
     setPersonOrEquipment(option.FULL_NAME);
-    setEmployeeNumber(option.EMPLOYEE_NUMBER);
+    setEmployeeNumber(option.PERSON_ID);
 
   };
   const handleStartTime = (time) => {
@@ -187,6 +185,8 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
       setIsloading(false);
       console.log("Add Operation Response", response.data)
       const { X_RETURN_STATUS } = response.data.OutputParameters;
+      const {X_ERROR_MSG} = response.data.OutputParameters;
+   //   console.log('x error message',X_RETURN_STATUS,response.data.OutputParameters)
       if (response.status === 200) {
         if (X_RETURN_STATUS === "S") {
           ToastSuccess("Operation Created")
@@ -196,9 +196,11 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
         }
       }
       else {
-        ToastError("Error");
+       // console.log('x error message',X_RETURN_STATUS,response.data.OutputParameters)
+        ToastError("Error",X_ERROR_MSG);
       }
     } catch (error) {
+      console.log('goes',error)
       setIsloading(false);
       ToastError(error.toString());
     }
@@ -388,7 +390,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           onSelect={handlePersonOrEquipment}
           endPoint={'/woOpraction/list_of_equipment/'}
           responseKey={'LIST_OF_EQUIPMENT'}
-          OrgId={`?P_ORGANIZATION_ID=${orgId}?P_PERSON_NAME=`}
+          OrgId={`?P_RESOURCE_ID=${resourceId}&P_ORGANIZATION_ID=${orgId}&P_PERSON_NAME=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <DateAndTime
