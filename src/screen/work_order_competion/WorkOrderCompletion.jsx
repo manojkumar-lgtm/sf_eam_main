@@ -10,7 +10,7 @@ import DateAndTime from '../../components/DateAndTime';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
-import { ToastError } from '../../utils/Utils';
+import { ToastError,ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
 
@@ -59,8 +59,8 @@ const WorkOrderCompletion = ({ navigation, route }) => {
     const dateFormat = new Date(date);
     return dateFormat.toLocaleString('sv-SE').replace('T', ' ');
   }; 
-  const startDate = formatDate(fromWorkOrders.START_DATE);
-  const completionDate = formatDate(fromWorkOrders.COMPLETION_DATE);
+  const startDate = formatDate(formatDate(fromWorkOrders.START_DATE?fromWorkOrders.START_DATE:fromWorkOrders.SCHEDULED_START_DATE));
+  const completionDate = formatDate(fromWorkOrders.COMPLETION_DATE?fromWorkOrders.COMPLETION_DATE:fromWorkOrders.SCHEDULED_COMPLETION_DATE );
  
   const handleActualStartDateTime = (date) => {
     setActualStartDateTime(date);
@@ -92,8 +92,8 @@ const WorkOrderCompletion = ({ navigation, route }) => {
           "P_CONTEXT_VALUE": contextValue,
           "P_COMMENTS": satisfactionComments,
           "P_ORGANIZATION_ID": orgId,
-          "P_ACTUAL_START_DATE": startDate?startDate:actualStartDateTime,
-          "P_ACTUAL_END_DATE": completionDate?completionDate:actualEndDateTime,
+          "P_ACTUAL_START_DATE": startDate,
+          "P_ACTUAL_END_DATE": completionDate,
           "P_ACTUAL_DURATION": actualDuration
         }
       }
@@ -136,7 +136,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
         label={t("Actual Start Date and Time")}
         Required ={'Required'}
         onSelect={handleActualStartDateTime}
-        defaultValue = {startDate?startDate:actualStartDateTime}
+        defaultValue = {startDate}
       />
       <TextInputField
         value={actualDuration}

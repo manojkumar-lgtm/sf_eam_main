@@ -9,12 +9,11 @@ import React, { useEffect, useState } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
-import SeparateEditIcon from '../../components/SeparateEditIcon';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-vector-icons/Entypo';
-import OperationModal from './OpertionModal';
+import OperationModal from './OperationModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
@@ -22,6 +21,7 @@ import CustomProgressBar from '../../components/CustomProgressBar';
 
 
 const OperationResult = ({ navigation, route }) => {
+  console.log('operation result route',route)
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -195,8 +195,7 @@ const OperationResult = ({ navigation, route }) => {
   const closeModal = () => {
     setModalVisible(false);
   };
-  const EditIconClick = () => {
-  };
+
   const selectDoc = async () => {
     try {
       // const doc = await DocumentPicker.pick({
@@ -251,7 +250,8 @@ const OperationResult = ({ navigation, route }) => {
       </View>
     ))}
     <TouchableOpacity style ={{bottom:hp(20),alignSelf:'flex-end'}}>
-     <SeparateEditIcon/>
+      <OperationModal Data ={operationDetails}/>
+   
      </TouchableOpacity>
           <View style={{ flexDirection: 'row', gap: 10, Left: 0, top:1 }}>
             <TouchableOpacity onPress={sampleAttachment}>

@@ -11,12 +11,11 @@ import { getUserCredentials, getPersonId, getUserId, getOrgId } from '../../Stor
 import { ToastError,ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
-
+import { useNavigation } from '@react-navigation/native';
 
 const OperationModal = (props) => {
-    const operationSequenceNumber = props.Data.OPERATION_SEQ_NUM;
-    const entityId = props.Data.WIP_ENTITY_IDY_ID;
-    const departmentId = props.Data.DEPARTMENT_ID;
+    console.log('props',props)
+    const navigation = useNavigation();
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [description, setDescription] = useState('');
@@ -24,6 +23,7 @@ const OperationModal = (props) => {
     const { t, i18n } = useTranslation();
     const [orgId, setOrgId] = useState('');
     const [userId, setUserId] = useState('');
+    const [returnStatus, setReturnStatus] = useState('')
     useEffect(() => {
         const getPersonID = async () => {
             const personIDData = await getPersonId();
@@ -36,7 +36,7 @@ const OperationModal = (props) => {
             if (orgIDData) {
                 const orgIDString = JSON.parse(orgIDData.orgID);
                 const orgID = orgIDString.map(org => org.ORG_ID);
-                setOrgId(orgID[[0]]);
+                setOrgId(orgID[0]);
             }
             else { setOrgId(''); }
         };
@@ -59,18 +59,22 @@ const OperationModal = (props) => {
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
         const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const entityId = props.Data.WIP_ENTITY_ID;
+        const departmentId = props.Data.DEPARTMENT_ID;
+        const sequenceNumber = props.Data.OPERATION_NUMBER;
         const payload = {
             "UPDATE_OP_DESCRIPTION_Input": {
                 "InputParameters": {
-                    "p_wip_entity_id": entityId,
-                    "p_org_id": orgId,
-                    "p_description": description,
-                    "p_user_id": userId,
-                    "p_department_id": departmentId,
-                    "p_seq_number": operationSequenceNumber
+                    "P_WIP_ENTITY_ID": entityId,
+                    "P_ORG_ID": orgId,
+                    "P_DESCRIPTION": description,
+                    "P_USER_ID": userId,
+                    "P_DEPARTMENT_ID": departmentId,
+                    "P_SEQ_NUMBER": sequenceNumber
                 }
             }
         }
+        console.log('payload modal operation',payload)
         try {
             const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
                 payload, {
@@ -83,13 +87,15 @@ const OperationModal = (props) => {
             setIsloading(false);
             const {X_RETURN_STATUS}  = response.data.OutputParameters;
             if(response.status === 200 &&  "S" === X_RETURN_STATUS)
-            {ToastSuccess("Description is Updated");}
+            {ToastSuccess("Description is Updated");
+               // navigation.goBack();
+               setReturnStatus(X_RETURN_STATUS)
+            }
             else{
                 ToastError("Error");
             }
 
-            console.log('response Description', response, `${baseURL}/woOpraction/update_op_description/`)
-          //  return response;
+            console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
         } catch (error) {
             setIsloading(false);
             ToastError(error.toString());
@@ -101,6 +107,11 @@ const OperationModal = (props) => {
     const handleDescription = (value) => {
         setDescription(value)
     };
+    const handleCancel = ()=>{
+  
+       if(returnStatus === "S")
+       { setModalVisible(!modalVisible)}
+    }
     return (
         <View>
             <CustomProgressBar visible={loading} />
@@ -136,12 +147,12 @@ const OperationModal = (props) => {
                                 marginTop: 30,
                                 justifyContent: 'space-around',
                             }}>
-                            <CommonButton label={t('Update')} btnField="isNotCancelBtn" onPress={() => handleUpdateDescription()} />
+                            <CommonButton label={t('Update')} btnField="isNotCancelBtn" onPress={handleUpdateDescription} />
 
                             <CommonButton
                                 label={t('Cancel')}
                                 btnField="isCancelBtn"
-                                onPress={() => setModalVisible(!modalVisible)}
+                                onPress={handleCancel}
                             />
                         </View>
                     </View>
