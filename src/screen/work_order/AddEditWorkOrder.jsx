@@ -97,16 +97,16 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       setDescription(RequestDetails.DESCRIPTION);
       setDepartment(RequestDetails.DEPARTMENT_CODE);
       setDepartmentID(RequestDetails.DEPARTMENT_ID)
-      setStartDate(defaultFormatDate(RequestDetails.REPORTED_DATE));
-      setCompletionDate(defaultFormatDate(RequestDetails.EXP_RESOLUTION_DATE));
+      // setStartDate(defaultFormatDate(RequestDetails.REPORTED_DATE));
+      // setCompletionDate(defaultFormatDate(RequestDetails.EXP_RESOLUTION_DATE));
       setRequestNum(RequestDetails.REQUEST_NUMBER);
       setAssetGroup(RequestDetails.ASSET_GROUP);
       setWIPAccount(RequestDetails.WIP_ACCOUNTING_CLASS_CODE)
       setDepartmentDescription(RequestDetails.DEPT_DESC)
       setAssetDescription(RequestDetails.ASSET_DESC)
      // setInitialDateTime(RequestDetails.REPORTED_DATE)
-      // const formattedDate = formatDate();
-      // setInitialDateTime(formattedDate);
+      const formattedDate = formatDate();
+      setInitialDateTime(formattedDate);
  
    //   getAssetNumber();
     }}
@@ -279,7 +279,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_WORK_ORDER_TYPE": workOrderTypeID,
           "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
-          "P_REQUEST": requestNum,
+          "P_REQUEST_NAME": requestNum,
           "P_SCHEDULED_START_DATE": startDate? startDate:initialDateTime,
           "P_SCHEDULED_COMPLETION_DATE": completionDate? completionDate:initialDateTime,
         }
