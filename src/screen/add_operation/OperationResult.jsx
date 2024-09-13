@@ -218,6 +218,7 @@ const OperationResult = ({ navigation, route }) => {
     // navigation.navigate('Operation Result');
   };
   const handleModalSignature = async () => {
+    console.log('call')
     setIsloading(true)
     navigation.navigate("Operation Completion", { operationDetails })
     setIsloading(false)
@@ -249,7 +250,7 @@ const OperationResult = ({ navigation, route }) => {
         <Text style={styles.textValue}>{item.value}</Text>
       </View>
     ))}
-    <TouchableOpacity style ={{bottom:hp(20),alignSelf:'flex-end'}}>
+    <TouchableOpacity style ={{bottom:hp(22.5),alignSelf:'flex-end'}}>
       <OperationModal Data ={operationDetails}/>
    
      </TouchableOpacity>

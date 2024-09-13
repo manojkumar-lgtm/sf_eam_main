@@ -95,7 +95,7 @@ const SignatureModal = ({ route, onOK, navigation }) => {
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
   const handleComplete = async () => {
-    handleSignature();
+  //  handleSignature();
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -126,8 +126,9 @@ const SignatureModal = ({ route, onOK, navigation }) => {
       console.log('response Completion ', response.data)
       setIsloading(false);
       const { X_RETURN_STATUS } = response.data.OutputParameters;
+      const {X_ERR_MESG} = response.data.OutputParameters;
       if (response.status === 200 && "S" === X_RETURN_STATUS) {
-        ToastSuccess("Description is Updated");
+        ToastSuccess(X_ERR_MESG);
         navigation.goBack()
       }
       else {
@@ -172,6 +173,7 @@ const SignatureModal = ({ route, onOK, navigation }) => {
       <View style={{ flexDirection: 'row', marginVertical: hp(10), justifyContent: 'space-around' }}>
         <CommonButton label='Complete' btnField="isNotCancelBtn" onPress={handleComplete} />
         <CommonButton label='Clear' btnField="isCancelBtn" onPress={handleClear} />
+      
       </View>
     </View>
   );

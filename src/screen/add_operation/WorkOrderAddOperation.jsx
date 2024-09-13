@@ -84,7 +84,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
        setResourceId(operationResult.RESOURCE_ID);
        setEntityId(operationResult.WIP_ENTITY_ID);
        setDuration(operationResult.DURATION_HOURS);
-       setLongDescription(operationResult.LONG_DESCRIPTION)
+      // setLongDescription(operationResult.LONG_DESCRIPTION)
        const formattedDate = formatDate();
        setInitialDateTime(formattedDate); 
       //  setStartTime(formatDate(operationResult.SCHEDULED_START_DATE));
@@ -190,6 +190,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
       if (response.status === 200) {
         if (X_RETURN_STATUS === "S") {
           ToastSuccess("Operation Created")
+          navigation.goBack();
         }
         else {
           ToastError("Error");

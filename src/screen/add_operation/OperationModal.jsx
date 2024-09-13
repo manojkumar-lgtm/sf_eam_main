@@ -14,7 +14,8 @@ import SeparateEditIcon from '../../components/SeparateEditIcon';
 import { useNavigation } from '@react-navigation/native';
 
 const OperationModal = (props) => {
-    console.log('props',props)
+ //   console.log('props',props,description)
+ console.log('going modal')
     const navigation = useNavigation();
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -49,12 +50,16 @@ const OperationModal = (props) => {
                 setUserId('');
             }
         };
+        setDescription('');
         getPersonID();
         getOrgID();
         getUserID();
     }, []);
 
     const handleUpdateDescription = async () => {
+        console.log('description',description)
+        if(description !== "")
+        {       
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const credentials = await getUserCredentials();
@@ -74,7 +79,7 @@ const OperationModal = (props) => {
                 }
             }
         }
-        console.log('payload modal operation',payload)
+        console.log('payload modal operation**',payload)
         try {
             const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
                 payload, {
@@ -88,8 +93,7 @@ const OperationModal = (props) => {
             const {X_RETURN_STATUS}  = response.data.OutputParameters;
             if(response.status === 200 &&  "S" === X_RETURN_STATUS)
             {ToastSuccess("Description is Updated");
-               // navigation.goBack();
-               setReturnStatus(X_RETURN_STATUS)
+               setModalVisible(!modalVisible);
             }
             else{
                 ToastError("Error");
@@ -100,17 +104,20 @@ const OperationModal = (props) => {
             setIsloading(false);
             ToastError(error.toString());
         }
+        }
+        else
+        { ToastError('Please Add Description')}
     };
     const handleEdit = () => {
         setModalVisible(!modalVisible);
     };
     const handleDescription = (value) => {
+         console.log('value')
         setDescription(value)
+
     };
     const handleCancel = ()=>{
-  
-       if(returnStatus === "S")
-       { setModalVisible(!modalVisible)}
+      setModalVisible(!modalVisible)
     }
     return (
         <View>
@@ -131,6 +138,7 @@ const OperationModal = (props) => {
                     <View style={styles.modalView}>
                         <View style={{ marginLeft: 8 }}>
                             <TextInputField
+                              value={description}
                                 label={t('Description')}
                                 numberOfLines={5}
                                 multiline={true}
@@ -138,7 +146,7 @@ const OperationModal = (props) => {
                                     maxHeight: hp(14),
                                     height: hp(14),
                                 }}
-                                onChangeText={(value) => handleDescription(value)}
+                                onChangeText={handleDescription}
                             />
                         </View>
                         <View
