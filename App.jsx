@@ -44,6 +44,7 @@ import SignatureModal from './src/screen/add_operation/SignatureModal';
 import sampleScreen from './src/screen/add_operation/sampleScreen';
 import attachmentScreen from './src/screen/add_operation/sampleScreen';
 import AttachmentScreen from './src/screen/add_operation/sampleScreen';
+import MaterialList from './src/screen/add_material/MaterialList';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -258,6 +259,10 @@ const App = () => {
           options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="attachment"
           component={AttachmentScreen}></Stack.Screen>
+          <Stack.Screen
+          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          name="Material List"
+          component={MaterialList}></Stack.Screen>
         
       </Stack.Navigator>
     );

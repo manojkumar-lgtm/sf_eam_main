@@ -8,23 +8,21 @@ import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getPersonId, getUserId, getOrgId } from '../../StoreData/Storage';
-import { ToastError,ToastSuccess } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
 import { useNavigation } from '@react-navigation/native';
 
-const OperationModal = (props) => {
- //   console.log('props',props,description)
- console.log('going modal')
-    const navigation = useNavigation();
+const LongDescriptionModal = (props) => {
+       console.log('props long description',props,)
+
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
-    const [description, setDescription] = useState('');
+    const [longDescription, setLongDescription] = useState('');
     const [personId, setPersonId] = useState('');
     const { t, i18n } = useTranslation();
     const [orgId, setOrgId] = useState('');
     const [userId, setUserId] = useState('');
-    const [returnStatus, setReturnStatus] = useState('')
     useEffect(() => {
         const getPersonID = async () => {
             const personIDData = await getPersonId();
@@ -50,74 +48,82 @@ const OperationModal = (props) => {
                 setUserId('');
             }
         };
-        setDescription('');
+        setLongDescription('');
         getPersonID();
         getOrgID();
         getUserID();
     }, []);
 
     const handleUpdateDescription = async () => {
-        console.log('description',description)
-        if(description !== "")
-        {       
-        setIsloading(true);
-        const baseURL = await AsyncStorage.getItem('instance_url');
-        const credentials = await getUserCredentials();
-        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-        const entityId = props.Data.WIP_ENTITY_ID;
-        const departmentId = props.Data.DEPARTMENT_ID;
-        const sequenceNumber = props.Data.OPERATION_NUMBER;
-        const payload = {
-            "UPDATE_OP_DESCRIPTION_Input": {
-                "InputParameters": {
-                    "P_WIP_ENTITY_ID": entityId,
-                    "P_ORG_ID": orgId,
-                    "P_DESCRIPTION": description,
-                    "P_USER_ID": userId,
-                    "P_DEPARTMENT_ID": departmentId,
-                    "P_SEQ_NUMBER": sequenceNumber
+        //   console.log('description',description)
+
+        if (longDescription !== "") {
+            setIsloading(true);
+            const baseURL = await AsyncStorage.getItem('instance_url');
+            const credentials = await getUserCredentials();
+            const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+            const entityId = props.Data.WIP_ENTITY_ID;
+            const departmentId = props.Data.DEPARTMENT_ID;
+            const sequenceNumber = props.Data.OPERATION_NUMBER;
+            const operationDescription = props.Data.OP_DESC;
+           
+            const payload = {
+                "UPDATE_OP_DESCRIPTION_Input": {
+                    "InputParameters": {
+                        "P_WIP_ENTITY_ID": entityId,
+                        "P_ORG_ID": orgId,
+                        "P_DESCRIPTION": operationDescription,
+                        "P_LONG_DESC":longDescription,
+                        "P_USER_ID": userId,
+                        "P_DEPARTMENT_ID": departmentId,
+                        "P_SEQ_NUMBER": sequenceNumber
+                    }
                 }
             }
-        }
-        console.log('payload modal operation**',payload)
-        try {
-            const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
-                payload, {
-                headers: {
-                    'Authorization': authHeader,
-                    'Content-Type': 'application/json'
-                },
 
-            });
-            setIsloading(false);
-            const {X_RETURN_STATUS}  = response.data.OutputParameters;
-            if(response.status === 200 &&  "S" === X_RETURN_STATUS)
-            {ToastSuccess("Description is Updated");
-               setModalVisible(!modalVisible);
-            }
-            else{
-                ToastError("Error");
-            }
+            console.log('payload modal operation**', payload)
 
-            console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
-        } catch (error) {
-            setIsloading(false);
-            ToastError(error.toString());
+                try {
+                    const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
+                        payload, {
+                        headers: {
+                            'Authorization': authHeader,
+                            'Content-Type': 'application/json'
+                        },
+
+                    });
+                    setIsloading(false);
+                    const { X_RETURN_STATUS } = response.data.OutputParameters;
+                    if (response.status === 200 && "S" === X_RETURN_STATUS) {
+                        ToastSuccess("Description is Updated");
+                        setModalVisible(!modalVisible);
+                    }
+                    else {
+                        ToastError("Error");
+                    }
+
+                    console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
+                } catch (error) {
+                    setIsloading(false);
+                    ToastError(error.toString());
+                }
+            
+            
         }
-        }
-        else
-        { ToastError('Please Add Description')}
+        else { ToastError('Please Add Description') }
     };
     const handleEdit = () => {
+        setIsloading(true);
         setModalVisible(!modalVisible);
+        setIsloading(false);
     };
-    const handleDescription = (value) => {
-         console.log('value')
-        setDescription(value)
+    const handleLongDescription = (value) => {
+        console.log('value')
+        setLongDescription(value)
 
     };
-    const handleCancel = ()=>{
-      setModalVisible(!modalVisible)
+    const handleCancel = () => {
+        setModalVisible(!modalVisible)
     }
     return (
         <View>
@@ -136,9 +142,9 @@ const OperationModal = (props) => {
                         backgroundColor: 'rgba(0, 0, 0, 0.25)',
                     }}>
                     <View style={styles.modalView}>
-                        <View style={{ marginLeft: 8 }}>
+                        <View style={{ marginLeft: wp(1)}}>
                             <TextInputField
-                              value={description}
+                                value={longDescription}
                                 label={t('Description')}
                                 numberOfLines={5}
                                 multiline={true}
@@ -146,13 +152,13 @@ const OperationModal = (props) => {
                                     maxHeight: hp(14),
                                     height: hp(14),
                                 }}
-                                onChangeText={handleDescription}
+                                onChangeText={handleLongDescription}
                             />
                         </View>
                         <View
                             style={{
                                 flexDirection: 'row',
-                                marginTop: 30,
+                                marginTop: hp(2),
                                 justifyContent: 'space-around',
                             }}>
                             <CommonButton label={t('Update')} btnField="isNotCancelBtn" onPress={handleUpdateDescription} />
@@ -177,47 +183,7 @@ const OperationModal = (props) => {
 
 };
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: Colors.white,
-    },
-    cardContainer: {
-        marginTop: 10,
-        backgroundColor: Colors.CardBackground2,
-        margin: 15,
-        borderRadius: 10,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: Colors.BlueLagoon
-        // shadowColor: 'black',
-        // shadowRadius: 10,
-        // shadowOpacity: 0.3,
-        // elevation: 5,
-        // shadowOffset: {
-        //   width: 0,
-        //   height: 5,
-        // },
-    },
-    textContainer: { flexDirection: 'row', justifyContent: 'space-between' },
-
-    textTitle: {
-        fontSize: fontScale(11),
-        color: Colors.Black,
-        width: '35%',
-        fontFamily: 'Mulish-Bold',
-    },
-    textValue: {
-        fontSize: fontScale(11),
-        color: Colors.Black,
-        width: '65%',
-        textAlign: 'left',
-        fontFamily: 'Mulish-Bold',
-    },
-    centeredView: {
-        alignSelf: 'center',
-        justifyContent: 'center',
-        marginBottom: hp(10),
-    },
+ 
     modalView: {
         marginTop: hp(5),
         width: '100%',
@@ -229,26 +195,7 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
-    },
-    button: {
-        borderRadius: 20,
-        padding: 10,
-        elevation: 2,
-    },
-    buttonOpen: {
-        backgroundColor: '#F194FF',
-    },
-    buttonClose: {
-        backgroundColor: '#2196F3',
-    },
-    textStyle: {
-        color: 'white',
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    modalText: {
-        marginBottom: 15,
-        textAlign: 'center',
-    },
+    }
+    
 });
-export default OperationModal;
+export default LongDescriptionModal;

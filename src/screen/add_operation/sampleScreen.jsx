@@ -2,8 +2,8 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  ScrollView,
+  TouchableOpacity,TextInput,
+  ScrollView,Button
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import Colors from '../../constants/Colors';
@@ -14,15 +14,58 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-vector-icons/Entypo';
-import OperationModal from './OperationModal';
+import OperationModal from './OperationDescriptionModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
 import RNFS from 'react-native-fs';
 import { encode } from 'react-native-base64';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import moment from 'moment';
+
 
 const AttachmentScreen = () => {
+
+
+  const [show, setShow] = useState(false);
+  const [formattedDate, setFormattedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const onChange = (event, date) => {
+    if (event.type === 'set') {
+      const selected = date || selectedDate;
+      setSelectedDate(selected);
+      
+      // Format the selected date and display it in the TextInput
+      const formatted = moment(selected).format('YYYY-MM-DD HH:mm:ss');
+      setFormattedDate(formatted);
+
+      console.log('Selected Date:', formatted);
+    }
+    setShow(false);
+  };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   const [loading, setIsloading]= useState(false)
   const HandleAttachment = async () => {
@@ -94,7 +137,26 @@ const AttachmentScreen = () => {
           </Text>
         </View>
       </View>
-    </View>
+   
+    <View style ={{marginTop:50}}>
+    <Button title="Select Date" onPress={() => setShow(true)} />
+
+    {show && (
+      <DateTimePicker
+        value={selectedDate}
+        mode="date"
+        display="default"
+        onChange={onChange}
+      />
+    )}
+      <TextInput
+        style={{ height: 40, borderColor: 'gray', borderWidth: 1, marginTop: 10 }}
+        value={formattedDate}
+        editable={false} // Make it read-only
+        placeholder="Selected date will appear here"
+      />
+  </View>
+  </View>
   )
 }
 

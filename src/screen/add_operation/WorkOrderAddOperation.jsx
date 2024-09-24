@@ -173,6 +173,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
       }
     };
     console.log('Operation Response and Payload', payload)
+    setIsloading(false);
     try {
       const response = await axios.post(`${baseURL}/woOpraction/xx_create_operation/`,
         payload, {
@@ -389,9 +390,8 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           value={personOrEquipment}
           label={t('Person Or Equipment')}
           onSelect={handlePersonOrEquipment}
-          endPoint={'/woOpraction/list_of_equipment/'}
+          endPoint={`/woOpraction/list_of_equipment/?P_RESOURCE_ID=${resourceId}&P_ORGANIZATION_ID=${orgId}&P_PERSON_NAME=`}
           responseKey={'LIST_OF_EQUIPMENT'}
-          OrgId={`?P_RESOURCE_ID=${resourceId}&P_ORGANIZATION_ID=${orgId}&P_PERSON_NAME=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <DateAndTime

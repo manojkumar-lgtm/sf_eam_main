@@ -33,7 +33,7 @@ const LoginPage = ({navigation}) => {
   const GoToInstancePage = async () => {
   const baseURL = await AsyncStorage.getItem('instance_url');
    navigation.navigate('Instance',{baseURL});
-    // navigation.navigate('attachment')
+  //  navigation.navigate('Work Order Add Material',{'from':'LOGIN'})
   };
 
   useEffect(() => {
@@ -51,8 +51,10 @@ const LoginPage = ({navigation}) => {
 
   const HandleUserAuth = async () => {
     setIsloading(true);
-    await storeUserCredentials(username, password);
+  await storeUserCredentials("API_AUTH_USER", "A12345");
+    // await storeUserCredentials(username,password)
     const credentials = await getUserCredentials();
+    console.log('credentials',credentials)
     const defaultIsResetToggle = await getIsResetResponsibility();
     const responsibilitiesData = await getResponsibilityData();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
@@ -98,8 +100,10 @@ const LoginPage = ({navigation}) => {
                     'Content-Type': 'application/json'
                   }
                 }
-              );        
+              );    
+              console.log('responsbility url',`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`)  
               if (ResponsiblityResponse.status === 200) {
+
                 const Data = ResponsiblityResponse.data;
                 navigation.navigate('Responsibility',{Data});
               } else {

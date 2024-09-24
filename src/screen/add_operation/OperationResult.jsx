@@ -2,7 +2,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  TouchableOpacity, TextInput,
   ScrollView,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
@@ -13,15 +13,16 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import DocumentPicker from 'react-native-document-picker';
 import Icon from 'react-native-vector-icons/Entypo';
-import OperationModal from './OperationModal';
+import OperationModal from './OperationDescriptionModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
+import LongDescriptionModal from './LongDescriptionModal';
 
 
 const OperationResult = ({ navigation, route }) => {
-  console.log('operation result route',route)
+  console.log('operation result route', route)
   const { t, i18n } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
@@ -37,7 +38,7 @@ const OperationResult = ({ navigation, route }) => {
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
-  
+
   const startDate = formatDateTime(operationDetails.SCHEDULED_START_DATE);
   const completionDate = formatDateTime(operationDetails.SCHEDULED_COMPLETION_DATE);
 
@@ -98,7 +99,7 @@ const OperationResult = ({ navigation, route }) => {
     setIsloading(true);
     const detailOperation = route.params.data;
     if (detailOperation) {
-      setOperationDetails(detailOperation);   
+      setOperationDetails(detailOperation);
     }
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -190,8 +191,13 @@ const OperationResult = ({ navigation, route }) => {
     }
   }
   const handleAddMaterial = (data) => {
-    navigation.navigate('Work Order Add Material', { data,"from":"OPERATION_RESULT"});
-  };
+    console.log('data',data)
+   // console.log('sequence number and work order id',operationDetails.OPERATION_NUMBER,operationDetails.WIP_ENTITY_ID)
+    const operationSequenceNumber = operationDetails.OPERATION_NUMBER;
+    const operationWorkOrderId = operationDetails.WIP_ENTITY_ID;
+    navigation.navigate('Material List',{data,'from': "OPERATION_RESULT",'SequenceNumber':operationSequenceNumber,'WorkOrderId':operationWorkOrderId})
+  }
+
   const closeModal = () => {
     setModalVisible(false);
   };
@@ -223,7 +229,7 @@ const OperationResult = ({ navigation, route }) => {
     navigation.navigate("Operation Completion", { operationDetails })
     setIsloading(false)
   };
-  const sampleAttachment = ()=>{
+  const sampleAttachment = () => {
     navigation.navigate("sampleScreenss")
   }
   const details = [
@@ -237,37 +243,48 @@ const OperationResult = ({ navigation, route }) => {
     { label: t('Scheduled Start Date'), value: startDate },
     { label: t('Scheduled Completion Date'), value: completionDate },
     { label: t('Duration Hours'), value: operationDetails.DURATION_HOURS },
-    { label: t('Resource Code'), value: operationDetails.RESOURCE_CODE }
+    { label: t('Resource Code'), value: operationDetails.RESOURCE_CODE },
   ];
+  const [newTextInput, setNewTextInput] = useState(details); // assuming initialDetails is your initial data
+
+  const handleInputChange = (text, index) => {
+    const updatedDetails = [...details];
+    updatedDetails[index].inputValue = text;
+    setNewTextInput(updatedDetails);
+  };
 
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <View>
-      {details.map((item, index) => (
-      <View key={index} style={styles.textContainer}>
-        <Text style={styles.textTitle}>{item.label}:</Text>
-        <Text style={styles.textValue}>{item.value}</Text>
-      </View>
-    ))}
-    <TouchableOpacity style ={{bottom:hp(22.5),alignSelf:'flex-end'}}>
-      <OperationModal Data ={operationDetails}/>
-   
-     </TouchableOpacity>
-          <View style={{ flexDirection: 'row', gap: 10, Left: 0, top:1 }}>
-            <TouchableOpacity onPress={sampleAttachment}>
-              <SeparateAttachmentIcon />
-            </TouchableOpacity>
-            <View style={{ marginTop: hp(5.5) }}>
-              <Text
-                style={{ fontSize: fontScale(10), color: '#008AA9', flexShrink: 1 }}>
-                {docName}
-              </Text>
+      <ScrollView showsVerticalScrollIndicator={false} style={{bottom:hp(1)}}>
+        {details.map((item, index) => (
+          <View key={index} style={styles.textContainer}>
+
+            <Text style={styles.textTitle}>{item.label}:</Text>
+            <Text style={styles.textValue}> {item.value}</Text>
+            <View style={{ flexDirection: 'row',bottom:0}}>
+              {item.label === 'Operation Description' && (
+                <TouchableOpacity>
+                  <OperationModal Data={operationDetails} />
+                </TouchableOpacity>
+              )}
+              {item.label === 'Long Description' && (
+                <TouchableOpacity>
+                  <LongDescriptionModal Data={operationDetails} />
+                </TouchableOpacity>
+              )}
             </View>
           </View>
+        ))}
+         
+         <View style={{ flexDirection: 'row', gap: 10, left: 0, bottom: hp(4), position: 'relative' }}>
+          <TouchableOpacity onPress={sampleAttachment} >
+            <SeparateAttachmentIcon />
+          </TouchableOpacity>
+          </View>
+          </ScrollView>
        
-
-      </View>
+      
       <View
         style={{
           position: 'absolute',
@@ -275,11 +292,10 @@ const OperationResult = ({ navigation, route }) => {
           left: 0,
           right: 0,
           flexDirection: 'row',
-          //  marginTop: hp(25), 
           backgroundColor: '#FFFFFF',
           justifyContent: 'space-between',
-         // alignItems: 'center',
-          paddingHorizontal: wp(5),
+          paddingVertical: wp(1),
+          paddingHorizontal: wp(3),
         }}>
         <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleAddOperation(operationDetails)}>
           <Icon name="circle-with-plus" size={30} color="#008AA9" />
@@ -305,7 +321,7 @@ const OperationResult = ({ navigation, route }) => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => handleAddMaterial(operationDetails)}
+          onPress={()=> handleAddMaterial(operationDetails)}
           style={{ alignItems: 'center' }}>
           <Icon name="folder" size={30} color={Colors.BlueLagoon} />
           <Text
@@ -343,7 +359,7 @@ const OperationResult = ({ navigation, route }) => {
                   {t('Clock-Out')}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ alignItems: 'center',marginLeft: wp(3) }} onPress={() => handleClockInOut("HOLD")}>
+              <TouchableOpacity style={{ alignItems: 'center', marginLeft: wp(3) }} onPress={() => handleClockInOut("HOLD")}>
                 <Icon name="controller-paus" size={30} color={Colors.BlueLagoon} />
                 <Text
                   style={{
@@ -358,7 +374,7 @@ const OperationResult = ({ navigation, route }) => {
           )}
           {clockInOutStatus === "RESUME" && (
             <View style={{ flexDirection: 'row' }} >
-              <TouchableOpacity style={{ alignItems: 'center',marginRight: wp(2) }} onPress={() => handleClockInOut("CLOCK_OUT")}>
+              <TouchableOpacity style={{ alignItems: 'center', marginRight: wp(2) }} onPress={() => handleClockInOut("CLOCK_OUT")}>
                 <Icon name="clock" size={30} color={Colors.BlueLagoon} />
                 <Text
                   style={{
@@ -396,7 +412,7 @@ const OperationResult = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
       </View>
-      
+
     </View>
   );
 };
@@ -418,7 +434,7 @@ const styles = StyleSheet.create({
   textValue: {
     fontSize: fontScale(12),
     color: Colors.Black,
-    width: '50%',
+    width: '40%',
     textAlign: 'left',
     fontFamily: 'Mulish-Bold',
   },

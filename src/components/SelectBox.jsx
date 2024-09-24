@@ -264,6 +264,16 @@ const SelectBox = ({
                     <Text style={styles.item}>{item.FULL_NAME}</Text>
                   </TouchableOpacity>
                 );
+                 case "LIST_OF_LOCATOR":
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      onSelect(item);
+                      setClicked(false);
+                    }}>
+                    <Text style={styles.item}>{item.CONCATENATED_SEGMENTS}</Text>
+                  </TouchableOpacity>
+                );
               //GET_ASSET_STATUS
            
       default:

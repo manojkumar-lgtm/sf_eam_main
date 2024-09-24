@@ -57,8 +57,9 @@ const ViewAssets = ({ navigation }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    
     try {
-      const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
+      const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -68,10 +69,9 @@ const ViewAssets = ({ navigation }) => {
       )
       setIsloading(false);
       const Data = response.data;
-      const { GET_WO_ASSET } = response.data.OutputParameters;
-       console.log('View Assets Response ', Data, `${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`)
+      const { GET_SEARCH_RESULTS } = response.data.OutputParameters;
       if (response.status === 200) {
-        if (GET_WO_ASSET === null) {
+        if (GET_SEARCH_RESULTS === null) {
           ToastError("No data found");
         }
         else {

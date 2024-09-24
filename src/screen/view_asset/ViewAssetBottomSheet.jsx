@@ -13,7 +13,7 @@ import WorkRequestDetails from '../work_req/WorkRequestDetails';
 import AssetDetails from './ViewAssetsDetails';
 
 const parseResponse = (response) => {
-  const rows = response.data.OutputParameters.GET_WO_ASSET.Row;
+  const rows = response.data.OutputParameters.GET_SEARCH_RESULTS.Row;
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {
@@ -24,8 +24,9 @@ const parseResponse = (response) => {
 };
 const ViewAssetBottomSheet = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data});
+  
 
-//  console.log('route bottom tab',route,parsedData[0])
+  console.log('route bottom tab',route,parsedData)
   const Tab = createBottomTabNavigator();
 
   const HeaderRight = () => {
@@ -94,7 +95,7 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
         <Tab.Screen
           name="Work Orders"
           component={WorkOrderResult}
-          initialParams={{data: parsedData[0] }}
+          initialParams={{data: parsedData[0],from:'VIEW_ASSET' }}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (

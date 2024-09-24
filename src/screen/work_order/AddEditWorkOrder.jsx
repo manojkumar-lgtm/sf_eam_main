@@ -198,6 +198,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     setIsDropdownOpen(false);
     setDepartment(option.DEPARTMENT_CODE);
     setDepartmentID(option.DEPARTMENT_ID);
+    setDepartmentDescription(option.DEPARTMENT_CODE);
   };
 
   const handleReqNum = option => {

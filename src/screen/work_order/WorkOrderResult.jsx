@@ -9,13 +9,23 @@ import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError,ToastSuccess } from '../../utils/Utils';
 
-
+const parseResponse = (response,key) => {
+  const rows = response.data.OutputParameters.GET_WO_ASSET.Row ;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
 const WorkOrderResult = ({ route }) => {
-  console.log('route',route.params)
+//  console.log('route',route.params)
 
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [workOrderDetail,setWorkOrderDetails ] = useState('');
+  const [assetWorkOrders, setAssetWorkOrders]= useState('');
   const details = [
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
     // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
@@ -26,41 +36,41 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Status', key: 'STATUS' },
     { title: 'Work Order Type', key: 'WORK_ORDER_TYPE_DESC' },
     { title: 'Priority', key: 'PRIORITY' },
+    {title:'Work Request Number',key:'WORK_REQUEST_NUMBER'}
   ];
    useEffect(()=>{
-    // const getOrgID = async () => {
-    //   const orgIDData = await getOrgId();
-    //   if (orgIDData) {
-    //     const orgIDString = JSON.parse(orgIDData.orgID);
-    //     const orgID = orgIDString.map(org => org.ORG_ID);
-    //     setOrgId(orgID[0]);
-    //   }
-    //   else { setOrgId(''); }
-    // };
+   
   
   const workOrderDetails = route.params.data;
-  
-  console.log('workOrder Details',route)
+ 
+  console.log('workOrder Details',route.params.from)
   if(workOrderDetails)
   {
     setWorkOrderDetails(workOrderDetails)  
   }
-  if(route.params.from !== "WORK_ORDER" )
+  if(route.params.from === 'VIEW_ASSET' )
   {
-    getWorkOrders(workOrderDetails.ASSET_NUMBER,workOrderDetails.LAST_VLD_ORGANIZATION_ID)
+    console.log('get work orders**',route.params.from)
+    getWorkOrders(workOrderDetails.ASSET_NUMBER)
   }
 
 },[])
 
-const getWorkOrders = async (assetNumber,orgId) => {
-  console.log('assetNumber',orgId,assetNumber)
+const getWorkOrders = async (assetNumber) => {
+  console.log('assetNumber',assetNumber)
   setIsloading(true);
   const baseURL = await AsyncStorage.getItem('instance_url');
   const credentials = await getUserCredentials();
+
   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
- console.log('url',`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}`)
+  const orgIDData = await getOrgId();
+  const orgIDString = JSON.parse(orgIDData.orgID);
+  const orgID = orgIDString.map(org => org.ORG_ID);
+  console.log('orgid',orgID[0])
+
+ console.log('url',`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgID[0]}&P_ASSET_NUMBER=${assetNumber}`)
   try {
-    const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${workOrderDetail.ASSET_NUMBER}`,
+    const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgID[0]}&P_ASSET_NUMBER=${workOrderDetail.ASSET_NUMBER}`,
       {
         headers: {
           'Authorization': authHeader,
@@ -70,6 +80,13 @@ const getWorkOrders = async (assetNumber,orgId) => {
     )
       setIsloading(false); 
       console.log('search**',response.data)
+     // const parsedData = parseResponse({ data: response.data });
+     // console.log('parsedData',parsedData[0])
+      // if(response.status === 200)
+      // {
+      //    setAssetWorkOrders(parsedData[0])
+      // }
+    //  console.log('get',assetWorkOrders)
           // if(response.status === 200 ){
           //   if()
           //     {

@@ -19,7 +19,7 @@ const ViewAssetResult = ({ navigation, route }) => {
   console.log('route from bottom',JSON.stringify(route))
   const parsedData = parseResponse({ data: route.params.route.params.Data});
 
-  console.log('parsed Data View Assets',parsedData[0])
+  console.log('parsed Data View Assets',parsedData)
   const assetResult = parsedData[0]
   const { t, i18n } = useTranslation();
   const [highlight, isHighLight] = useState(false)
@@ -44,7 +44,7 @@ const ViewAssetResult = ({ navigation, route }) => {
     navigation.navigate('ViewAssetBottomSheet', { data })
   }
   const results = [
-    { title: 'Asset Description', key: 'ASSET_DESC' },
+    { title: 'Asset Description', key: 'ASSET_DESCRIPTION' },
     { title: 'Asset Group', key: 'ASSET_GROUP' },
     { title: 'Asset Group Description', key: 'ASSET_GROUP_DESC' },
     { title: 'Asset Number', key: 'ASSET_NUMBER' },
