@@ -9,9 +9,13 @@ const WorkRequestDetails = ({ navigation, route }) => {
   const workRequestDetail = route.params.data
   const { t, i18n } = useTranslation();
   const details = [
-    { title: 'Supplier Warranty Expiration', key: '09/03/2023 10:02:05' },
-    { title: 'Maintainable', key: 'MAINTAINABLE_FLAG_DISPLAY' },
-    { title: 'Description', key: 'ASSET_DESC' },
+    { title: 'Request Number', key: '442534' },
+    { title: 'Description', key: 'cryo flasK not WORKING again ' },
+    { title: 'Asset Type', key: 'capital' },
+    { title: 'Asset Group', key: '04-29' },
+    { title: 'Asset Number', key: 'THAG00972' },
+    { title: 'Status', key: 'Complete' },
+    { title: 'Request By Date', key: '2022/07/31 17:30:38' },
   ];
   return (
     <View style={styles.container}>

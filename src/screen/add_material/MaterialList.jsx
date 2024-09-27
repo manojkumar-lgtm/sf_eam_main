@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getPersonId, getUserId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { ToastError } from '../../utils/Utils';
+import { ToastError, ToastSuccess } from '../../utils/Utils';
 import Icon from 'react-native-vector-icons/Foundation';
+import CommonButton from '../../components/CommonButton';
 
 
 const parseResponse = (response) => {
@@ -23,8 +24,8 @@ const parseResponse = (response) => {
     });
 };
 
-const MaterialList = ({ route,navigation }) => {
-    console.log('route material list***', route.params)
+const MaterialList = ({ route, navigation }) => {
+    //   console.log('route material list***', route.params)
     const { t, i18n } = useTranslation();
     const [loading, setIsloading] = useState(false);
     const [materialList, setMaterialList] = useState([]);
@@ -57,93 +58,178 @@ const MaterialList = ({ route,navigation }) => {
             );
 
             setIsloading(false);
-            const {LIST_OF_WO_MATERIAL} = response.data.OutputParameters
-            console.log('list ',LIST_OF_WO_MATERIAL)
+            const { LIST_OF_WO_MATERIAL } = response.data.OutputParameters
+            console.log('list ', LIST_OF_WO_MATERIAL)
             if (response.status == 200) {
                 const parsedResponse = parseResponse(response);
-                console.log('response', parsedResponse);
-                 if(LIST_OF_WO_MATERIAL !== null )
-                 {
+                //  console.log('response', parsedResponse);
+                if (LIST_OF_WO_MATERIAL !== null) {
                     setMaterialList(parsedResponse);
-                 }
-                 else{
+                }
+                else {
                     setMaterialList(LIST_OF_WO_MATERIAL)
-                 }
+                }
             } else {
-                ToastError("Failed to get Material List");  
+                ToastError(t('Error'),t('Failed to get Material List'));
             }
         } catch (error) {
             setIsloading(false);
-         //   ToastError(error.toString());
+            //   ToastError(error.toString());
         }
     };
+    // console.log('material list',materialList)
 
-
-    // const materialDetails = [
-    //     { label: t('Sequence Number'), value: materialList.OPERATION_SEQ_NUM },
-    //     { label: t('Operation Description'), value: materialList.OPERATION_DESC },
-    //     { label: t('Required Quantity'), value: materialList.REQUIRED_QUANTITY },
-    //     { label: t('Quantity'), value: materialList.QUANTITY_PER_ASSEMBLY },
-    //     { label: t('Subinventory'), value: materialList.SUPPLY_SUBINVENTORY },
-    //     { label: t('Operation Department'), value: materialList.OP_DEPT },
-    //     { label: t('Resource Sequence Number'), value: materialList.RESOURCE_SEQ_NUM },
-    //     { label: t('Locator Id'), value: materialList.SUPPLY_LOCATOR_ID },
-    //     { label: t('Auto Request Material'), value: materialList.AUTO_REQUEST_MATERIAL },
-    //     { label: t('On hand'), value: materialList.ON_HAND },
-    // ];
 
     const formatDate = (dateString) => {
         const dateObject = new Date(dateString);
         return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`
     };
 
-  const goAddMaterial = ()=>{
-    navigation.navigate('Work Order Add Material',{route,"from":'MATERIAL_LIST'});
-  }
+    const goAddMaterial = () => {
+        navigation.navigate('Work Order Add Material', { route, "from": 'MATERIAL_LIST' });
+    };
+    const handleIssueMaterial = async (itemId) => {
+        setIsloading(true);
+
+        const baseURL = await AsyncStorage.getItem("instance_url");
+        const credentials = await getUserCredentials();
+        const authHeader =
+            "Basic " + btoa(credentials.username + ":" + credentials.password);
+        const getUserIdData = await getUserId();
+        const userId = getUserIdData.userID;
+        const orgIDData = await getOrgId();
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map((org) => org.ORG_ID);
+        console.log('userId', userId)
+        //  console.log('Material List',materialList[0].SUPPLY_LOCATOR_ID)
+        const item = materialList.find((material) => material.ITEM_ID === itemId);
+        console.log('i', item)
+        const payload = {
+            "PROCESSMATERIALTRANSACTION_Input": {
+                "InputParameters": {
+                    "P_INVENTORY_ITEM_ID": item.ITEM_ID,
+                    "P_REQUIRED_QUANTITY": item.REQUIRED_QUANTITY,
+                    "P_OPERATION_SEQ_NUM": item.OPERATION_SEQ_NUM,
+                    "P_WIP_ENTITY_ID": item.WIP_ENTITY_ID,
+                    "P_UOM": item.PRIMARY_UOM_CODE,
+                    "P_SUB_CODE": item.SUPPLY_SUBINVENTORY,
+                    "P_ORG_ID": orgID[0],
+                    "P_USER_ID": userId,
+                    "P_LOCATOR_ID": item.SUPPLY_LOCATOR_ID,
+                },
+            },
+
+        }
+
+        console.log("Issue Material payload", payload);
+        try {
+            const response = await axios.post(`${baseURL}/woMaterial/processmaterialtransaction/`,
+                payload,
+                {
+                    headers: {
+                        Authorization: authHeader,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            setIsloading(false);
+            console.log("response Issue Material", response.data, response);
+            const { X_STATUS } = response.data.OutputParameters;
+            const { X_ERROR } = response.data.OutputParameters;
+            if (response.status === 200) {
+                if (X_STATUS === "S") {
+                    ToastSuccess(t('Success'), t('Material Issued'));
+                    navigation.goBack();
+
+
+                }
+                else {
+                    if (X_ERROR !== null) {
+                        ToastError(X_ERROR)
+                    }
+
+                }
+            } else {
+                ToastError(t('Error'));
+            }
+        } catch (error) {
+            setIsloading(false);
+            ToastError(error.toString());
+        }
+
+    };
 
     return (
         <View style={styles.container}>
-            <ScrollView style={{ backgroundColor: '#FFFFFF' }} showsVerticalScrollIndicator={false}>
+            <ScrollView style={{ backgroundColor: '#FFFFFF' }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: hp(6) }}>
                 <CustomProgressBar visible={loading} />
                 {materialList !== null ? (materialList.map((item, index) => (
                     <View
                         key={index}
                         style={styles.cardContainer}>
-                        <View style={styles.textContainer}>
+                        {/* <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('SequenceNumber')}:</Text>
                             <Text style={styles.textValue}>{item.OPERATION_SEQ_NUM}</Text>
-                        </View>
-                        <View style={styles.textContainer}>
+                        </View> 
+                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Operation Description')}:</Text>
                             <Text style={styles.textValue}>{item.OPERATION_DESC}</Text>
+                        </View> */}
+                        <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('Operation Department')}:</Text>
+                            <Text style={styles.textValue}>{item.OP_DEPT}</Text>
+                        </View>
+                        <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('Item Code')}:</Text>
+                            <Text style={styles.textValue}>{item.ITEM}</Text>
+                        </View>
+                        <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('Item Description')}:</Text>
+                            <Text style={styles.textValue}>{item.DESCRIPTION}</Text>
                         </View>
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Required Quantity')}:</Text>
                             <Text style={styles.textValue}>{item.REQUIRED_QUANTITY}</Text>
                         </View>
                         <View style={styles.textContainer}>
-                            <Text style={styles.textTitle}>{t('Quantity')}:</Text>
-                            <Text style={styles.textValue}>{item.QUANTITY_PER_ASSEMBLY}</Text>
+                            <Text style={styles.textTitle}>{t('Issued Quantity')}:</Text>
+                            <Text style={styles.textValue}>{item.QUANTITY_ISSUED}</Text>
+                        </View>
+                        <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('Allocated Quantity')}:</Text>
+                            <Text style={styles.textValue}>{item.QUANTITY_ALLOCATED}</Text>
                         </View>
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Subinventory')}:</Text>
                             <Text style={styles.textValue}>{item.SUPPLY_SUBINVENTORY}</Text>
                         </View>
-                        
-                  
+                        {/* <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('Quantity')}:</Text>
+                            <Text style={styles.textValue}>{item.QUANTITY_PER_ASSEMBLY}</Text>
+                        </View> */}
                         <View style={styles.textContainer}>
+                            <Text style={styles.textTitle}>{t('UOM')}:</Text>
+                            <Text style={styles.textValue}>{item.PRIMARY_UOM_CODE}</Text>
+                        </View>
+
+                        {/* <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('On hand')}:</Text>
                             <Text style={styles.textValue}>{item.ON_HAND}</Text>
-                        </View>
+                        </View> */}
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Required Date')}:</Text>
                             <Text style={styles.textValue}>{formatDate(item.DATE_REQUIRED)}</Text>
                         </View>
 
-
+                        <View style={{ alignItems: 'center' }}>
+                            <CommonButton label={t('Issue')} btnField="isNotCancelBtn" onPress={() => handleIssueMaterial(item.ITEM_ID)} />
+                        </View>
                     </View>
-
                 ))) : []}
+
+
             </ScrollView>
             <View style={styles.bottomView}>
                 <TouchableOpacity
@@ -168,9 +254,10 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 15,
         backgroundColor: Colors.white,
+        //  bottom:hp(22)
     },
     cardContainer: {
-        marginTop: 10,
+        //  marginTop: 10,
         backgroundColor: Colors.CardBackground2,
         borderRadius: 10,
         borderColor: Colors.BlueLagoon,
@@ -184,6 +271,8 @@ const styles = StyleSheet.create({
             width: 0,
             height: 5,
         },
+        //  bottom:hp(10),
+        marginTop: hp(2)
     },
     textContainer: {
         flexDirection: 'row',

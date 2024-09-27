@@ -128,11 +128,11 @@ const SignatureModal = ({ route, onOK, navigation }) => {
       const { X_RETURN_STATUS } = response.data.OutputParameters;
       const {X_ERR_MESG} = response.data.OutputParameters;
       if (response.status === 200 && "S" === X_RETURN_STATUS) {
-        ToastSuccess(X_ERR_MESG);
+        ToastSuccess(t('Success'),X_ERR_MESG);
         navigation.goBack()
       }
       else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
       console.log('response Completion', response, `${baseURL}/woOpraction/xx_complet_opraction/`)
 

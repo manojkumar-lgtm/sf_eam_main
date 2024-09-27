@@ -94,7 +94,7 @@ const OperationList = ({ navigation, route }) => {
         }
         
       } else {
-        ToastError("Failed to get operations");
+        ToastError(t('Error'),t('Failed to get operations'));
       }
       
       // navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });

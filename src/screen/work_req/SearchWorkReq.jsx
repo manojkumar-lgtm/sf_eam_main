@@ -77,7 +77,7 @@ const SearchWorkReq = ({ navigation }) => {
   };
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.STATUS);
+    setStatus(option.MEANING);
   };
   const handleReqNum = value => {
     console.log('value',value)

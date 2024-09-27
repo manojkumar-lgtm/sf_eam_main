@@ -112,11 +112,11 @@ const WorkOrderCompletion = ({ navigation, route }) => {
       setIsloading(false);
       console.log('completion response',response.data)
       if (response.status === 200) {
-        ToastSuccess("Completion Submitted")
+        ToastSuccess(t('Success'), t('Completion Submitted'));
         navigation.goBack();
       }
       else{
-        ToastError("Error");
+        ToastError(t('Error'));
       }
       
     } catch (error) {

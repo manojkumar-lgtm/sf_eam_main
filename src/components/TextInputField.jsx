@@ -1,10 +1,10 @@
 import React, { useState,useRef} from 'react';
-import { I18nManager, StyleSheet, View, } from 'react-native';
+import {I18nManager,  StyleSheet, View, } from 'react-native';
 import { Button, TextInput } from 'react-native-paper';
 import Colors from '../constants/Colors';
 import { hp } from '../constants/Styles';
 
-const TextInputField = ({ label, Required = false, onChangeText, right, left, value, onContentSizeChange, secureTextEntry = false, textInputStyle, numberOfLines, multiline = false, editable, keyboardType }) => {
+const TextInputField = ({ label, Required = false, onChangeText, right, left, value, onContentSizeChange, secureTextEntry = false, textInputStyle, numberOfLines, multiline = false, editable, keyboardType,labelStyle,style }) => {
   // const [text, setText] = useState(value);
  // const nextInputRef = useRef(null);
   //console.log('value',value)
@@ -31,6 +31,7 @@ const TextInputField = ({ label, Required = false, onChangeText, right, left, va
         secureTextEntry={secureTextEntry}
         onContentSizeChange={onContentSizeChange}
         keyboardType={keyboardType}
+        labelStyle={labelStyle}  // Dynamic label style
         // ref ={nextInputRef}
         // onSubmitEditing={() => {
         //   if (nextInputRef.current) {
@@ -48,9 +49,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.BlueLagoon,
     borderRadius: 5,
     fontFamily: 'Mulish-Bold',
-    textAlignVertical: 'top'
+    textAlignVertical: 'top',
+  
+
   },
-  textInputStyle: { marginTop: hp(1.5), backgroundColor: Colors.white, height: hp(5), maxHeight: hp(14), textAlignVertical: 'top' }
+  textInputStyle: { marginTop: hp(1.5), backgroundColor: Colors.white, height: hp(5), maxHeight: hp(14), textAlignVertical: 'top', }
 })
 
 export default TextInputField;

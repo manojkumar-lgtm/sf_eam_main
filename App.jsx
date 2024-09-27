@@ -45,10 +45,12 @@ import sampleScreen from './src/screen/add_operation/sampleScreen';
 import attachmentScreen from './src/screen/add_operation/sampleScreen';
 import AttachmentScreen from './src/screen/add_operation/sampleScreen';
 import MaterialList from './src/screen/add_material/MaterialList';
+import AssetWorkOrders from './src/screen/view_asset/AssetWorkOrders';
+import { useTranslation } from 'react-i18next';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
-
+  const { t, i18n } = useTranslation();
   const DefaultStack = () => {
     const navigation = useNavigation();
 
@@ -62,7 +64,7 @@ const App = () => {
     };
     const HeaderLeft = ({ onPress }) => {
       return (
-        <Icon name={'arrow-back'} size={30} color="#008AA9" onPress={onPress} />
+        <Icon name={i18n.language === 'en' ? 'arrow-back' : 'arrow-forward'} size={30} color="#008AA9" onPress={onPress} />
       );
     };
     const commonOptions = (navigation, goToScreenName) => ({
@@ -76,15 +78,15 @@ const App = () => {
         <HeaderLeft onPress={() => navigation.navigate(goToScreenName)} />
       ),
     });
-    const commonOptionsGoBack =(navigation)=>({
+    const commonOptionsGoBack = (navigation) => ({
       headerTitleStyle: {
         fontSize: fontScale(16),
       },
       headerShown: true,
       headerTitleAlign: 'center',
-      headerRight: () => <HeaderRight />,
+      headerRight: () =>(i18n.language === 'en' ? <HeaderRight /> : <HeaderLeft onPress={() => navigation.goBack()} />),
       headerLeft: () => (
-        <HeaderLeft onPress={() => navigation.goBack()} />
+        i18n.language === 'en' ? <HeaderLeft onPress={() => navigation.goBack()} /> : <HeaderRight />
       ),
     })
 
@@ -114,156 +116,289 @@ const App = () => {
           component={InstanceDetails}></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Menu"
-          component={Menu}></Stack.Screen>
+          component={Menu}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Menu")
+          })}
+        />
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Work Order"
-          component={SearchWorkOrder}></Stack.Screen>
+          component={SearchWorkOrder}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Search Work Order")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          //  options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Orders"
-          component={SearchWorkOrdersListPage}></Stack.Screen>
+          component={SearchWorkOrdersListPage}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Orders")
+          })}
+        ></Stack.Screen>
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Details"
-          component={WorkOrderResult}></Stack.Screen>
+          component={WorkOrderResult}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Order Details")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Notifications"
-          component={Notifications}></Stack.Screen>
+          component={Notifications}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Notifications")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Details"
-          component={NotificationDescription}></Stack.Screen>
+          component={NotificationDescription}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Details")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Request"
-          component={SearchWorkOrderRequest}></Stack.Screen>
+          component={SearchWorkOrderRequest}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Search Request")
+          })}
+        />
         <Stack.Screen
-          options={({ navigation }) =>  commonOptionsGoBack(navigation)}
           name="Request"
-          component={Request}></Stack.Screen>
+          component={Request}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Request")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) =>  commonOptionsGoBack(navigation)}
           name="Request Details"
-          component={RequestDetails}></Stack.Screen>
+          component={RequestDetails}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Request Details")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Create Work Order"
-          component={AddEditWorkOrder}></Stack.Screen>
+          component={AddEditWorkOrder}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Create Work Order")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Details"
-          component={OperationList}></Stack.Screen>
+          component={OperationList}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Operation Details")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) =>
-            commonOptionsGoBack(navigation)
-          }
           name="Operation Result"
-          component={OperationResult}></Stack.Screen>
+          component={OperationResult}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Operation Result")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Add Material"
-          component={WorkOrderAddMaterial}></Stack.Screen>
+          component={WorkOrderAddMaterial}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Order Add Material")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Search Order"
-          component={OperationSearchWorkOrder}></Stack.Screen>
+          component={OperationSearchWorkOrder}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Operation Search Order")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Order Result"
-          component={OperationSearchOrderResult}></Stack.Screen>
+          component={OperationSearchOrderResult}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Operation Order Result")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Add Operation"
-          component={WorkOrderAddOperation}></Stack.Screen>
+          component={WorkOrderAddOperation}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Order Add Operation")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="List Page Completion"
-          component={ListPageCompletion}></Stack.Screen>
+          component={ListPageCompletion}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("List Page Completion")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="View Asset"
-          component={ViewAssets}></Stack.Screen>
+          component={ViewAssets}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("View Asset")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Asset Result"
-          component={ViewAssetResult}></Stack.Screen>
+          component={ViewAssetResult}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Asset Result")
+          })}
+        />
 
-        <Stack.Screen
-          options={{ headerShown: false }}
+       <Stack.Screen
           name="ViewAssetBottomSheet"
-          component={ViewAssetBottomSheet}></Stack.Screen>
-           <Stack.Screen
-         // options={{  }}
+          component={ViewAssetBottomSheet}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("ViewAssetBottomSheet"),
+            headerShown: false 
+          })}
+        /> 
+
+        <Stack.Screen
           name="ViewAssetDetails"
-          component={AssetDetails}></Stack.Screen>
+          component={AssetDetails}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("ViewAssetDetails")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Request Details"
-          component={WorkRequestDetails}></Stack.Screen>
+          component={WorkRequestDetails}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Request Details")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Search Work Request"
-          component={SearchWorkReq}></Stack.Screen>
+          component={SearchWorkReq}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Search Work Request")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Add Work Request"
-          component={AddWorkReq}></Stack.Screen>
+          component={AddWorkReq}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Add Work Request")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Request Result"
-          component={WorkReqResult}></Stack.Screen>
-
+          component={WorkReqResult}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Request Result")
+          })}
+        />
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Work Order Completion"
-          component={WorkOrderCompletion}></Stack.Screen>
+          component={WorkOrderCompletion}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Work Order Completion")
+          })}
+        />
 
         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Responsibility"
-          component={Responsibility}></Stack.Screen>
+          component={Responsibility}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Responsibility")
+          })}
+        />
 
-          {/* <Stack.Screen
+
+        {/* <Stack.Screen
           options={({ navigation }) => commonOptionsGoBack(navigation)}
           name="Operation Completion"
           component={DigitalSignature}></Stack.Screen> */}
-             <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
+        <Stack.Screen
           name="Operation Completion"
-          component={SignatureModal}></Stack.Screen>
-         <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          component={SignatureModal}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Operation Completion")
+          })}
+        />
+
+        <Stack.Screen
           name="attachment"
-          component={AttachmentScreen}></Stack.Screen>
-          <Stack.Screen
-          options={({ navigation }) => commonOptionsGoBack(navigation)}
+          component={AttachmentScreen}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Attachment")
+          })}
+        />
+
+        <Stack.Screen
           name="Material List"
-          component={MaterialList}></Stack.Screen>
-        
+          component={MaterialList}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Material List")
+          })}
+        />
+
+        <Stack.Screen
+          name="Asset Work Orders"
+          component={AssetWorkOrders}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: t("Asset Work Orders")
+          })}
+        />
+
+
       </Stack.Navigator>
     );
   };

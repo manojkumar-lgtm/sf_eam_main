@@ -60,7 +60,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
 
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.STATUS);
+    setStatus(option.MEANING);
   };
 
   const handleInputDateFrom = date => {
@@ -81,42 +81,49 @@ const SearchWorkOrder = ({ navigation, route }) => {
     navigation.goBack();
   };
   const getSearchWorkOrder = async () => {
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-   // console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${initialDateTime}&P_TO_DATE=${initialDateTime}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
-    try {
-      const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
-        {
-          headers: {
-            'Authorization': authHeader,
-            'Content-Type': 'application/json'
+    if(workOrder !== "")
+    {
+      setIsloading(true);
+      const baseURL = await AsyncStorage.getItem('instance_url');
+      const credentials = await getUserCredentials();
+      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+       console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
+      try {
+        const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,
+          {
+            headers: {
+              'Authorization': authHeader,
+              'Content-Type': 'application/json'
+            }
+          }
+        )
+        // console.log('response search work Order' ,response.data.OutputParameters.WORK_ORDER_SEARCH)
+        setIsloading(false);
+        const Data = response.data;
+        const { WORK_ORDER_SEARCH } = response.data.OutputParameters;
+        console.log('search**', Data, WORK_ORDER_SEARCH)
+        if (response.status === 200) {
+          if (WORK_ORDER_SEARCH === null) {
+            ToastError("No data found");
+          }
+          else {
+            navigation.navigate('Work Orders', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_ORDER_SEARCH" });
           }
         }
-      )
-      // console.log('response search work Order' ,response.data.OutputParameters.WORK_ORDER_SEARCH)
-      setIsloading(false);
-      const Data = response.data;
-      const { WORK_ORDER_SEARCH } = response.data.OutputParameters;
-      console.log('search**',Data, WORK_ORDER_SEARCH)
-      if (response.status === 200) {
-        if (WORK_ORDER_SEARCH === null) {
-          ToastError("No data found");
-        }
         else {
-          navigation.navigate('Work Orders', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_ORDER_SEARCH" });
+          ToastError(t('Error'));
         }
+  
       }
-      else {
-        ToastError("Error");
+      catch (error) {
+        setIsloading(false);
+        ToastError(error.toString());
       }
-
     }
-    catch (error) {
-      setIsloading(false);
-      ToastError(error.toString());
+    else{
+      ToastError(t('Error'),t('Please Enter Work order'));
     }
+   
   };
   const formatDate = () => {
     const date = new Date();
@@ -127,7 +134,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
       <CustomProgressBar visible={loading} />
       <View scrollEnabled={!isDropdownOpen}>
         <TextInputField
-          label="Work Order"
+          label={t('Work Order')}
           value={workOrder}
           onChangeText={handleInputWorkOrder}
         />
@@ -143,7 +150,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
         <DateAndTime
           label={t('Start Date From')}
           onSelect={handleInputDateFrom}
-         // defaultValue={initialDateTime}
+        // defaultValue={initialDateTime}
         />
         <DateAndTime
           label={t('To')}

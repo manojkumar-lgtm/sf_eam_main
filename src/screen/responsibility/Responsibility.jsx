@@ -9,6 +9,7 @@ import axios from 'axios';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { storeResponsibilityData, getResponsibilityData, getIsResetResponsibility, getUserCredentials, storeOrgId, getOrgId } from '../../StoreData/Storage';
+import {useTranslation} from 'react-i18next';
 const parseResponse = (response) => {
   const rows = response.data.OutputParameters.GET_USER_RESP.Row;
   return rows.map(row => {
@@ -36,6 +37,7 @@ const Responsibility = ({ navigation, route }) => {
  // console.log('parsedData', parsedData);
   const [selectedData, setSelectedData] = useState(null);
   const [loading, setIsloading] = useState(false);
+  const {t, i18n} = useTranslation();
 
   // useEffect(() => {
   //   const initializeSelectState = async () => {
@@ -105,13 +107,13 @@ const Responsibility = ({ navigation, route }) => {
             </TouchableOpacity>
             <TouchableOpacity onPress={() => handleArrowClick(item)} style={{ flexDirection: 'row', alignItems: 'flex-start', flexGrow: 1, flexWrap: 'wrap' }} >
               <AntDesign
-                name={'arrowright'}
+                name={i18n.language === 'en'?'arrowright':'arrowleft'}
                 color={Colors.white}
                 size={wp(7)}
                 style={styles.icon}
               />
               <Text style={[
-                styles.cardText,
+                i18n.language === 'en'?styles.cardText:styles.arabicCardText,
                 {
                   flexShrink: 1,
                   maxWidth: wp(60),
@@ -160,7 +162,18 @@ const styles = StyleSheet.create({
     flexGrow: 2,
     verticalAlign: 'middle',
     marginVertical: 'auto',
-    marginLeft: wp(3)
+    marginLeft:wp(3)
+  },
+  arabicCardText: {
+    fontFamily: 'Mulish-Bold',
+    color: Colors.white,
+    fontSize: fontScale(16),
+    // flexShrink:1,
+    flexWrap: 'wrap',
+    flexGrow: 2,
+    verticalAlign: 'middle',
+    marginVertical: 'auto',
+    marginLeft:-wp(1)
   },
   icon: {
     position: 'absolute',

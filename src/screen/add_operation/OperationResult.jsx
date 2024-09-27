@@ -5,7 +5,7 @@ import {
   TouchableOpacity, TextInput,
   ScrollView,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState,useCallback } from 'react';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
@@ -19,6 +19,7 @@ import axios from 'axios';
 import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import LongDescriptionModal from './LongDescriptionModal';
+import { useFocusEffect } from '@react-navigation/native';
 
 
 const OperationResult = ({ navigation, route }) => {
@@ -71,7 +72,8 @@ const OperationResult = ({ navigation, route }) => {
     getPersonID();
   }, [personId]);
 
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
@@ -93,7 +95,7 @@ const OperationResult = ({ navigation, route }) => {
     getOrgID();
     getUserID();
     handleClockIn();
-  }, [orgId, userId]);
+  }, [orgId, userId]));
 
   const handleClockIn = async () => {
     setIsloading(true);
@@ -130,7 +132,7 @@ const OperationResult = ({ navigation, route }) => {
       console.log('return status and Response', response, X_STATUS)
       if (response.status === 200) {
         if (X_STATUS === null)
-          ToastError("No data found");
+          ToastError(t('Error'),t('No data found'));
         else {
           setClockInOutStatus(X_STATUS);
           console.log('check clock in Status', clockInOutStatus)
@@ -179,7 +181,7 @@ const OperationResult = ({ navigation, route }) => {
       handleClockIn();
       if (response.status === 200) {
         if (X_STATUS === "S") {
-          ToastSuccess(X_ERROR_MESSAGE);
+          ToastSuccess(t('Success'),X_ERROR_MESSAGE);
         }
         else {
           ToastError(X_ERROR_MESSAGE)
@@ -213,7 +215,7 @@ const OperationResult = ({ navigation, route }) => {
         type: [DocumentPicker.types.pdf, DocumentPicker.types.allFiles],
       });
       setDocName(doc[0].name);
-    } catch (err) {
+    } catch (error) {
       ToastError(error.toString());
     }
   };

@@ -17,6 +17,7 @@ import { ToastError } from '../utils/Utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials } from '../StoreData/Storage';
+import {useTranslation} from 'react-i18next';
 
 const SelectBox = ({
   label,
@@ -26,12 +27,14 @@ const SelectBox = ({
   OrgId = null,
   endPoint,
   responseKey,
+  
 }) => {
   // const [textValue, setTextValue] = useState(value ? value : '');
   const [clicked, setClicked] = useState(false);
   const [listData, setListData] = useState([]);
   const [textValue, setTextValue] = useState(value);
   const [loading,setIsloading] = useState(false);
+  const {t, i18n} = useTranslation();
 
   useEffect(() => {
     setTextValue(value);
@@ -46,7 +49,7 @@ const SelectBox = ({
             fetchLOVOptions(responseKey, OrgId, textValue);
         }
     } else {
-      ToastError('Blind search is not allowed', 'Please type something to search');
+      ToastError(t('Error'),t('Blind search is not allowed, Please type something to search'));
     }
   };
 
@@ -80,7 +83,7 @@ const SelectBox = ({
               onSelect(item);
               setClicked(false);
             }}>
-            <Text style={styles.item}>{item.STATUS}</Text>
+            <Text style={styles.item}>{item.MEANING}</Text>
           </TouchableOpacity>
         );
       case "ASSET_TYPE":

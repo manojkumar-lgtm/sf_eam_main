@@ -68,6 +68,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [initialDateTime, setInitialDateTime] = useState('');
 
   useEffect(() => {
+ 
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
@@ -159,7 +160,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       }
       else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
 
     }
@@ -219,7 +220,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
 
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.STATUS);
+    setStatus(option.MEANING);
     setStatusID(option.STATUS_ID);
   };
 
@@ -286,8 +287,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       }
     };
-    console.log('payload Create Work order', payload)
-   // setIsloading(false);
+    console.log('payload Create Work order', payload,department)
+    //setIsloading(false);
     try {
       const response = await axios.post(`${baseURL}/workOrder/xx_create_wo/`,
         payload, {
@@ -300,7 +301,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       const { X_WORK_ORDER_NUM, X_STATUS } = response.data.OutputParameters;
       if (X_STATUS === "S") {
         console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
-        ToastSuccess(`Work Order - ${X_WORK_ORDER_NUM} Created Successfully`);
+        const message = t('Work Order')+' '+ X_WORK_ORDER_NUM + ' '+ t('Created Successfully');
+        ToastSuccess(t('Success'),message);
         if(route.params.from ==='REQUEST_DETAILS')
         {
           navigation.goBack();
@@ -312,6 +314,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       setIsloading(false);
     } catch (error) {
       // console.log("ERROR ===> ", error);
+   
       setIsloading(false);
       ToastError(error.toString());
     }
@@ -458,7 +461,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         />
         <TextInputField
           value={description}
-          label={t('Description')}
+          label={t('WO Description')}
           onChangeText={handleDescription}
           multiline={true}
           textInputStyle={{
@@ -516,11 +519,12 @@ const AddEditWorkOrder = ({ navigation, route }) => {
          editable={false}
           multiline={true}
           textInputStyle={{
-            height: height,
+            height: hp(14),
+            maxHeight:hp(14)
           }}
-          onContentSizeChange={(event) => {
-            setHeight(event.nativeEvent.contentSize.height);
-          }}
+          // onContentSizeChange={(event) => {
+          //   setHeight(event.nativeEvent.contentSize.height);
+          // }}
         />
         <DateAndTime
           label={t('Scheduled Start Date')}

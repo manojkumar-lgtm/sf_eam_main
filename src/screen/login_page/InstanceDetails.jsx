@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, I18nManager } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
@@ -14,6 +14,7 @@ import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import CustomSwitch from '../../components/CustomSwitch';
 import { getResponsibilityData, getIsResetResponsibility, storeIsResetResponsibility, } from '../../StoreData/Storage';
+
 
 const InstanceDetails = ({ navigation, route }) => {
   const { t, i18n } = useTranslation();
@@ -49,7 +50,7 @@ const InstanceDetails = ({ navigation, route }) => {
     if (urlInput) {
       setIsloading(false);
       await setLocalVariable("instance_url", urlInput);
-      ToastSuccess('Successfully saved the base url');
+      ToastSuccess(t('Success'), t('Successfully saved the base url'));
       GoBackToLoginPage();
     } else {
       setIsloading(false);
@@ -61,7 +62,7 @@ const InstanceDetails = ({ navigation, route }) => {
       <CustomProgressBar visible={loading} />
       <Image source={images.loginLogo} style={styles.logo} />
       <View style={styles.switchContainer}>
-        <Text style={styles.switchText}>Reset Default Responsibility</Text>
+        <Text style={styles.switchText}>{t('Reset Default Responsibility')}</Text>
         <CustomSwitch
           value={isSwitchOn}
           onChange={onToggleSwitch}
@@ -75,6 +76,7 @@ const InstanceDetails = ({ navigation, route }) => {
         value={urlInput}
         onChangeText={setUrlInput}
       />
+
       <TouchableOpacity onPress={handleSetURL}>
         <Button
           mode="contained"
@@ -88,12 +90,13 @@ const InstanceDetails = ({ navigation, route }) => {
         </Button>
       </TouchableOpacity>
       <TouchableOpacity onPress={GoBackToLoginPage} style={{ alignSelf: i18n.language === 'en' ? 'flex-start' : 'flex-end', marginTop: hp(22) }}>
-        <Icon name={i18n.language === 'en' ? 'arrow-back' : 'arrow-forward'} size={wp(8)} color={Colors.BlueLagoon} />
+        <Icon name={'arrow-back'} size={wp(8)} color={Colors.BlueLagoon} />
       </TouchableOpacity>
       <Image
         source={images.Login_Page_Background_Image}
         resizeMode='contain'
         style={[styles.backGroundImage, {
+          transform: i18n.language !== 'en' ? [{scaleX: -1}] : [{scaleX: 1}],
           right: i18n.language === 'en' ? 0 : null,
           left: i18n.language !== 'en' ? wp(14) : null,
         }]} />
@@ -102,7 +105,12 @@ const InstanceDetails = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: Colors.white, flex: 1, padding: 20, transform: i18n.language !== 'en' ? [{ scaleX: -1 }] : [{ scaleX: 1 }], },
+  container: {
+    backgroundColor: Colors.white,
+    flex: 1,
+    padding: 20,
+  //  transform: i18n.language !== 'en' ? [{ scaleX: -1 }] : [{ scaleX: 1 }],
+  },
   logo: {
     height: hp(20),
     width: hp(30),
@@ -136,6 +144,23 @@ const styles = StyleSheet.create({
   switchText: {
     fontSize: fontScale(14),
     fontFamily: 'Mulish-Bold'
+  },
+  inputField: {
+    // Other input field styles
+  },
+  rtlText: {
+    textAlign: 'right', // Align text to the right for RTL
+  },
+  ltrText: {
+    textAlign: 'left', // Align text to the left for LTR
+  },
+  rtlLabel: {
+    textAlign: 'right',  // Align the label to the right for RTL
+    fontWeight: 'bold',  // Example style, customize as needed
+  },
+  ltrLabel: {
+    textAlign: 'left',  // Align the label to the left for LTR
+    fontWeight: 'bold',  // Example style, customize as needed
   }
 });
 

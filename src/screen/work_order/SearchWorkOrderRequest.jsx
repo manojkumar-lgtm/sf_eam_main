@@ -75,6 +75,8 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
     navigation.goBack();
   };
   const getWorkOrderResults = async () => {
+    if(requestNumber !== "")
+      {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -98,20 +100,23 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
       console.log('request search**', WORK_REQUEST_SEARCH_WO)
       if (response.status === 200) {
         if (WORK_REQUEST_SEARCH_WO === null) {
-          ToastError("No data found");
+          ToastError(t('Error'),t('No data found'));
         }
         else {
           navigation.navigate('Request', { "data": Data, "from": navigatedFrom, "OutPutKey": "WORK_REQUEST_SEARCH_WO" });
         }
       }
       else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
     }
     catch (error) {
       setIsloading(false);
       ToastError(error.toString());
-    };
+    }}
+    else{
+    ToastError(t('Error'),t('Please Enter Request Number'));
+    }
   };
   // const goToCreateWorkOrder = () => {
   //   navigation.navigate('Create Work Order');

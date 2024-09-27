@@ -12,6 +12,17 @@ import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp, fontScale } from '../../constants/Styles';
 
+const parseResponse = (response) => {
+  const rows = response.data.OutputParameters.GET_SEARCH_RESULTS.Row;
+  return rows.map(row => {
+    const parsedRow = {};
+    row.Column.forEach(column => {
+      parsedRow[column['@name']] = column['$'];
+    });
+    return parsedRow;
+  });
+};
+
 const ViewAssets = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const [loading, setIsloading] = useState(false);
@@ -53,6 +64,8 @@ const ViewAssets = ({ navigation }) => {
   };
 
   const handleSearch = async () => {
+    if(assetNumber !== "")
+    {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -69,10 +82,11 @@ const ViewAssets = ({ navigation }) => {
       )
       setIsloading(false);
       const Data = response.data;
+      console.log('asset data',Data)
       const { GET_SEARCH_RESULTS } = response.data.OutputParameters;
       if (response.status === 200) {
         if (GET_SEARCH_RESULTS === null) {
-          ToastError("No data found");
+          ToastError(t('Error'),t('No data found'));
         }
         else {
           navigation.navigate('ViewAssetBottomSheet', { Data });
@@ -84,17 +98,25 @@ const ViewAssets = ({ navigation }) => {
       ToastError(error.toString());
       console.log('assets error',error)
     }
+  }
+    else
+    {
+      ToastError(t('Error'),t('Please Enter Asset Number'));
+    }
 
   };
   const handleCancel = () => {
     navigation.goBack()
+  };
+  const handleDropdownToggle = (isOpen) => {
+    setIsDropdownOpen(isOpen);
   };
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <View scrollEnabled={!isDropdownOpen} >
         <TextInputField
-          label="Asset Number"
+          label={t("Asset Number")}
           value={assetNumber}
           onChangeText={handleAssetNumber}
         />
@@ -106,6 +128,8 @@ const ViewAssets = ({ navigation }) => {
           responseKey={'GET_ASSET_CATEGORY'}
           OrgId={'?P_CATEGORY='}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)} 
+          // isOpen={handleDropdownToggle} // Pass the toggle handler
+          // onToggle={isDropdownOpen}
         />
         {/* <SelectBox
         label={t('Asset Route')}
@@ -122,7 +146,9 @@ const ViewAssets = ({ navigation }) => {
           endPoint={'/viewAssets/get_asset_status/'}
           responseKey={'GET_ASSET_STATUS'}
           OrgId={'?P_STATUS='}
-          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)} 
+          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+        //  isOpen={handleDropdownToggle} // Pass the toggle handler
+        //   onToggle={isDropdownOpen}
         />
         <View style={{
           flexDirection: 'row',

@@ -209,7 +209,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         }
       }
       else {
-        ToastError("Error")
+        ToastError(t('Error'));
       }
     } catch (error) {
       setIsloading(false);
@@ -263,7 +263,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         }
       }
       else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
 
     }
@@ -309,7 +309,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         }
       }
       else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
 
     }
@@ -360,7 +360,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       const { X_ERROR } = response.data.OutputParameters;
       if (response.status === 200) {
         if (X_STATUS === "S") {
-          ToastSuccess("Material Issued");
+          ToastSuccess(t('Success'), t('Material Issued'));
           if (route.params.from === 'MATERIAL_LIST') {
             navigation.navigate('Operation Result')
           }
@@ -375,7 +375,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
 
         }
       } else {
-        ToastError("Error");
+        ToastError(t('Error'));
       }
     } catch (error) {
       setIsloading(false);
@@ -565,7 +565,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         />
         <TextInputField
           value={lineType}
-          label={t('lineType')}
+          label={t('Line Type')}
           onChangeText={handleLineType}
         />
         <SelectBox

@@ -93,11 +93,11 @@ const OperationModal = (props) => {
                     setIsloading(false);
                     const { X_RETURN_STATUS } = response.data.OutputParameters;
                     if (response.status === 200 && "S" === X_RETURN_STATUS) {
-                        ToastSuccess("Description is Updated");
+                        ToastSuccess(t('Success'), t('Description is Updated'));
                         setModalVisible(!modalVisible);
                     }
                     else {
-                        ToastError("Error");
+                        ToastError(t('Error'));
                     }
 
                     console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
@@ -108,7 +108,7 @@ const OperationModal = (props) => {
           
            
         }
-        else { ToastError('Please Add Description') }
+        else { ToastError(t('Error'),t('Please Add Description')); }
     };
     const handleEdit = () => {
         setIsloading(true);

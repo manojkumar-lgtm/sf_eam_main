@@ -80,7 +80,9 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   return (
     <View style={{ flex: 1 }}>
       
-      <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} 
+       showsVerticalScrollIndicator={false}
+       contentContainerStyle= {{paddingBottom:hp(6)}}>
         
         <View style={styles.container}>
           {parsedData.map((item, index) => (
@@ -195,9 +197,6 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
         </View>
       )}
 
-
-
-
     </View>
   );
 };
@@ -206,7 +205,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    padding: 20
+    padding: 20,
+
   },
   cardContainer: {
     marginTop: 10,
@@ -215,6 +215,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.BlueLagoon,
     borderWidth: 1,
     padding: 15,
+
   },
   textContainer: {
     flexDirection: 'row',

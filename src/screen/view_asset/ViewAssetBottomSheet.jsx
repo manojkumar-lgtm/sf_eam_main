@@ -8,9 +8,12 @@ import ViewAssetResult from './ViewAssetResult';
 import LogoutIcon from '../../components/LogoutIcon';
 import NotificationIcon from '../../components/NotificationIcon';
 import ArrowBack from 'react-native-vector-icons/Ionicons';
-import WorkOrderResult from '../work_order/WorkOrderResult';
 import WorkRequestDetails from '../work_req/WorkRequestDetails';
 import AssetDetails from './ViewAssetsDetails';
+import WorkOrderResult from '../work_order/WorkOrderResult';
+import AssetWorkOrders from './AssetWorkOrders';
+import AssetWorkRequests from './AssetWorkRequests';
+import {useTranslation} from 'react-i18next';
 
 const parseResponse = (response) => {
   const rows = response.data.OutputParameters.GET_SEARCH_RESULTS.Row;
@@ -24,14 +27,13 @@ const parseResponse = (response) => {
 };
 const ViewAssetBottomSheet = ({ navigation, route }) => {
   const parsedData = parseResponse({ data: route.params.Data});
-  
-
-  console.log('route bottom tab',route,parsedData)
+  const {t, i18n} = useTranslation();
+//  console.log('route bottom tab',parsedData)
   const Tab = createBottomTabNavigator();
 
   const HeaderRight = () => {
     return (
-      <View style={{ flexDirection: 'row', gap: 5, marginRight: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 5, right: wp(1) }}>
         <LogoutIcon Logout="Reset" />
         <NotificationIcon Notification="Menu" />
       </View>
@@ -41,10 +43,11 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
     return (
       <View style={{ marginLeft: 10 }}>
         <ArrowBack
-          name={'arrow-back'}
+        name={i18n.language === 'en' ? 'arrow-back' : 'arrow-forward'}
           size={30}
           color="#008AA9"
           onPress={() => navigation.goBack()}
+         // style ={{right:i18n.language === 'ar' ?wp(0):wp(0)}}
         />
       </View>
     );
@@ -55,15 +58,14 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
     },
     headerShown: true,
     headerTitleAlign: 'center',
-    headerRight: () => <HeaderRight />,
-    headerLeft: () => <HeaderLeft />,
+    headerRight: () => (i18n.language === 'ar'?<HeaderRight />:<HeaderLeft />),
+    headerLeft: () => (i18n.language === 'ar'?<HeaderLeft />:<HeaderRight />),
   };
 
   return (
     <View style={styles.container}>
       <Tab.Navigator
         initialRouteName="Summary"
-
         screenOptions={{
           tabBarLabelStyle: {
             fontSize: fontScale(12),
@@ -78,7 +80,7 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
           tabBarInactiveTintColor: 'black',
         }}>
         <Tab.Screen
-          name="Summary"
+          name = {t("Summary")}
           component={ViewAssetResult}
           initialParams={{ route }}
           options={{
@@ -93,8 +95,8 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
           }}
         />
         <Tab.Screen
-          name="Work Orders"
-          component={WorkOrderResult}
+          name={t("Work Orders")}
+          component={AssetWorkOrders}
           initialParams={{data: parsedData[0],from:'VIEW_ASSET' }}
           options={{
             ...commonOptions,
@@ -104,9 +106,9 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
           }}
         />
         <Tab.Screen
-          name="Work Requests"
-          component={WorkRequestDetails}
-          initialParams={{data: parsedData[0] }}
+          name= {t("Work Requests")}
+          component={AssetWorkRequests}
+          initialParams={{data: parsedData[0],from:'VIEW_ASSET' }}
           options={{
             ...commonOptions,
             tabBarIcon: ({ color, size }) => (

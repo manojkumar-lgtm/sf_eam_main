@@ -190,11 +190,11 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
    //   console.log('x error message',X_RETURN_STATUS,response.data.OutputParameters)
       if (response.status === 200) {
         if (X_RETURN_STATUS === "S") {
-          ToastSuccess("Operation Created")
+          ToastSuccess(t('Success'), t('Operation Created'));
           navigation.goBack();
         }
         else {
-          ToastError("Error");
+          ToastError(t('Error'));
         }
       }
       else {

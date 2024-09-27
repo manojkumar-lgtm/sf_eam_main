@@ -30,10 +30,10 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Work Order', key: 'WIP_ENTITY_NAME' },
     // { title: 'Work Order Id', key: 'WIP_ENTITY_ID' },
     { title: 'Asset Number', key: 'ASSET_NUMBER' },
-    { title: 'Department', key: 'OWNING_DEPARTMENT' },
+    { title: 'Department', key: 'OWNING_DEPARTMENT_CODE' },
     { title: 'Description', key: 'DESCRIPTION'},
     { title: 'Asset Group', key: 'ASSET_GROUP' },
-    { title: 'Status', key: 'STATUS' },
+    { title: 'Status', key: 'WORK_ORDER_STATUS' },
     { title: 'Work Order Type', key: 'WORK_ORDER_TYPE_DESC' },
     { title: 'Priority', key: 'PRIORITY' },
     {title:'Work Request Number',key:'WORK_REQUEST_NUMBER'}
@@ -42,7 +42,7 @@ const WorkOrderResult = ({ route }) => {
    
   
   const workOrderDetails = route.params.data;
- 
+  
   console.log('workOrder Details',route.params.from)
   if(workOrderDetails)
   {
@@ -61,13 +61,11 @@ const getWorkOrders = async (assetNumber) => {
   setIsloading(true);
   const baseURL = await AsyncStorage.getItem('instance_url');
   const credentials = await getUserCredentials();
-
   const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
   const orgIDData = await getOrgId();
   const orgIDString = JSON.parse(orgIDData.orgID);
   const orgID = orgIDString.map(org => org.ORG_ID);
-  console.log('orgid',orgID[0])
-
+  
  console.log('url',`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgID[0]}&P_ASSET_NUMBER=${assetNumber}`)
   try {
     const response = await axios.get(`${baseURL}/viewAssets/get_wo_asset/?P_ORGANIZATION_ID=${orgID[0]}&P_ASSET_NUMBER=${workOrderDetail.ASSET_NUMBER}`,

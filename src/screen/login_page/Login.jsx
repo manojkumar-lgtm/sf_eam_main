@@ -26,14 +26,15 @@ import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getI
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState(''); //U2069
-  const [password, setPassword] = useState(''); //A12345
+  const [username, setUsername] = useState('U2069'); //U2069
+  const [password, setPassword] = useState('A12345'); //A12345
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
   const baseURL = await AsyncStorage.getItem('instance_url');
    navigation.navigate('Instance',{baseURL});
-  //  navigation.navigate('Work Order Add Material',{'from':'LOGIN'})
+   // navigation.navigate('Work Order Add Material',{'from':'LOGIN'})
+
   };
 
   useEffect(() => {
@@ -88,7 +89,7 @@ const LoginPage = ({navigation}) => {
         if ("Y" === X_RET_STATUS) {
           if((defaultIsResetToggle === false)  && responsibilitiesData.data != null){ 
             setIsloading(false);
-            ToastSuccess("Successfully Logged in");
+            ToastSuccess(t('Success'), t('Successfully Logged in'));
             navigation.navigate('Menu');
           }
           else{
@@ -108,20 +109,20 @@ const LoginPage = ({navigation}) => {
                 navigation.navigate('Responsibility',{Data});
               } else {
                 setIsloading(false);
-                ToastError("You can not access this application. Please contact your system administrator");
+                ToastError(t('Error'),t('You can not access this application. Please contact your system administrator'));
               }
             } catch {
               setIsloading(false);
-              ToastError('Failed to get user responsibilities');
+              ToastError(t('Error'),t('Failed to get user responsibilities'));
             }
           }
         } else {
           setIsloading(false);
-          ToastError("Invalid credentials");
+          ToastError(t('Error'),t('Invalid credentials'));
         }
       } else {
         setIsloading(false);
-        ToastError("Invalid credentials");
+        ToastError(t('Error'),t('Invalid credentials'));
       }
     } catch (error) {
       setIsloading(false);
@@ -183,7 +184,8 @@ const LoginPage = ({navigation}) => {
       <Text style={styles.loginPageLabel}>Enterprise Asset Management</Text>
       <TouchableOpacity
         style={{alignSelf: 'flex-end', marginTop: hp(4.5)}}
-        onPress={GoToInstancePage}>
+        onPress={GoToInstancePage}
+        >
         <Icon name={'settings-sharp'} size={wp(7)} color={Colors.BlueLagoon} />
       </TouchableOpacity>
       <Image

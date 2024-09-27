@@ -145,9 +145,9 @@ const AddWorkReq = ({ navigation }) => {
       });
       setIsloading(false);
       if (response.status === 200)
-        ToastSuccess("Work Request Created");
+        ToastSuccess(t('Success'), t('Work Request Created'));
       else
-        ToastError("Error");
+        ToastError(t('Error'));
     }
     catch (error) {
       setIsloading(false);

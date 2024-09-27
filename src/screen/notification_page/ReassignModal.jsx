@@ -88,14 +88,14 @@ const ReassignModal = (props) => {
             console.log('P_Error_Message', P_ERROR_MSG)
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
-                    ToastSuccess("Approved Successfully");
+                    ToastSuccess(t('Success'), t('Approved Successfully'));
                     navigate.goBack();
                 }
                 else
                     ToastError(P_ERROR_MSG);
 
             } else {
-                ToastError("Error");
+                ToastError(t('Error'));
             }
         } catch (error) {
             setIsloading(false);
@@ -135,13 +135,13 @@ const ReassignModal = (props) => {
             console.log('P_Error_Message', P_ERROR_MSG)
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
-                    ToastSuccess("Rejected Successfully");
+                    ToastSuccess(t('Success'), t('Rejected Successfully'));
                     navigate.goBack();
                 }
                 else
                     ToastError(P_ERROR_MSG);
             } else {
-                ToastError("Error");
+                ToastError(t('Error'));
             }
         } catch (error) {
             setIsloading(false);
@@ -184,7 +184,7 @@ const ReassignModal = (props) => {
             console.log('P Error _Msg', P_ERROR_MSG)
             if (response.status = 200) {
                 if (P_SUCCESS_FLAG === "S") {
-                    ToastSuccess("Reassigned Successfully")
+                    ToastSuccess(t('Success'), t('Reassigned Successfully'));
                     navigate.goBack();
                 }
                 else {
@@ -192,7 +192,7 @@ const ReassignModal = (props) => {
                 }
 
             }
-            else { ToastError("Error"); }
+            else { ToastError(t('Error')); }
         } catch (error) {
             setIsloading(false);
             ToastError(error.toString());
