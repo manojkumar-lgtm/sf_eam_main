@@ -33,21 +33,22 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
 
   const HeaderRight = () => {
     return (
-      <View style={{ flexDirection: 'row', gap: 5, right: wp(1) }}>
+      <View style={{ flexDirection: 'row', gap: 5, right: i18n.language === 'ar' ? wp(1) : wp(2) }}>
         <LogoutIcon Logout="Reset" />
         <NotificationIcon Notification="Menu" />
       </View>
     );
   };
+  
   const HeaderLeft = () => {
     return (
       <View style={{ marginLeft: 10 }}>
         <ArrowBack
-        name={i18n.language === 'en' ? 'arrow-back' : 'arrow-forward'}
+          name={i18n.language === 'ar' ? 'arrow-forward' : 'arrow-back'}
           size={30}
           color="#008AA9"
           onPress={() => navigation.goBack()}
-         // style ={{right:i18n.language === 'ar' ?wp(0):wp(0)}}
+          style={{ right: i18n.language === 'ar' ? wp(1) : wp(0) }}
         />
       </View>
     );
@@ -58,9 +59,9 @@ const ViewAssetBottomSheet = ({ navigation, route }) => {
     },
     headerShown: true,
     headerTitleAlign: 'center',
-    headerRight: () => (i18n.language === 'ar'?<HeaderRight />:<HeaderLeft />),
-    headerLeft: () => (i18n.language === 'ar'?<HeaderLeft />:<HeaderRight />),
-  };
+    headerRight: () => i18n.language === 'en' ? <HeaderRight /> : <HeaderRight />,
+    headerLeft: () => (i18n.language === 'en' ? <HeaderLeft /> : <HeaderLeft />),
+  }
 
   return (
     <View style={styles.container}>

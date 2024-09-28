@@ -116,6 +116,7 @@ const resources = {
       'No of Hours':'عدد الساعات',
       'Number of Employee':'عدد الموظفين',
       'Person or Equipment':'الشخص أو المعدات',
+      'Person Or Equipment':'الشخص أو المعدات',
       'Start Time':'وقت البدء',
       'End Time':'وقت النهاية',
       'Long Description':'وصف طويل',
@@ -128,6 +129,7 @@ const resources = {
       'Item Description':'وصف السلعة',
       'Quantity/Amount':'كمية كمية',
       'UOM':'UOM',
+      'Unit Of Measure':'وحدة القياس',
       'Required Date':'التاريخ المطلوب',
       'Operation Description':'وصف العملية',
       'Sub inventory':'المخزون الفرعي',
@@ -265,8 +267,10 @@ const resources = {
        'Failed to create Work Order':'فشل في إنشاء أمر العمل',
        'Please Enter Work order':'الرجاء إدخال أمر العمل',
        'Blind search is not allowed, Please type something to search':'البحث الأعمى غير مسموح به، يرجى كتابة شيء للبحث',
-       'Please Enter Request Number':'الرجاء إدخال رقم الطلب'
-       
+       'Please Enter Request Number':'الرجاء إدخال رقم الطلب',
+       'Expected Start Date':'تاريخ البدء المتوقع',
+       'Expected Resolution Date':'تاريخ الحل المتوقع',
+       'Operation Department':'قسم العمليات'
     },
   },
 };

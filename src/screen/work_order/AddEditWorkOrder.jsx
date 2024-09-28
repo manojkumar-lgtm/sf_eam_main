@@ -309,7 +309,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
        
       } else {
-        ToastError("Failed to create Work Order");
+        ToastError(t('Error'),t('Failed to create Work Order'));
       }
       setIsloading(false);
     } catch (error) {

@@ -41,7 +41,8 @@ const SearchWorkReq = ({ navigation }) => {
     navigation.navigate('Add Work Request');
   };
   const GoToWorkReqResultPage = async() => {
-   
+   if(reqNum !== "")
+   {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
@@ -73,6 +74,10 @@ const SearchWorkReq = ({ navigation }) => {
       setIsloading(false);
       ToastError(error.toString());
 
+    }
+  }
+    else{
+      ToastError(t('Error'),t('Please Enter Request Number'));
     }
   };
   const handleStatus = option => {

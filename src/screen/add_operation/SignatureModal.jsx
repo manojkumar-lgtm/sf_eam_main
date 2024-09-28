@@ -171,8 +171,8 @@ const SignatureModal = ({ route, onOK, navigation }) => {
       </View>
 
       <View style={{ flexDirection: 'row', marginVertical: hp(10), justifyContent: 'space-around' }}>
-        <CommonButton label='Complete' btnField="isNotCancelBtn" onPress={handleComplete} />
-        <CommonButton label='Clear' btnField="isCancelBtn" onPress={handleClear} />
+        <CommonButton label={t('Complete')} btnField="isNotCancelBtn" onPress={handleComplete} />
+        <CommonButton label={t('Clear')} btnField="isCancelBtn" onPress={handleClear} />
       
       </View>
     </View>
