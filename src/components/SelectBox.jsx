@@ -76,14 +76,14 @@ const SelectBox = ({
             <Text style={styles.item}>{item.DEPARTMENT_CODE}</Text>
           </TouchableOpacity>
         );
-      case "LIST_OF_STATUS":
+      case "LIST_OF_STATUS_WO":
         return (
           <TouchableOpacity
             onPress={() => {
               onSelect(item);
               setClicked(false);
             }}>
-            <Text style={styles.item}>{item.MEANING}</Text>
+            <Text style={styles.item}>{item.WORK_ORDER_STATUS}</Text>
           </TouchableOpacity>
         );
       case "ASSET_TYPE":
@@ -331,11 +331,15 @@ const SelectBox = ({
         );
         setIsloading(false);
         // console.log("Asset Type Data =====", response.data.OutputParameters);
-        const options = response.data.OutputParameters[responseKey].Row.map(row => ({
-          label: Array.isArray(row.Column) ? row.Column[0].$ : row.Column.$
-        }));
-        const parsedData = parseResponse(response.data.OutputParameters[responseKey].Row);
-        setListData(parsedData);
+        if(response.data.OutputParameters[responseKey]) {
+          const options = response.data.OutputParameters[responseKey].Row.map(row => ({
+            label: Array.isArray(row.Column) ? row.Column[0].$ : row.Column.$
+          }));
+          const parsedData = parseResponse(response.data.OutputParameters[responseKey].Row);
+          setListData(parsedData);
+        } else {
+          ToastError("Error", t("No Data Found"))
+        }
         // console.log("Asset Type Data =====>", parsedData);
     } catch (error) {
       setIsloading(false);

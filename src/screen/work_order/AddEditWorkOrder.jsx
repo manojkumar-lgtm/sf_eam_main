@@ -220,7 +220,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
 
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.MEANING);
+    setStatus(option.WORK_ORDER_STATUS);
     setStatusID(option.STATUS_ID);
   };
 
@@ -272,7 +272,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           // "P_ASSET_GROUP_ID": assetGroupID,
           "P_ASSET_NUMBER": assetNumber,
           "P_USER_NAME": credentials.username,
-          "P_OWNING_DEPARTMENT": departmentID,
+          "P_OWNING_DEPARTMENT_ID": departmentID,
           "P_CLASS_CODE": wipAccount,
           "P_STATUS_TYPE": statusID, 
           "P_PRIORITY": priorityID,
@@ -571,8 +571,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           value={status}
           label={t('Status')}
           onSelect={handleStatus}
-          endPoint={'/workReq/list_of_status/'}
-          responseKey={'LIST_OF_STATUS'}
+          endPoint={'/workOrder/list_of_status_wo/'}
+          responseKey={'LIST_OF_STATUS_WO'}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <SelectBox

@@ -59,7 +59,7 @@ const MaterialList = ({ route, navigation }) => {
 
             setIsloading(false);
             const { LIST_OF_WO_MATERIAL } = response.data.OutputParameters
-            console.log('list ', LIST_OF_WO_MATERIAL)
+            console.log('list ', JSON.stringify(LIST_OF_WO_MATERIAL))
             if (response.status == 200) {
                 const parsedResponse = parseResponse(response);
                 //  console.log('response', parsedResponse);
@@ -111,11 +111,11 @@ const MaterialList = ({ route, navigation }) => {
                     "P_REQUIRED_QUANTITY": item.REQUIRED_QUANTITY,
                     "P_OPERATION_SEQ_NUM": item.OPERATION_SEQ_NUM,
                     "P_WIP_ENTITY_ID": item.WIP_ENTITY_ID,
-                    "P_UOM": item.PRIMARY_UOM_CODE,
+                    "P_UOM": item.UOM,
                     "P_SUB_CODE": item.SUPPLY_SUBINVENTORY,
                     "P_ORG_ID": orgID[0],
                     "P_USER_ID": userId,
-                    "P_LOCATOR_ID": item.SUPPLY_LOCATOR_ID,
+                    "P_LOCATOR_ID": item.SUPPLY_LOCATOR_ID ? item.SUPPLY_LOCATOR_ID : "",
                 },
             },
 
@@ -179,7 +179,7 @@ const MaterialList = ({ route, navigation }) => {
                         </View> */}
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Operation Department')}:</Text>
-                            <Text style={styles.textValue}>{item.OP_DEPT}</Text>
+                            <Text style={styles.textValue}>{item.OP_DEPARTMENT}</Text>
                         </View>
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Item Code')}:</Text>
@@ -187,7 +187,7 @@ const MaterialList = ({ route, navigation }) => {
                         </View>
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Item Description')}:</Text>
-                            <Text style={styles.textValue}>{item.DESCRIPTION}</Text>
+                            <Text style={styles.textValue}>{item.ITEM_DESC}</Text>
                         </View>
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('Required Quantity')}:</Text>
@@ -211,7 +211,7 @@ const MaterialList = ({ route, navigation }) => {
                         </View> */}
                         <View style={styles.textContainer}>
                             <Text style={styles.textTitle}>{t('UOM')}:</Text>
-                            <Text style={styles.textValue}>{item.PRIMARY_UOM_CODE}</Text>
+                            <Text style={styles.textValue}>{item.UOM}</Text>
                         </View>
 
                         {/* <View style={styles.textContainer}>

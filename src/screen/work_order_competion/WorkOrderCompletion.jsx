@@ -164,7 +164,7 @@ const WorkOrderCompletion = ({ navigation, route }) => {
         value={satisfactionComments}
         label={t('Satisfaction/Comments')}
         numberOfLines={5}
-        multiline={true}
+        multiline={false}
         textInputStyle={{
           maxHeight: hp(14),
           height: hp(14),

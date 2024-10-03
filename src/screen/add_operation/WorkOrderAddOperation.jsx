@@ -371,7 +371,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
           onSelect={handleResource}
           endPoint={'/woOpraction/list_of_resource/'}
           responseKey={'LIST_OF_RESOURCE'}
-          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_RESOURCE=`}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_DEPARTMENT_ID=${departmentId}&P_RESOURCE=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
