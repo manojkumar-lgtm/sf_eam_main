@@ -60,7 +60,7 @@ const SearchWorkOrder = ({ navigation, route }) => {
 
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.MEANING);
+    setStatus(option.WORK_ORDER_STATUS);
   };
 
   const handleInputDateFrom = date => {
@@ -170,8 +170,8 @@ const SearchWorkOrder = ({ navigation, route }) => {
           value={status}
           label={t('Status')}
           onSelect={handleStatus}
-          endPoint={'/workReq/list_of_status/'}
-          responseKey={'LIST_OF_STATUS'}
+          endPoint={'/workOrder/list_of_status_wo/'}
+          responseKey={'LIST_OF_STATUS_WO'}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
         <View
