@@ -17,7 +17,7 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getPersonId, getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
@@ -60,8 +60,8 @@ const ReassignModal = (props) => {
     const handleApprove = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
-        const credentials = await getUserCredentials();
-        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
@@ -92,22 +92,22 @@ const ReassignModal = (props) => {
                     navigate.goBack();
                 }
                 else
-                    ToastError(P_ERROR_MSG);
+                    ToastError(t('Error'),P_ERROR_MSG);
 
             } else {
                 ToastError(t('Error'));
             }
         } catch (error) {
             setIsloading(false);
-            ToastError(error.toString());
+            ToastError(t('Error'),error.toString());
         };
 
     };
     const handleReject = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
-        const credentials = await getUserCredentials();
-        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
         const payload = {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
@@ -139,21 +139,21 @@ const ReassignModal = (props) => {
                     navigate.goBack();
                 }
                 else
-                    ToastError(P_ERROR_MSG);
+                    ToastError(t('Error'),P_ERROR_MSG);
             } else {
                 ToastError(t('Error'));
             }
         } catch (error) {
             setIsloading(false);
-            ToastError(error.toString());
+            ToastError(t('Error'),error.toString());
         };
 
     };
     const handleModalSubmit = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
-        const credentials = await getUserCredentials();
-        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
         const NotificationId = NotificationDetails.NOTIFICATION_ID
         const payload = {
             "REASSIGN_NOTIF_Output": {
@@ -184,18 +184,25 @@ const ReassignModal = (props) => {
             console.log('P Error _Msg', P_ERROR_MSG)
             if (response.status = 200) {
                 if (P_SUCCESS_FLAG === "S") {
-                    ToastSuccess(t('Success'), t('Reassigned Successfully'));
-                    navigate.goBack();
+                    if(P_ERROR_MSG === null)
+                    {
+                        ToastSuccess(t('Success'), t('Reassigned Successfully'));
+                        navigate.goBack();
+                    }
+                    else{
+                        ToastError(t('Error'),P_ERROR_MSG);
+                    }
+                    
                 }
                 else {
-                    ToastError(P_ERROR_MSG)
+                    ToastError(t('Error'),P_ERROR_MSG)
                 }
 
             }
             else { ToastError(t('Error')); }
         } catch (error) {
             setIsloading(false);
-            ToastError(error.toString());
+            ToastError(t('Error'),error.toString());
         }
     };
     const handleComments = (value) => {

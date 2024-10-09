@@ -10,7 +10,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getUserId, storeCreateWorkOrderFlag } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId, storeCreateWorkOrderFlag,getApiAuthCredentials } from '../../StoreData/Storage';
 import DocumentPicker from 'react-native-document-picker';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
@@ -123,8 +123,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const getAssetNumber = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
 
     try {
       const response = await axios.get(`${baseURL}/workReq/asset_number/?P_ORGANIZATION_ID=${requestDetails.ORGANIZATION_ID}&P_ASSET_NUMBER=${requestDetails.ASSET_NUMBER}`,
@@ -263,8 +263,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const HandleCreateWorkOrder = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
+    const authCredentials = await getApiAuthCredentials();
     const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+  const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "XX_CREATE_WO_Input": {
         "InputParameters": {
@@ -323,9 +324,8 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const HandleAttachment = async () => {
     //  setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader =
-      "Basic " + btoa(credentials.username + ":" + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const doc = await DocumentPicker.pick({
       type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
     });

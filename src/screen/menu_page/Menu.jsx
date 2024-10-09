@@ -13,7 +13,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getPersonId, getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -29,18 +29,18 @@ const Menu = ({ navigation }) => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
       if (orgIDData) {
-      const orgIDString = JSON.parse(orgIDData.orgID);
-      const orgID = orgIDString.map(org => org.ORG_ID);
-      setOrgId(orgID);
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map(org => org.ORG_ID);
+        setOrgId(orgID);
       }
-      else {setOrgId(''); }
+      else { setOrgId(''); }
     };
     const getPersonID = async () => {
       const personIDData = await getPersonId();
       if (personIDData) {
         setPersonId(personIDData.personID);
       }
-      else { setPersonId('');}
+      else { setPersonId(''); }
     };
     getOrgID();
     getPersonID();
@@ -50,8 +50,8 @@ const Menu = ({ navigation }) => {
   const getWorkOrders = async (navigateTo, navigatedFrom) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     // console.log('GET WORK ORDERS ===> ',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`);
     try {
       const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`,
@@ -61,9 +61,9 @@ const Menu = ({ navigation }) => {
             'Content-Type': 'application/json'
           }
         }
-      )    
+      )
       setIsloading(false);
-      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom,"OutPutKey":"GET_WORK_ORDER"});
+      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
     }
     catch (error) {
       setIsloading(false);
@@ -111,8 +111,8 @@ const Menu = ({ navigation }) => {
   };
 
   const AddMaterial = () => {
-   // navigation.navigate('Work Order Add Material');
-   getWorkOrders("Work Orders", "ADD_MATERIAL");
+    // navigation.navigate('Work Order Add Material');
+    getWorkOrders("Work Orders", "ADD_MATERIAL");
   };
 
   const WorkOrderCompletion = () => {

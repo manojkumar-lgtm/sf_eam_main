@@ -7,7 +7,7 @@ import SelectBox from '../../components/SelectBox';
 import CommonButton from '../../components/CommonButton';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp, fontScale } from '../../constants/Styles';
@@ -68,8 +68,9 @@ const ViewAssets = ({ navigation }) => {
     {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+  
     
     try {
       const response = await axios.get(`${baseURL}/viewAssets/get_search_results/?P_ORGANIZATION_ID=${orgId}&P_ASSET_NUMBER=${assetNumber}&P_CATEGORY_NAME=${category}&P_STATUS=${assetStatus}`,

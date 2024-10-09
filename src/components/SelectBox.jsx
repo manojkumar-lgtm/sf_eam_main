@@ -16,7 +16,7 @@ import CustomProgressBar from './CustomProgressBar';
 import { ToastError } from '../utils/Utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials } from '../StoreData/Storage';
+import { getUserCredentials,getApiAuthCredentials } from '../StoreData/Storage';
 import {useTranslation} from 'react-i18next';
 
 const SelectBox = ({
@@ -307,8 +307,8 @@ const SelectBox = ({
     setListData([]);
     // console.log("Asset Type Function ", responseKey, OrgId);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     // const authHeader = 'Basic ' + btoa('NIKHILESH:123456');
     let webserviceURL = "";
     if(responseKey === "GET_ASSIGNEE_LOV"){

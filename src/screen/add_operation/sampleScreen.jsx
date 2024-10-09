@@ -17,7 +17,7 @@ import Icon from 'react-native-vector-icons/Entypo';
 import OperationModal from './OperationDescriptionModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId, getPersonId,getApiAuthCredentials } from '../../StoreData/Storage';
 import RNFS from 'react-native-fs';
 import { encode } from 'react-native-base64';
 import CustomProgressBar from '../../components/CustomProgressBar';
@@ -71,9 +71,8 @@ const AttachmentScreen = () => {
   const HandleAttachment = async () => {
       setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader =
-      "Basic " + btoa(credentials.username + ":" + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+  const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const doc = await DocumentPicker.pick({
       type: [DocumentPicker.types.images,],
     });

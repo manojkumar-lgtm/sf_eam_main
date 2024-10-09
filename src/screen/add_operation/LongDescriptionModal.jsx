@@ -7,7 +7,7 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getPersonId, getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getPersonId, getUserId, getOrgId,getApiAuthCredentials} from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
@@ -60,8 +60,8 @@ const LongDescriptionModal = (props) => {
         if (longDescription !== "") {
             setIsloading(true);
             const baseURL = await AsyncStorage.getItem('instance_url');
-            const credentials = await getUserCredentials();
-            const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+            const authCredentials = await getApiAuthCredentials();
+            const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
             const entityId = props.Data.WIP_ENTITY_ID;
             const departmentId = props.Data.DEPARTMENT_ID;
             const sequenceNumber = props.Data.OPERATION_NUMBER;

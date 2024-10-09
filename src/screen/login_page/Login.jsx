@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect,useCallback} from 'react';
 import {
   I18nManager,
   Image,
@@ -21,26 +21,45 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import {languageChange} from '../../assets/images/SvgImages/ChangeLang';
 import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getIsResetResponsibility,getResponsibilityData,getOrgId } from '../../StoreData/Storage';
+import { storeUserCredentials, getUserCredentials,storeUserId,storePersonId,getIsResetResponsibility,getResponsibilityData,getOrgId,storeApiAuthCredentials,getApiAuthCredentials ,storeNotificationCount,getNotificationCount} from '../../StoreData/Storage';
+import moment from 'moment';
+import { useFocusEffect } from '@react-navigation/native';
 
 const LoginPage = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
-  const [username, setUsername] = useState(''); //U2069
-  const [password, setPassword] = useState(''); //A12345
+  const [username, setUsername] = useState('U2069'); //U2069
+  const [password, setPassword] = useState('A12345'); //A12345
   const [baseURL, setBaseURL] = useState('');
 
   const GoToInstancePage = async () => {
   const baseURL = await AsyncStorage.getItem('instance_url');
    navigation.navigate('Instance',{baseURL});
-   // navigation.navigate('Work Order Add Material',{'from':'LOGIN'})
+  //  navigation.navigate('Search Request',{'from':'ww'})
 
   };
 
-  useEffect(() => {
-    getURL();
-  }, []);
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const checkUserLogin = async () => {
+  //       const userCredentials = await getUserCredentials();
+  //       if (userCredentials && userCredentials.username && userCredentials.password) {
+  //         setUsername(userCredentials.username);
+  //         setPassword(userCredentials.password);
+  //         // Automatically log in
+  //         await HandleUserAuth();
+  //       } else {
+  //         getURL(); // No credentials, redirect to instance selection page
+  //       }
+  //     };
 
+  //     checkUserLogin();
+  //   }, [username,password])
+  // );
+
+   useEffect(()=>{
+    getURL();
+   })
   const getURL = async () => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     if (!baseURL) {
@@ -51,14 +70,24 @@ const LoginPage = ({navigation}) => {
   };
 
   const HandleUserAuth = async () => {
-    setIsloading(true);
-  await storeUserCredentials("API_AUTH_USER", "A12345");
-    // await storeUserCredentials(username,password)
+    console.log('username',username,password)
+//     if (!username || !password) {
+//       ToastError(t('Error'), t('Username or Password cannot be empty'));
+// return;
+//     }
+    console.log('usernae',username)
+    setIsloading(true);  
+  await storeApiAuthCredentials("API_AUTH_USER", "A12345");
+     
+     await storeUserCredentials(username,password)
+    const authCredentials = await getApiAuthCredentials();
+
     const credentials = await getUserCredentials();
-    console.log('credentials',credentials)
     const defaultIsResetToggle = await getIsResetResponsibility();
     const responsibilitiesData = await getResponsibilityData();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    console.log('authheader',credentials,authCredentials)
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+   
     const baseURL = await AsyncStorage.getItem('instance_url');
 
     const payload = {
@@ -87,6 +116,7 @@ const LoginPage = ({navigation}) => {
         const {X_PERSON_ID} = response.data.OutputParameters;
         await storePersonId(X_PERSON_ID);
         if ("Y" === X_RET_STATUS) {
+          getNotification();
           if((defaultIsResetToggle === false)  && responsibilitiesData.data != null){ 
             setIsloading(false);
             ToastSuccess(t('Success'), t('Successfully Logged in'));
@@ -104,7 +134,7 @@ const LoginPage = ({navigation}) => {
               );    
               console.log('responsbility url',`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`)  
               if (ResponsiblityResponse.status === 200) {
-
+                  
                 const Data = ResponsiblityResponse.data;
                 navigation.navigate('Responsibility',{Data});
               } else {
@@ -125,10 +155,47 @@ const LoginPage = ({navigation}) => {
         ToastError(t('Error'),t('Invalid credentials'));
       }
     } catch (error) {
+      console.log('goes22')
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
-  }
+  };
+  const getNotification = async () => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const credentials = await getUserCredentials();
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+
+    try {
+      const response = await axios.get(`${baseURL}/woNotifications/list_of_wo_release_notif/?P_USER_NAME=${credentials.username}`,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+    //  const Data = response.data;
+      setIsloading(false);
+     const  {LIST_OF_WO_RELEASE_NOTIF} = response.data.OutputParameters;
+     console.log('list of notification',LIST_OF_WO_RELEASE_NOTIF.Row.length)
+      if(LIST_OF_WO_RELEASE_NOTIF === null)
+      {
+        ToastError(t('Error'),t('No Notifications Found'));
+      }
+      else{
+                await storeNotificationCount(LIST_OF_WO_RELEASE_NOTIF.Row.length)
+                const  notificationCount = await getNotificationCount();
+                console.log('notification count get',notificationCount)
+      }
+    }
+    catch (error) {
+      console.log('eeee')
+      setIsloading(false);
+      ToastError('Error',error.toString());
+    }
+  };
   
   return (
     <View style={styles.container}>

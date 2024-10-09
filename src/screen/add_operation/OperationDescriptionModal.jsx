@@ -7,7 +7,7 @@ import { fontScale, hp, wp } from '../../constants/Styles';
 import TextInputField from '../../components/TextInputField';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getPersonId, getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getPersonId, getUserId, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import SeparateEditIcon from '../../components/SeparateEditIcon';
@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 
 const OperationModal = (props) => {
     //   console.log('props',props,description)
-  //  console.log('going modal', props.EditedField)
+    //  console.log('going modal', props.EditedField)
     const navigation = useNavigation();
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -62,8 +62,8 @@ const OperationModal = (props) => {
         if (description !== "") {
             setIsloading(true);
             const baseURL = await AsyncStorage.getItem('instance_url');
-            const credentials = await getUserCredentials();
-            const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+            const authCredentials = await getApiAuthCredentials();
+            const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
             const entityId = props.Data.WIP_ENTITY_ID;
             const departmentId = props.Data.DEPARTMENT_ID;
             const sequenceNumber = props.Data.OPERATION_NUMBER;
@@ -79,36 +79,36 @@ const OperationModal = (props) => {
                     }
                 }
             }
-           
+
             console.log('payload modal operation**', payload)
-                try {
-                    const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
-                        payload, {
-                        headers: {
-                            'Authorization': authHeader,
-                            'Content-Type': 'application/json'
-                        },
+            try {
+                const response = await axios.post(`${baseURL}/woOpraction/update_op_description/`,
+                    payload, {
+                    headers: {
+                        'Authorization': authHeader,
+                        'Content-Type': 'application/json'
+                    },
 
-                    });
-                    setIsloading(false);
-                    const { X_RETURN_STATUS } = response.data.OutputParameters;
-                    if (response.status === 200 && "S" === X_RETURN_STATUS) {
-                        ToastSuccess(t('Success'), t('Description is Updated'));
-                        setModalVisible(!modalVisible);
-                    }
-                    else {
-                        ToastError(t('Error'));
-                    }
-
-                    console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
-                } catch (error) {
-                    setIsloading(false);
-                    ToastError(error.toString());
+                });
+                setIsloading(false);
+                const { X_RETURN_STATUS } = response.data.OutputParameters;
+                if (response.status === 200 && "S" === X_RETURN_STATUS) {
+                    ToastSuccess(t('Success'), t('Description is Updated'));
+                    setModalVisible(!modalVisible);
                 }
-          
-           
+                else {
+                    ToastError(t('Error'));
+                }
+
+                console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
+            } catch (error) {
+                setIsloading(false);
+                ToastError(error.toString());
+            }
+
+
         }
-        else { ToastError(t('Error'),t('Please Add Description')); }
+        else { ToastError(t('Error'), t('Please Add Description')); }
     };
     const handleEdit = () => {
         setIsloading(true);
@@ -180,7 +180,7 @@ const OperationModal = (props) => {
     )
 
 };
-const styles = StyleSheet.create({  
+const styles = StyleSheet.create({
     modalView: {
         marginTop: hp(5),
         width: '100%',

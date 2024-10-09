@@ -13,7 +13,7 @@ import CommonButton from '../../components/CommonButton';
 import { useTranslation } from 'react-i18next';
 import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { getOrgId, getUserCredentials, storeUserCredentials } from '../../StoreData/Storage';
+import { getOrgId, getUserCredentials, storeUserCredentials,getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -124,10 +124,8 @@ const AddWorkReq = ({ navigation }) => {
   const handleCreate = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    await storeUserCredentials(credentials.username, credentials.password);
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
-    const payload = {
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);    const payload = {
       "XX_CREATE_WO_Input": {
         "InputParameters": {
 

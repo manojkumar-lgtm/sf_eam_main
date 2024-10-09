@@ -10,7 +10,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -85,8 +85,8 @@ const SearchWorkOrder = ({ navigation, route }) => {
     {
       setIsloading(true);
       const baseURL = await AsyncStorage.getItem('instance_url');
-      const credentials = await getUserCredentials();
-      const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+      const authCredentials = await getApiAuthCredentials();
+      const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
        console.log('url work search', `${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`)
       try {
         const response = await axios.get(`${baseURL}/woOpraction/work_order_search/?P_ORGANIZATION_ID=${orgId}&P_WORK_ORDER=${workOrder}&P_ASSET_NUMBER=${assetNumber}&P_START_DATE=${dateFrom}&P_TO_DATE=${dateTo}&P_DEPARTMENT=${department}&P_STATUS=${status}`,

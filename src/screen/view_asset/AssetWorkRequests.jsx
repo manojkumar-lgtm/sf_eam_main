@@ -5,7 +5,7 @@ import { fontScale, wp, hp } from '../../constants/Styles'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId ,getApiAuthCredentials} from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import { useFocusEffect } from '@react-navigation/native';
@@ -35,8 +35,8 @@ const AssetWorkRequests = ({ route, navigation }) => {
         console.log('assetNumber', assetNumber)
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
-        const credentials = await getUserCredentials();
-        const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
         const orgIDData = await getOrgId();
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);

@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { storeResponsibilityData, getResponsibilityData, getIsResetResponsibility, getUserCredentials, storeOrgId, getOrgId } from '../../StoreData/Storage';
+import { storeResponsibilityData, getResponsibilityData, getIsResetResponsibility, getUserCredentials, storeOrgId, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import {useTranslation} from 'react-i18next';
 const parseResponse = (response) => {
   const rows = response.data.OutputParameters.GET_USER_RESP.Row;
@@ -69,7 +69,8 @@ const Responsibility = ({ navigation, route }) => {
     const applicationId = item.APPLICATION_ID;
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     try {
       const getOrgWs = await axios.get(`${baseURL}/userDetails/get_org/?P_RESPONSIBILITY_ID=${responsibilityId}&P_RESP_APP_ID=${applicationId}`,
         {

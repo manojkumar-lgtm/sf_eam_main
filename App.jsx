@@ -84,7 +84,7 @@ const App = () => {
       },
       headerShown: true,
       headerTitleAlign: 'center',
-      headerRight: () =>(i18n.language === 'en' ? <HeaderRight /> : <HeaderLeft onPress={() => navigation.goBack()} />),
+      headerRight: () => (i18n.language === 'en' ? <HeaderRight /> : <HeaderLeft onPress={() => navigation.goBack()} />),
       headerLeft: () => (
         i18n.language === 'en' ? <HeaderLeft onPress={() => navigation.goBack()} /> : <HeaderRight />
       ),
@@ -105,6 +105,7 @@ const App = () => {
           name="LoginPage"
           component={LoginPage}></Stack.Screen>
 
+
         <Stack.Screen
           options={{ headerShown: false }}
           name="BottomTab"
@@ -115,14 +116,14 @@ const App = () => {
           name="Instance"
           component={InstanceDetails}></Stack.Screen>
 
-        <Stack.Screen
+         <Stack.Screen
           name="Menu"
           component={Menu}
           options={({ navigation }) => ({
             ...commonOptionsGoBack(navigation),
             title: t("Menu")
           })}
-        />
+        /> 
         <Stack.Screen
           name="Search Work Order"
           component={SearchWorkOrder}
@@ -285,15 +286,15 @@ const App = () => {
           })}
         />
 
-       <Stack.Screen
+        <Stack.Screen
           name="ViewAssetBottomSheet"
           component={ViewAssetBottomSheet}
           options={({ navigation }) => ({
             ...commonOptionsGoBack(navigation),
             title: t("ViewAssetBottomSheet"),
-            headerShown: false 
+            headerShown: false
           })}
-        /> 
+        />
 
         <Stack.Screen
           name="ViewAssetDetails"

@@ -16,7 +16,7 @@ import { hp, wp } from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId,getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
@@ -169,8 +169,8 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const handleAdd = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const reqDate = route.params.route.params.data
     const payload = {
       "XX_ADD_MATERIAL_Input": {
@@ -229,8 +229,8 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const handleSubinventoryAvailableQtyAPI = async (value) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+ const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "GET_AVAILABLE_ON_HAND_QTY_Input": {
         "InputParameters": {
@@ -275,8 +275,8 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const handleLocatorAvailableQtyAPI = async (value) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "GET_AVAILABLE_ON_HAND_QTY_Input": {
         "InputParameters": {
@@ -321,9 +321,8 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const handleIssueMaterial = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem("instance_url");
-    const credentials = await getUserCredentials();
-    const authHeader =
-      "Basic " + btoa(credentials.username + ":" + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+ const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const getUserIdData = await getUserId();
     const userId = getUserIdData.userID
     console.log('userId', userId)

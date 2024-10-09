@@ -6,7 +6,7 @@ import Icon from 'react-native-vector-icons/AntDesign';
 import { fontScale,hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getPersonId,getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
 
@@ -65,8 +65,8 @@ const OperationList = ({ navigation, route }) => {
     const orgID = orgIDString.map(org => org.ORG_ID);
     // setOrgId(orgID[0]);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+  const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     console.log("URL ===>", orgID[0], `${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=`);
     try {
       const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=`,

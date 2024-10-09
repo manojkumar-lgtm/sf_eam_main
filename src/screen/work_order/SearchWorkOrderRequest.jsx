@@ -7,7 +7,7 @@ import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import TextInputField from '../../components/TextInputField';
 import axios from 'axios';
-import { getUserCredentials, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError } from '../../utils/Utils';
@@ -79,8 +79,8 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
       {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const reportedDate = dateFrom.split(" ")[0];
     console.log('search wo request', `${baseURL}/workOrder/work_request_search_wo/?P_ORGANIZATION_ID=${orgId}&P_ASSET_TYPE=${assetType}&P_DEPARTMENT_CODE=${department}&P_ASSET_NUMBER=${assetNumber}&P_REPORTED_DATE=${reportedDate}&P_REQUEST_NUMBER=${requestNumber}`)
     try {

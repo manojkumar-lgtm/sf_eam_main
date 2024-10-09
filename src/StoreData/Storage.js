@@ -62,6 +62,25 @@ export const removeUserCredentials = async () => {
   }
 };
 
+//
+export const storeApiAuthCredentials = async (authUsername, authPassword) => {
+  try {
+    await AsyncStorage.setItem('authUsername', authUsername);
+    await AsyncStorage.setItem('authPassword', authPassword);
+  } catch (error) {
+    console.error('Error storing API Auth user credentials', error);
+  }
+};
+export const getApiAuthCredentials = async () => {
+  try {
+    const authUsername = await AsyncStorage.getItem('authUsername');
+    const authPassword = await AsyncStorage.getItem('authPassword');
+    return { authUsername, authPassword };
+  } catch (error) {
+    console.error('Error retrieving user credentials', error);
+  }
+};
+
 export const storeUserId = async (userId) => {
   try {
     await AsyncStorage.setItem('userId', userId);
@@ -140,3 +159,56 @@ export const getPersonId = async () => {
     console.error('Error retrieving personId', error);
   }
 };
+
+export const storeNotificationCount = async (count) => {
+  try {
+    await AsyncStorage.setItem('notificationCount', count.toString()); // Store as a string
+  } catch (error) {
+    console.error('Error saving notification count:', error);
+  }
+};
+export const getNotificationCount = async () => {
+  try {
+    const count = await AsyncStorage.getItem('notificationCount');
+    return count; // Return as integer, default to 0
+  } catch (error) {
+    console.error('Error retrieving notification count', error);
+  }
+};
+
+
+
+
+
+// export const storeLoginTime = async (value) => {
+//   try {
+//     await AsyncStorage.setItem('loginTime', value);
+//   } catch (error) {
+//     console.error('Error saving login time:', error);
+//   }
+// };
+// export const getLoginTime = async () => {
+//   try {
+//     const loginTime = await AsyncStorage.getItem('loginTime');
+//     return { loginTime };
+//   } catch (error) {
+//     console.error('Error retrieving login time:', error);
+//   }
+// };
+
+// export const storeLogoutTime = async (value) => {
+//   try {
+//     await AsyncStorage.setItem('logoutTime', value);
+//   } catch (error) {
+//     console.error('Error saving logout time:', error);
+//   }
+// };
+
+// export const getLogoutTime = async () => {
+//   try {
+//     const logoutTime = await AsyncStorage.getItem('logoutTime');
+//     return { logoutTime };
+//   } catch (error) {
+//     console.error('Error retrieving logout time:', error);
+//   }
+// };

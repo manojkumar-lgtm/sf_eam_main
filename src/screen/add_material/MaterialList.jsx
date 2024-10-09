@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getPersonId, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getPersonId, getUserId, getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import Icon from 'react-native-vector-icons/Foundation';
@@ -40,11 +40,10 @@ const MaterialList = ({ route, navigation }) => {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map((org) => org.ORG_ID);
         const baseURL = await AsyncStorage.getItem("instance_url");
-        const credentials = await getUserCredentials();
         const sequenceNumber = route.params.SequenceNumber;
         const workOrderId = route.params.WorkOrderId;
-        const authHeader = "Basic " + btoa(credentials.username + ":" + credentials.password);
-        console.log("URL ===>", orgID[0], `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword); console.log("URL ===>", orgID[0], `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`
         );
         try {
             const response = await axios.get(
@@ -59,7 +58,7 @@ const MaterialList = ({ route, navigation }) => {
 
             setIsloading(false);
             const { LIST_OF_WO_MATERIAL } = response.data.OutputParameters
-            console.log('list ', JSON.stringify(LIST_OF_WO_MATERIAL))
+            console.log('list ', `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`,JSON.stringify(LIST_OF_WO_MATERIAL))
             if (response.status == 200) {
                 const parsedResponse = parseResponse(response);
                 //  console.log('response', parsedResponse);
@@ -70,7 +69,7 @@ const MaterialList = ({ route, navigation }) => {
                     setMaterialList(LIST_OF_WO_MATERIAL)
                 }
             } else {
-                ToastError(t('Error'),t('Failed to get Material List'));
+                ToastError(t('Error'), t('Failed to get Material List'));
             }
         } catch (error) {
             setIsloading(false);
@@ -90,11 +89,9 @@ const MaterialList = ({ route, navigation }) => {
     };
     const handleIssueMaterial = async (itemId) => {
         setIsloading(true);
-
         const baseURL = await AsyncStorage.getItem("instance_url");
-        const credentials = await getUserCredentials();
-        const authHeader =
-            "Basic " + btoa(credentials.username + ":" + credentials.password);
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
         const getUserIdData = await getUserId();
         const userId = getUserIdData.userID;
         const orgIDData = await getOrgId();
@@ -139,13 +136,127 @@ const MaterialList = ({ route, navigation }) => {
             if (response.status === 200) {
                 if (X_STATUS === "S") {
                     ToastSuccess(t('Success'), t('Material Issued'));
-                    navigation.goBack();
+                    getMaterialList();
+                    //navigation.goBack();
 
 
                 }
                 else {
                     if (X_ERROR !== null) {
-                        ToastError(X_ERROR)
+                        ToastError(t('Error'),X_ERROR)
+                    }
+
+                }
+            } else {
+                ToastError(t('Error'));
+            }
+        } catch (error) {
+            setIsloading(false);
+            ToastError(t('Error'),error.toString());
+        }
+
+    };
+    const handleDelete = async (itemId) => {
+        setIsloading(true);
+
+        const baseURL = await AsyncStorage.getItem("instance_url");
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+        const getUserIdData = await getUserId();
+        const userId = getUserIdData.userID;
+        const orgIDData = await getOrgId();
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map((org) => org.ORG_ID);
+        console.log('userId', userId)
+
+        const item = materialList.find((material) => material.ITEM_ID === itemId);
+        console.log('i', item)
+        const payload = {
+            "": {
+                "InputParameters": {
+
+                },
+            },
+
+        }
+
+        console.log("Delete Material", payload);
+        try {
+            const response = await axios.post(`${baseURL}`,
+                payload,
+                {
+                    headers: {
+                        Authorization: authHeader,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            setIsloading(false);
+            console.log("Delete Material", response.data, response);
+            const { X_STATUS } = response.data.OutputParameters;
+            const { X_ERROR } = response.data.OutputParameters;
+            if (response.status === 200) {
+                if (X_STATUS === "S") {
+
+
+
+                }
+                else {
+                    if (X_ERROR !== null) {
+                    }
+                }
+            } else {
+                ToastError(t('Error'));
+            }
+        } catch (error) {
+            setIsloading(false);
+            ToastError(error.toString());
+        }
+    };
+    const handleUpdate = async (itemId) => {
+        setIsloading(true);
+
+        const baseURL = await AsyncStorage.getItem("instance_url");
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+        const getUserIdData = await getUserId();
+        const userId = getUserIdData.userID;
+        const orgIDData = await getOrgId();
+        const orgIDString = JSON.parse(orgIDData.orgID);
+        const orgID = orgIDString.map((org) => org.ORG_ID);
+        console.log('userId', userId)
+
+        const item = materialList.find((material) => material.ITEM_ID === itemId);
+        console.log('i', item)
+        const payload = {
+            "": {
+                "InputParameters": {
+
+                },
+            },
+
+        }
+
+        console.log("Update Material", payload);
+        try {
+            const response = await axios.post(`${baseURL}`,
+                payload,
+                {
+                    headers: {
+                        Authorization: authHeader,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            setIsloading(false);
+            console.log("Update Material", response.data, response);
+            const { X_STATUS } = response.data.OutputParameters;
+            const { X_ERROR } = response.data.OutputParameters;
+            if (response.status === 200) {
+                if (X_STATUS === "S") {
+                }
+                else {
+                    if (X_ERROR !== null) {
                     }
 
                 }
@@ -222,10 +333,18 @@ const MaterialList = ({ route, navigation }) => {
                             <Text style={styles.textTitle}>{t('Required Date')}:</Text>
                             <Text style={styles.textValue}>{formatDate(item.DATE_REQUIRED)}</Text>
                         </View>
-
-                        <View style={{ alignItems: 'center' }}>
-                            <CommonButton label={t('Issue')} btnField="isNotCancelBtn" onPress={() => handleIssueMaterial(item.ITEM_ID)} />
+                        <View style={{ alignSelf: 'center' }}>
+                            {(Number(item.REQUIRED_QUANTITY) !== Number(item.QUANTITY_ISSUED)) ? (
+                                <CommonButton label={t('Issue')} btnField="isNotCancelBtn" onPress={() => handleIssueMaterial(item.ITEM_ID)} />) : null}
                         </View>
+                        {/* <View style={{flexDirection:'row',    justifyContent: 'space-between'}}>
+                            
+                            <CommonButton label={t('Update')} btnField="isNotCancelBtn" onPress={() => handleUpdate(item.ITEM_ID)} />
+                        </View>
+                        <View style={{ flexDirection:'row' ,   justifyContent: 'space-between'}}>
+                            <CommonButton label={t('Refresh')} btnField="isNotCancelBtn" onPress={() => handleIssueMaterial(item.ITEM_ID)} />
+                            <CommonButton label={t('Delete')} btnField="isNotCancelBtn" onPress={() => handleDelete(item.ITEM_ID)} />
+                        </View> */}
                     </View>
                 ))) : []}
 

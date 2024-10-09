@@ -19,7 +19,10 @@ const parseResponse = (response) => {
 };
 
 const Notifications = ({ navigation, route }) => {
+  console.log('route notify',route)
   const parsedData = parseResponse({ data: route.params.Data });
+  // console.log('parsedDatas',route.params.Data)
+
   const { t, i18n } = useTranslation();
   const NotificationDetails = (data) => {
     navigation.navigate('Details', { data });

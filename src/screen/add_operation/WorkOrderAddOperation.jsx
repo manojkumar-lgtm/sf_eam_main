@@ -10,7 +10,7 @@ import Colors from '../../constants/Colors';
 import { fontScale, hp, wp } from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getUserId } from '../../StoreData/Storage';
+import { getUserCredentials, getOrgId, getUserId,getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 
@@ -150,8 +150,8 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
   const handleAdd = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "XX_CREATE_OPERATION_Input": {
         "InputParameters": {

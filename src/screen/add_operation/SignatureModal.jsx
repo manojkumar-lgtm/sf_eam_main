@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ToastError, ToastSuccess } from '../../utils/Utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId ,getApiAuthCredentials} from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { useTranslation } from 'react-i18next';
 import { fontScale, hp, wp } from '../../constants/Styles';
@@ -98,8 +98,8 @@ const SignatureModal = ({ route, onOK, navigation }) => {
   //  handleSignature();
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "XX_COMPLET_OPRACTION_Input": {
         "InputParameters": {

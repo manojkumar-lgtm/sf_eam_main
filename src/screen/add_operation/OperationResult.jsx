@@ -3,7 +3,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity, TextInput,
-  ScrollView,
+  ScrollView,Modal
 } from 'react-native';
 import React, { useEffect, useState,useCallback } from 'react';
 import Colors from '../../constants/Colors';
@@ -16,16 +16,16 @@ import Icon from 'react-native-vector-icons/Entypo';
 import OperationModal from './OperationDescriptionModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getUserId, getOrgId, getPersonId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId, getPersonId,getApiAuthCredentials } from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import LongDescriptionModal from './LongDescriptionModal';
 import { useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 
 const OperationResult = ({ navigation, route }) => {
   console.log('operation result route', route)
   const { t, i18n } = useTranslation();
-  const [modalVisible, setModalVisible] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [docName, setDocName] = useState('');
   const [loading, setIsloading] = useState(false);
@@ -35,6 +35,10 @@ const OperationResult = ({ navigation, route }) => {
   const [operationDetails, setOperationDetails] = useState('');
   const [clockInOutStatus, setClockInOutStatus] = useState('');
 
+  const [clockTime, setClockTime] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [timeType, setTimeType] = useState(""); // To store whether it's clock-in or clock-out
+
   const formatDateTime = date => {
     const dateObject = new Date(date);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
@@ -42,26 +46,6 @@ const OperationResult = ({ navigation, route }) => {
 
   const startDate = formatDateTime(operationDetails.SCHEDULED_START_DATE);
   const completionDate = formatDateTime(operationDetails.SCHEDULED_COMPLETION_DATE);
-
-
-  // const getCurrentTime = () => {
-  //   const now = new Date();
-  //   const hours = now.getHours();
-  //   const minutes = now.getMinutes();
-  //   const seconds = now.getSeconds();
-  //   setCurrentTime(`${hours}:${minutes}:${seconds}`);
-  // };
-  // const toggleModal = () => {
-  //   setModalVisible(!modalVisible);
-  //   getCurrentTime();
-  // };
-
-  // useEffect(() => {
-  //   const intervalId = setInterval(() => {
-  //     getCurrentTime();
-  //   }, 1000);
-  //   return () => clearInterval(intervalId);
-  // }, []);
 
   useEffect(() => {
     const getPersonID = async () => {
@@ -104,8 +88,8 @@ const OperationResult = ({ navigation, route }) => {
       setOperationDetails(detailOperation);
     }
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "XX_CLOCK_IN_Input": {
         "InputParameters": {
@@ -148,8 +132,8 @@ const OperationResult = ({ navigation, route }) => {
     console.log('mode', mode)
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     console.log('operation details**', operationDetails, personId)
     const payload = {
       "XX_CLOCK_IN_OUT_Input": {
@@ -184,12 +168,12 @@ const OperationResult = ({ navigation, route }) => {
           ToastSuccess(t('Success'),X_ERROR_MESSAGE);
         }
         else {
-          ToastError(X_ERROR_MESSAGE)
+          ToastError(t('Error'),X_ERROR_MESSAGE)
         }
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   }
   const handleAddMaterial = (data) => {
@@ -200,9 +184,7 @@ const OperationResult = ({ navigation, route }) => {
     navigation.navigate('Material List',{data,'from': "OPERATION_RESULT",'SequenceNumber':operationSequenceNumber,'WorkOrderId':operationWorkOrderId})
   }
 
-  const closeModal = () => {
-    setModalVisible(false);
-  };
+ 
 
   const selectDoc = async () => {
     try {
@@ -254,6 +236,21 @@ const OperationResult = ({ navigation, route }) => {
     updatedDetails[index].inputValue = text;
     setNewTextInput(updatedDetails);
   };
+  const handleClockInOutWithTime = (status) => {
+    const currentTime = new Date();
+    // Save time and modal type
+    setClockTime(currentTime);
+    setTimeType(status === "CLOCK_IN" ? 'Clock-In' : 'Clock-Out');
+    // Open the modal
+    setModalVisible(true);
+    // Call original clock-in/out function
+    handleClockInOut(status);
+
+    // Close the modal automatically after 2 seconds
+    setTimeout(() => {
+      setModalVisible(false);
+    }, 1000);
+  };
 
   return (
     <View style={styles.container}>
@@ -261,7 +258,6 @@ const OperationResult = ({ navigation, route }) => {
       <ScrollView showsVerticalScrollIndicator={false} style={{bottom:hp(1)}}>
         {details.map((item, index) => (
           <View key={index} style={styles.textContainer}>
-
             <Text style={styles.textTitle}>{item.label}:</Text>
             <Text style={styles.textValue}> {item.value}</Text>
             <View style={{ flexDirection: 'row',bottom:0}}>
@@ -285,6 +281,7 @@ const OperationResult = ({ navigation, route }) => {
           </TouchableOpacity>
           </View>
           </ScrollView>
+          
        
       
       <View
@@ -338,7 +335,7 @@ const OperationResult = ({ navigation, route }) => {
 
         <View>
           {clockInOutStatus === "CLOCK_IN" && (
-            <TouchableOpacity onPress={() => handleClockInOut("CLOCK_IN")} style={{ alignItems: 'center' }}>
+            <TouchableOpacity onPress={() =>  handleClockInOut("CLOCK_IN")} style={{ alignItems: 'center' }}>
               <Icon name="clock" size={30} color={Colors.BlueLagoon} />
               <Text
                 style={{
@@ -350,7 +347,7 @@ const OperationResult = ({ navigation, route }) => {
               </Text></TouchableOpacity>)}
           {clockInOutStatus === "CLOCK_OUT/HOLD" && (
             <View style={{ flexDirection: 'row', }} >
-              <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => handleClockInOut("CLOCK_OUT")}>
+              <TouchableOpacity style={{ alignItems: 'center' }} onPress={() =>  handleClockInOut("CLOCK_OUT")}>
                 <Icon name="clock" size={30} color={Colors.BlueLagoon} />
                 <Text
                   style={{
@@ -452,7 +449,61 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: fontScale(14),
     fontFamily: 'Mulish-Medium'
-  }
+  },
+
+  
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)', // Transparent background
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  modalTime: {
+    fontSize: 24,
+    color: 'blue',
+    marginBottom: 20,
+  },
+  closeButton: {
+    fontSize: 16,
+    color: 'red',
+  },
+  buttonText: {
+    color: 'black',
+    fontSize: 14,
+    textAlign: 'center',
+  },
 });
 
 export default OperationResult;
+
+
+
+// <Modal
+// transparent={true}
+// visible={modalVisible}
+// animationType="slide"
+// onRequestClose={() => setModalVisible(false)}
+// >
+// <View style={styles.modalContainer}>
+//   <View style={styles.modalContent}>
+//     <Text style={styles.modalText}>{timeType} Time:</Text>
+//     <Text style={styles.modalTime}>
+//       {moment(clockTime).format('HH:MM:SS')}
+//     </Text>
+//     {/* <TouchableOpacity onPress={() => setModalVisible(false)}>
+//       <Text style={styles.closeButton}>Close</Text>
+//     </TouchableOpacity> */}
+//   </View>
+// </View>
+// </Modal>

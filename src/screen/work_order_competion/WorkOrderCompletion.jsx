@@ -9,7 +9,7 @@ import CommonButton from '../../components/CommonButton';
 import DateAndTime from '../../components/DateAndTime';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getUserId, getOrgId } from '../../StoreData/Storage';
+import { getUserCredentials, getUserId, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import { ToastError,ToastSuccess } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { hp } from '../../constants/Styles';
@@ -81,9 +81,9 @@ const WorkOrderCompletion = ({ navigation, route }) => {
   const handleSubmit = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
-    const credentials = await getUserCredentials();
     const userId = await getUserId();
-    const authHeader = 'Basic ' + btoa(credentials.username + ':' + credentials.password);
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
       "XX_COMPLET_WO_Input": {
         "InputParameters": {
