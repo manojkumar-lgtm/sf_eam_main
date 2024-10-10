@@ -273,7 +273,8 @@ const resources = {
        'Operation Department':'قسم العمليات',
        'Assign value is mandatory':'تعيين القيمة إلزامي',
        'Preventive':'وقائية',
-       'Planned':'المخطط لها'
+       'Planned':'المخطط لها',
+       'Corrective':'تصحيحية'
     },
   },
 };

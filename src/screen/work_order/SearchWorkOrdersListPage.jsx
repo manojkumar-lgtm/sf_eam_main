@@ -136,12 +136,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
             justifyContent: 'space-around',
           }}>
           <CommonButton
-            label={t('Planned')}
+            label={t('Preventive')}
             btnField="isNotCancelBtn"
             onPress={()=>handleFetchWorkOrders('Preventive')}
           />
           <CommonButton
-            label={t('Preventive')}
+            label={t('Corrective')}
             btnField="isNotCancelBtn"
             onPress={()=>handleFetchWorkOrders('')}
           />
