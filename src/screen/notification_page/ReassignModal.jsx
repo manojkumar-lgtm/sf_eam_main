@@ -150,6 +150,8 @@ const ReassignModal = (props) => {
 
     };
     const handleModalSubmit = async () => {
+        if(assign !== '')
+        {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
         const authCredentials = await getApiAuthCredentials();
@@ -203,6 +205,10 @@ const ReassignModal = (props) => {
         } catch (error) {
             setIsloading(false);
             ToastError(t('Error'),error.toString());
+        } 
+    }
+        else{
+            ToastError(t('Error'),t('Assign value is mandatory'))
         }
     };
     const handleComments = (value) => {

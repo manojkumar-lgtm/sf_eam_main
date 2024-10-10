@@ -73,7 +73,7 @@ const MaterialList = ({ route, navigation }) => {
             }
         } catch (error) {
             setIsloading(false);
-            //   ToastError(error.toString());
+            //   ToastError(t('Error'),error.toString());
         }
     };
     // console.log('material list',materialList)
@@ -210,7 +210,7 @@ const MaterialList = ({ route, navigation }) => {
             }
         } catch (error) {
             setIsloading(false);
-            ToastError(error.toString());
+            ToastError(t('Error'),error.toString());
         }
     };
     const handleUpdate = async (itemId) => {
@@ -265,7 +265,7 @@ const MaterialList = ({ route, navigation }) => {
             }
         } catch (error) {
             setIsloading(false);
-            ToastError(error.toString());
+            ToastError(t('Error'),error.toString());
         }
 
     };
@@ -321,7 +321,7 @@ const MaterialList = ({ route, navigation }) => {
                             <Text style={styles.textValue}>{item.QUANTITY_PER_ASSEMBLY}</Text>
                         </View> */}
                         <View style={styles.textContainer}>
-                            <Text style={styles.textTitle}>{t('UOM')}:</Text>
+                            <Text style={styles.textTitle}>{t('Unit Of Measure')}:</Text>
                             <Text style={styles.textValue}>{item.UOM}</Text>
                         </View>
 
@@ -364,6 +364,7 @@ const MaterialList = ({ route, navigation }) => {
                         {t("Add Material")}
                     </Text>
                 </TouchableOpacity>
+
             </View>
         </View>
     )
@@ -425,7 +426,9 @@ const styles = StyleSheet.create({
         color: 'black',
         fontSize: fontScale(14),
         fontFamily: 'Mulish-Medium'
-    }
+    },
+  
+    
 });
 
 export default MaterialList;

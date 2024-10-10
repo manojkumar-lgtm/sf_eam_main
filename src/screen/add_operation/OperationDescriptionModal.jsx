@@ -103,7 +103,7 @@ const OperationModal = (props) => {
                 console.log('response Description', response.data, `${baseURL}/woOpraction/update_op_description/`)
             } catch (error) {
                 setIsloading(false);
-                ToastError(error.toString());
+                ToastError(t('Error'),error.toString());
             }
 
 

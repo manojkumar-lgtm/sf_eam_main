@@ -124,7 +124,7 @@ const OperationResult = ({ navigation, route }) => {
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
 
@@ -198,7 +198,7 @@ const OperationResult = ({ navigation, route }) => {
       });
       setDocName(doc[0].name);
     } catch (error) {
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
   const handleAddOperation = (data) => {

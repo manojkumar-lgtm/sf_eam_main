@@ -54,16 +54,16 @@ const Request = ({navigation, route}) => {
             style={styles.cardContainer} key={index}>
             {details.map(({title, key}) => (
               <View key={key} style={styles.textContainer}>
-                <Text style={styles.textTitle}>{t(title)}</Text>
+                <Text style={styles.textTitle}>{t(title)}:</Text>
                 <Text style={styles.textValue}>{item[key]}</Text>
               </View>
             ))}
             <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Expected Start Date')}</Text>
+              <Text style={styles.textTitle}>{t('Expected Start Date')}:</Text>
               <Text style={styles.textValue}>{startDate}</Text>
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('Expected Resolution Date')}</Text>
+              <Text style={styles.textTitle}>{t('Expected Resolution Date')}:</Text>
               <Text style={styles.textValue}>{completionDate}</Text>
             </View>
             {/* <View style={styles.textContainer}>

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Colors from '../../constants/Colors';
 import { Card } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/AntDesign';
-import { fontScale, wp } from '../../constants/Styles';
+import { fontScale, wp,hp } from '../../constants/Styles';
 
 
 const parseResponse = (response) => {
@@ -62,7 +62,8 @@ const Notifications = ({ navigation, route }) => {
                 style={{
                   flexDirection: 'row',
                   alignSelf: 'flex-end',
-                  marginTop: 5,
+                  //marginTop: hp(0),
+               //   justifyContent:'space-between'
                 }}>
                 <Text
                   style={{
@@ -70,17 +71,16 @@ const Notifications = ({ navigation, route }) => {
                     fontFamily: 'Mulish-Bold',
                     color: '#000000',
                     flexShrink: 1,
-                    marginRight: 10,
-                    marginTop: 5,
+                    marginRight: wp(2),
+                    marginTop: hp(1),
                   }}>
-                  {' '}
                   {t('More')}
                 </Text>
                 <Icon
                   name={i18n.language === 'en' ? 'arrowright' : 'arrowleft'}
                   size={wp(7)}
                   style={{
-                    marginTop: 3
+                    marginTop: hp(0.6)
                   }}
                   color="#008AA9"
                 />

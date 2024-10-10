@@ -72,7 +72,7 @@ const AssetWorkOrders = ({ route, navigation }) => {
         }
         catch (error) {
           setIsloading(false);
-          ToastError(error.toString());
+          ToastError(t('Error'),error.toString());
         }
       };
       getAssetWorkOrders();

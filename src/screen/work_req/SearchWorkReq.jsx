@@ -66,13 +66,13 @@ const SearchWorkReq = ({ navigation }) => {
       // If Above url getting Api then code will added
       }
       else{
-        ToastError('Error');
+        ToastError(t('Error'));
 
       }
     } 
     catch(error){
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
 
     }
   }

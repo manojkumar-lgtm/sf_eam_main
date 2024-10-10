@@ -88,7 +88,7 @@ const Responsibility = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   }
 

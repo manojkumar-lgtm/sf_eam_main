@@ -112,7 +112,7 @@ const SearchWorkOrderRequest = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }}
     else{
     ToastError(t('Error'),t('Please Enter Request Number'));

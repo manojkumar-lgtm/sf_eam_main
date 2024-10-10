@@ -213,7 +213,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
 
@@ -269,7 +269,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
   const handleLocatorAvailableQtyAPI = async (value) => {
@@ -315,7 +315,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
   const handleIssueMaterial = async () => {
@@ -378,7 +378,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
 
@@ -596,7 +596,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         />
         <TextInputField
           value={UOM}
-          label={t('UOM')}
+          label={t('Unit Of Measure')}
           onChangeText={handleUOM}
           editable={false}
         />

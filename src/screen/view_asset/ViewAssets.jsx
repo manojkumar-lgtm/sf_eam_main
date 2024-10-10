@@ -96,7 +96,7 @@ const ViewAssets = ({ navigation }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
       console.log('assets error',error)
     }
   }

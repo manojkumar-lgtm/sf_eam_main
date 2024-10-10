@@ -204,7 +204,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
     } catch (error) {
       console.log('goes',error)
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
 
@@ -423,7 +423,7 @@ const WorkOrderAddOperation = ({ navigation, route }) => {
             setHeight(event.nativeEvent.contentSize.height);
           }}
         />
-        <View style={{ flexDirection: 'row', marginVertical: hp(5), justifyContent: 'space-around' }}>
+        <View style={{ flexDirection: 'row', marginVertical: hp(3), justifyContent: 'space-around' }}>
           <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
           <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancelButton} />
         </View>

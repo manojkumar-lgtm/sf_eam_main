@@ -10,6 +10,12 @@ import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/Foundation';
 import { fontScale, hp, wp } from '../../constants/Styles';
+import CommonButton from '../../components/CommonButton';
+import {getApiAuthCredentials,getOrgId,getPersonId} from '../../StoreData/Storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import CustomProgressBar from '../../components/CustomProgressBar';
+import { ToastError } from '../../utils/Utils';
 
 const parseResponse = (response,key) => {
   const rows = response.data.OutputParameters[key].Row ;
@@ -25,12 +31,15 @@ const parseResponse = (response,key) => {
 const SearchWorkOrdersListPage = ({ navigation, route }) => {
   const [processedStartDate, setProcessedStartDate] = useState("");
   const [processedCompletionDate,setProcessedCompletionDate] = useState("")
- // const [parsedData, setParsedData] = useState(null);
+  const [workOrders, setWorkOrders] = useState('');
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
   const fromWorkOrder  = (route.params.from === "WORK_ORDER");
   const {OutPutKey} = route.params;
   const fromMenu = route.params.from;
-  const parsedData = parseResponse({ data: route.params.data }, OutPutKey); 
+ // const parsedData = parseResponse({ data: route.params.data }, OutPutKey); 
+  const [parsedData, setParsedData] = useState(parseResponse({ data: route.params.data }, OutPutKey));
+  const [loading,  setIsloading] = useState(false);
+
   const { t, i18n } = useTranslation();
  // console.log('parsed Data Work Orders',parsedData[0]) 
   const goToWorkOrderDetails = async (data) => {
@@ -63,9 +72,6 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   const GoToCreateWorkOrderPage = () => {
     console.log('data',parsedData)
    navigation.navigate('Create Work Order',{parsedData});
-  // navigation.navigate( { "data": response.data, "from": navigatedFrom,"OutPutKey":"GET_WORK_ORDER"});
-
-   // console.log('data',{parsedData})
   };
   
   
@@ -74,15 +80,75 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     const dateObject = new Date(dateString);
     return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
   };
+  
+  const handleFetchWorkOrders = async (plannedType) => {  
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const orgIDData = await getOrgId();
+     const orgIDString = JSON.parse(orgIDData.orgID);
+     const orgID = orgIDString.map(org => org.ORG_ID);
+     const personIDData = await getPersonId();
+    try {
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}
+`,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+      setIsloading(false);
+      const Data = response.data;
+      const { GET_WORK_ORDER } = response.data.OutputParameters;
+      console.log('url',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}`)
 
- 
+      if (response.status === 200) {
+        if (GET_WORK_ORDER === null) {
+          ToastError(t('Error'),t("No data found"));
+          setParsedData([]);
+        }
+        else {
+          const newParsedData = parseResponse({ data: Data }, OutPutKey); 
+          console.log('newParsedData',newParsedData[0])
+          setParsedData(newParsedData);
+        }
+      }
+      else {
+        ToastError(t('Error'));
+      }
 
+    }
+    catch (error) {
+      setIsloading(false);
+      ToastError(t('Error'),error.toString());
+    }
+  };
+  
   return (
-    <View style={{ flex: 1 }}>
-      
-      <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} 
+    <View style={{ flex: 1,  backgroundColor:Colors.white, }}>
+      <CustomProgressBar visible={loading} />
+      <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+          }}>
+          <CommonButton
+            label={t('Planned')}
+            btnField="isNotCancelBtn"
+            onPress={()=>handleFetchWorkOrders('Preventive')}
+          />
+          <CommonButton
+            label={t('Preventive')}
+            btnField="isNotCancelBtn"
+            onPress={()=>handleFetchWorkOrders('')}
+          />
+        </View>
+      <ScrollView style={{flex:1,backgroundColor:Colors.white,marginBottom:hp(2)}} 
        showsVerticalScrollIndicator={false}
-       contentContainerStyle= {{paddingBottom:hp(6)}}>
+       contentContainerStyle= {{paddingBottom:hp(7)}}>
         
         <View style={styles.container}>
           {parsedData.map((item, index) => (
@@ -206,7 +272,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
     padding: 20,
-
   },
   cardContainer: {
     marginTop: 10,

@@ -166,7 +166,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     }
     catch (error) {
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
   const handleSelectAssetNumber = option => {
@@ -317,7 +317,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       // console.log("ERROR ===> ", error);
    
       setIsloading(false);
-      ToastError(error.toString());
+      ToastError(t('Error'),error.toString());
     }
   };
 

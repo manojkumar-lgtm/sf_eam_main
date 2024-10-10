@@ -270,7 +270,10 @@ const resources = {
        'Please Enter Request Number':'الرجاء إدخال رقم الطلب',
        'Expected Start Date':'تاريخ البدء المتوقع',
        'Expected Resolution Date':'تاريخ الحل المتوقع',
-       'Operation Department':'قسم العمليات'
+       'Operation Department':'قسم العمليات',
+       'Assign value is mandatory':'تعيين القيمة إلزامي',
+       'Preventive':'وقائية',
+       'Planned':'المخطط لها'
     },
   },
 };
