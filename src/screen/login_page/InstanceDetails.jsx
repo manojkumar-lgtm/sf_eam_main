@@ -43,7 +43,7 @@ const InstanceDetails = ({ navigation, route }) => {
     console.log('getIsResetON/Off New', getIsResetResponse);
   };
   const GoBackToLoginPage = () => {
-    navigation.navigate('LoginPage')
+    navigation.navigate('LoginPage',{'From':'InstanceDetail'})
   };
   const handleSetURL = async () => {
     setIsloading(true);
@@ -54,7 +54,7 @@ const InstanceDetails = ({ navigation, route }) => {
       GoBackToLoginPage();
     } else {
       setIsloading(false);
-      ToastError('Please enter a valid URL');
+      ToastError(t('Error'),t('Please enter a valid URL'));
     }
   };
   return (

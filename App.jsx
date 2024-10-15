@@ -1,9 +1,9 @@
-import React from 'react';
-import { View } from 'react-native';
+import React ,{useEffect,useCallback} from 'react';
+import { View ,} from 'react-native';
 import LoginPage from './src/screen/login_page/Login';
 import './src/Translation/i18n';
 import InstanceDetails from './src/screen/login_page/InstanceDetails';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { NavigationContainer, useNavigation ,useFocusEffect} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LogoutIcon from './src/components/LogoutIcon';
 import NotificationIcon from './src/components/NotificationIcon';
@@ -47,6 +47,7 @@ import AttachmentScreen from './src/screen/add_operation/sampleScreen';
 import MaterialList from './src/screen/add_material/MaterialList';
 import AssetWorkOrders from './src/screen/view_asset/AssetWorkOrders';
 import { useTranslation } from 'react-i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const App = () => {
   const Stack = createNativeStackNavigator();

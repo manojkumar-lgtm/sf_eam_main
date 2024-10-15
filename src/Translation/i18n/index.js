@@ -274,7 +274,12 @@ const resources = {
        'Assign value is mandatory':'تعيين القيمة إلزامي',
        'Preventive':'وقائية',
        'Planned':'المخطط لها',
-       'Corrective':'تصحيحية'
+       'Corrective':'تصحيحية',
+       'Username or Password cannot be empty':'لا يمكن أن يكون اسم المستخدم أو كلمة المرور فارغين',
+       'Error retrieving user credentials':'حدث خطأ أثناء استرداد بيانات اعتماد المستخدم',
+       'Error during logout':'حدث خطأ أثناء تسجيل الخروج',
+       'Please enter a valid URL':'الرجاء إدخال عنوان URL صالح',
+       'Employee Name':'اسم الموظف'
     },
   },
 };

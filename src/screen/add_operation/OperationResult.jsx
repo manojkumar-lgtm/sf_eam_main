@@ -228,6 +228,7 @@ const OperationResult = ({ navigation, route }) => {
     { label: t('Scheduled Completion Date'), value: completionDate },
     { label: t('Duration Hours'), value: operationDetails.DURATION_HOURS },
     { label: t('Resource Code'), value: operationDetails.RESOURCE_CODE },
+    { label: t('Employee Name'), value: operationDetails.FULL_NAME },
   ];
   const [newTextInput, setNewTextInput] = useState(details); // assuming initialDetails is your initial data
 

@@ -5,12 +5,23 @@ import {useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Colors from '../constants/Colors';
 import {useTranslation} from 'react-i18next';
+import { ToastError } from '../utils/Utils';
+import { getUserId ,setLocalVariable} from '../StoreData/Storage';
+
 const LogoutIcon = (props) => {
   const { t,i18n } = useTranslation();
     const navigation = useNavigation();
-    const LogoutUser = async() => {
-        navigation.navigate('LoginPage');
-      };
+    const LogoutUser = async () => {  
+      const baseURL = await AsyncStorage.getItem('instance_url'); 
+    
+      await AsyncStorage.clear();
+      console.log('baseUrl',baseURL)
+      await setLocalVariable("instance_url", baseURL);
+        navigation.navigate('LoginPage',{'From':'UserLogout'});
+      // } catch (error) {
+      //   ToastError(t('Error'),t('Error during logout'));
+      // }
+    };
   return (
     <View>
     <TouchableOpacity onPress ={LogoutUser}>

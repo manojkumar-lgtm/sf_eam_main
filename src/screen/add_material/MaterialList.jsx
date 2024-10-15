@@ -43,8 +43,8 @@ const MaterialList = ({ route, navigation }) => {
         const sequenceNumber = route.params.SequenceNumber;
         const workOrderId = route.params.WorkOrderId;
         const authCredentials = await getApiAuthCredentials();
-        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword); console.log("URL ===>", orgID[0], `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`
-        );
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+
         try {
             const response = await axios.get(
                 `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`,
@@ -58,14 +58,15 @@ const MaterialList = ({ route, navigation }) => {
 
             setIsloading(false);
             const { LIST_OF_WO_MATERIAL } = response.data.OutputParameters
-            console.log('list ', `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`,JSON.stringify(LIST_OF_WO_MATERIAL))
+            console.log('list of material',LIST_OF_WO_MATERIAL,response.status)
             if (response.status == 200) {
                 const parsedResponse = parseResponse(response);
-                //  console.log('response', parsedResponse);
+              
                 if (LIST_OF_WO_MATERIAL !== null) {
                     setMaterialList(parsedResponse);
                 }
                 else {
+                    ToastError(t('Error'),t('No data found'));
                     setMaterialList(LIST_OF_WO_MATERIAL)
                 }
             } else {
@@ -73,7 +74,8 @@ const MaterialList = ({ route, navigation }) => {
             }
         } catch (error) {
             setIsloading(false);
-            //   ToastError(t('Error'),error.toString());
+           // console.log('error',error.data)
+           // ToastError(t('Error'),error.toString());
         }
     };
     // console.log('material list',materialList)

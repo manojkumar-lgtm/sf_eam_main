@@ -119,21 +119,21 @@ const getWorkOrders = async (assetNumber) => {
        <CustomProgressBar visible={loading} />
       {details.map(({ title, key }) => (
         <View key={key} style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t(title)}</Text>
+          <Text style={styles.textTitle}>{t(title)}:</Text>
           <Text style={styles.textValue}>{workOrderDetail[key]}</Text>
         </View>
       ))}
 
       <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Duration')}</Text>
+        <Text style={styles.textTitle}>{t('Duration')}:</Text>
         <Text style={styles.textValue}>{parseFloat(workOrderDetail.DURATION_IN_HOURS).toFixed(3)}</Text>
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Schedule Start Date')}</Text>
+        <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
         <Text style={styles.textValue}>{startDate}</Text>
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Schedule Completion Date')}</Text>
+        <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
         <Text style={styles.textValue}>{completionDate}</Text>
       </View>
       {/*<View style={styles.textContainer}>
