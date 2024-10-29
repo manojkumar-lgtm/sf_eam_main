@@ -34,6 +34,7 @@ const OperationResult = ({ navigation, route }) => {
   const [personId, setPersonId] = useState('');
   const [operationDetails, setOperationDetails] = useState('');
   const [clockInOutStatus, setClockInOutStatus] = useState('');
+  const [totalSpentTime, setTotalSpentTime] = useState('');
 
   const [clockTime, setClockTime] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -112,13 +113,14 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      const { X_STATUS } = response.data.OutputParameters;
+      const { X_STATUS, X_CLICK_TIME } = response.data.OutputParameters;
       console.log('return status and Response', response, X_STATUS)
       if (response.status === 200) {
         if (X_STATUS === null)
           ToastError(t('Error'),t('No data found'));
         else {
           setClockInOutStatus(X_STATUS);
+          setTotalSpentTime(X_CLICK_TIME);
           console.log('check clock in Status', clockInOutStatus)
         }
       }
@@ -159,13 +161,17 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      const { X_STATUS } = response.data.OutputParameters;
-      const { X_ERROR_MESSAGE } = response.data.OutputParameters;
+      const { X_STATUS, X_ERROR_MESSAGE, P_CLOCK_TIME } = response.data.OutputParameters;
       console.log('response clock out**', response)
       handleClockIn();
       if (response.status === 200) {
         if (X_STATUS === "S") {
-          ToastSuccess(t('Success'),X_ERROR_MESSAGE);
+          const message = t('Total Spent Time is ') +P_CLOCK_TIME;
+          if(mode === "CLOCK_OUT") {
+            ToastSuccess(t('Success'),message);
+          } else {
+            ToastSuccess(t('Success'),X_ERROR_MESSAGE);
+          }
         }
         else {
           ToastError(t('Error'),X_ERROR_MESSAGE)
@@ -229,6 +235,7 @@ const OperationResult = ({ navigation, route }) => {
     { label: t('Duration Hours'), value: operationDetails.DURATION_HOURS },
     { label: t('Resource Code'), value: operationDetails.RESOURCE_CODE },
     { label: t('Employee Name'), value: operationDetails.FULL_NAME },
+    { label: t('Total Spent Time'), value: totalSpentTime },
   ];
   const [newTextInput, setNewTextInput] = useState(details); // assuming initialDetails is your initial data
 

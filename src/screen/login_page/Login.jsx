@@ -96,7 +96,7 @@ const LoginPage = ({ navigation, route }) => {
     }
     console.log('usernae', username)
     setIsloading(true);
-    await storeApiAuthCredentials("API_AUTH_USER", "A12345");
+    await storeApiAuthCredentials("API_AUTH_USER", "M12345");
 
     await storeUserCredentials(username, password)
     const authCredentials = await getApiAuthCredentials();

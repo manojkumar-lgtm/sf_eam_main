@@ -279,7 +279,8 @@ const resources = {
        'Error retrieving user credentials':'حدث خطأ أثناء استرداد بيانات اعتماد المستخدم',
        'Error during logout':'حدث خطأ أثناء تسجيل الخروج',
        'Please enter a valid URL':'الرجاء إدخال عنوان URL صالح',
-       'Employee Name':'اسم الموظف'
+       'Employee Name':'اسم الموظف',
+       'Total Spent Time': 'إجمالي الوقت المستغرق'
     },
   },
 };
