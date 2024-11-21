@@ -60,7 +60,7 @@ const InstanceDetails = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <Image source={images.loginLogo} style={styles.logo} />
+      <Image source={images.appLogo} style={styles.logo} />
       <View style={styles.switchContainer}>
         <Text style={styles.switchText}>{t('Reset Default Responsibility')}</Text>
         <CustomSwitch

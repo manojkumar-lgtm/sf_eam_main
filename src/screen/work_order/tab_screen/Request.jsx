@@ -65,43 +65,7 @@ const Request = ({navigation, route}) => {
             <View style={styles.textContainer}>
               <Text style={styles.textTitle}>{t('Expected Resolution Date')}:</Text>
               <Text style={styles.textValue}>{completionDate}</Text>
-            </View>
-            {/* <View style={styles.textContainer}>
-            <Text style={styles.textTitle}>{t('Request Number')}</Text>
-            <Text style={styles.textValue}>{item.REQUEST_NUMBER}</Text>
-          </View>
-          <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Asset Group')}</Text>
-          <Text style={styles.textValue}>{item.ASSET_GROUP}</Text>
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Asset Type')}</Text>
-          <Text style={styles.textValue}>{item.ASSET_TYPE}</Text>
-        </View>
-
-          <View style={styles.textContainer}>
-            <Text style={styles.textTitle}>{t('Description')}</Text>
-            <Text style={styles.textValue}>
-            {item.DESCRIPTION}
-            </Text>
-          </View>
-          <View style={styles.textContainer}>
-            <Text style={styles.textTitle}>{t('Department')}</Text>
-            <Text style={styles.textValue}> {item.DEPARTMENT_CODE}</Text>
-          </View>
-          <View style={styles.textContainer}>
-            <Text style={styles.textTitle}>{t('Reported Date')}</Text>
-            <Text style={styles.textValue}>{item.REPORTED_DATE}</Text>
-          </View>
-          <View style={styles.textContainer}>
-          <Text style={styles.textTitle}>{t('Expiry Resolution Date')}</Text>
-          <Text style={styles.textValue}>{item.EXP_RESOLUTION_DATE}</Text>
-        </View>
-        <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Status')}</Text>
-        <Text style={styles.textValue}>{item.STATUS}</Text>
-      </View> */}
-            {/* <Icon name="alert" size={30} color="red" style={styles.icon} /> */}
+            </View> 
           </TouchableOpacity>
         ))}
       </View>

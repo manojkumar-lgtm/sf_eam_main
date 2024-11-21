@@ -43,9 +43,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   const [departmentID, setDepartmentID] = useState('');
   const [duration, setDuration] = useState('');
   const [requestNum, setRequestNum] = useState('');
-  const [assetActivity, setAssetActivity] = useState('');
-  const [assetActivityID, setAssetActivityID] = useState('');
-  const [firm, setFirm] = useState('');
+  // const [assetActivity, setAssetActivity] = useState('');
+  // const [assetActivityID, setAssetActivityID] = useState('');
+  // const [firm, setFirm] = useState('');
   const [status, setStatus] = useState('Draft');
   const [statusID, setStatusID] = useState("17");
   const [workOrderType, setWorkOrderType] = useState('');
@@ -119,6 +119,22 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     getUserID();
 
   }, [orgId, userId]);
+
+  const clearForm = async () => {
+    setAssetNumber('');
+    setDescription('');
+    setAssetGroup('');
+    setWIPAccount('');
+    setDepartment('');
+    setDepartmentID('');
+    setDuration('');
+    setRequestNum('');
+    setWorkOrderType('');
+    setPriority('');
+    setDepartmentDescription('');
+    setAssetDescription('');
+    setShutdownType('');
+  }
 
   const getAssetNumber = async () => {
     setIsloading(true);
@@ -280,7 +296,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           "P_DESCRIPTION": description,
           // "P_ASSET_ACTIVITY_ID": assetActivityID,
           "P_WORK_ORDER_TYPE": workOrderTypeID,
-          "P_FIRM": firm,
+          // "P_FIRM": firm,
           "P_SHUTDOWN_TYPE": shutdownType,
           "P_REQUEST_NAME": requestNum,
           "P_SCHEDULED_START_DATE": startDate? startDate:initialDateTime,
@@ -303,6 +319,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       if (X_STATUS === "S") {
         console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
         const message = t('Work Order')+' '+ X_WORK_ORDER_NUM + ' '+ t('Created Successfully');
+        clearForm();
         ToastSuccess(t('Success'),message);
         if(route.params.from ==='REQUEST_DETAILS')
         {
@@ -559,14 +576,14 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ASSET_ACTIVITY=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         /> */}
-        <SelectBox
+        {/* <SelectBox
           value={firm}
           label={t('Firm')}
           onSelect={handleFirm}
           endPoint={'/workOrder/list_of_firm/'}
           responseKey={'LIST_OF_FIRM'}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
-        />
+        /> */}
         <SelectBox
           value={status}
           label={t('Status')}

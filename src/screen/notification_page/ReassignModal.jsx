@@ -66,7 +66,7 @@ const ReassignModal = (props) => {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
                     "P_PERSON_ID": personId,
-                    "P_ACTION": "Accept",
+                    "P_ACTION": "APPROVED",
                     "P_NOTIFICATION_ID": NotificationId,
                     "P_NOTES": NoteData
                 }
@@ -112,7 +112,7 @@ const ReassignModal = (props) => {
             "APPROVE_REJECT_NOTIF_Input": {
                 "InputParameters": {
                     "P_PERSON_ID": personId,
-                    "P_ACTION": "Reject",
+                    "P_ACTION": "REJECTED",
                     "P_NOTIFICATION_ID": NotificationId,
                     "P_NOTES": NoteData
                 }

@@ -65,6 +65,8 @@ const Responsibility = ({ navigation, route }) => {
   const handleArrowClick = async (item) => {
     setIsloading(true);
     //navigation.navigate('Menu');
+    const itemData = JSON.stringify(item);
+    await storeResponsibilityData(itemData);
     const responsibilityId = item.RESPONSIBILITY_ID;
     const applicationId = item.APPLICATION_ID;
     const baseURL = await AsyncStorage.getItem('instance_url');

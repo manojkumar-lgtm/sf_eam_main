@@ -219,7 +219,7 @@ const LoginPage = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
-      <Image source={images.loginLogo} style={styles.logo} />
+      <Image source={images.appLogo} style={styles.logo} />
       <TextInputField
         label={t('Username')}
         Required={'Required'}

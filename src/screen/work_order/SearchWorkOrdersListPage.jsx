@@ -44,7 +44,7 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
  // console.log('parsed Data Work Orders',parsedData[0]) 
   const goToWorkOrderDetails = async (data) => {
     if(fromMenu === "WORK_ORDER") {
-      console.log("DATA =====> "), data;
+      console.log("DATA =====> ",data);
       navigation.navigate('Work Order Details', { data,"from":fromMenu });
     }
 
@@ -168,6 +168,10 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                 <Text style={styles.textValue}>
                   {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
                 </Text>
+              </View> 
+              <View style={styles.textContainer}>
+                <Text style={styles.textTitle}>{t('Status')}:</Text>
+                <Text style={styles.textValue}>{item.STATUS}</Text>
               </View>               
               <View style={[styles.textContainer, { marginTop: 15 }]}>
                 <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>

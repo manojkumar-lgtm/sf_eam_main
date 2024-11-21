@@ -45,7 +45,7 @@ const Notifications = ({ navigation, route }) => {
               <Text style={styles.textValue}>{item.FROM_USER}</Text>
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.textTitle}>{t('From')}</Text>
+              <Text style={styles.textTitle}>{t('To')}</Text>
               <Text style={styles.textValue}>{item.TO_USER}</Text>
             </View>
             <View style={styles.textContainer}>

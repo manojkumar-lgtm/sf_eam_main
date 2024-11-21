@@ -33,7 +33,7 @@ const WorkOrderResult = ({ route }) => {
     { title: 'Department', key: 'OWNING_DEPARTMENT_CODE' },
     { title: 'Description', key: 'DESCRIPTION'},
     { title: 'Asset Group', key: 'ASSET_GROUP' },
-    { title: 'Status', key: 'WORK_ORDER_STATUS' },
+    { title: 'Status', key: 'STATUS' },
     { title: 'Work Order Type', key: 'WORK_ORDER_TYPE_DESC' },
     { title: 'Priority', key: 'PRIORITY' },
     {title:'Work Request Number',key:'WORK_REQUEST_NUMBER'}

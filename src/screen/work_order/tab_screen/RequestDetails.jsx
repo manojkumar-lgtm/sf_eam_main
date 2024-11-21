@@ -19,8 +19,6 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
     { title: 'Asset Type', key: 'ASSET_TYPE' },
     { title: 'Department', key: 'DEPARTMENT_CODE' },
     { title: 'Description', key: 'DESCRIPTION' },
-    // { title: 'Expected Start Date', key: 'REPORTED_DATE' },
-    // { title: 'Expected Resolution Date', key: 'EXP_RESOLUTION_DATE' },
     { title: 'Status', key: 'STATUS' },
   ];
 
@@ -48,33 +46,17 @@ const RequestDetails = ({ navigation, route }) => {   //{route}
         <Text style={styles.textTitle}>{t('Expected Resolution Date')}:</Text>
         <Text style={styles.textValue}>{completionDate}</Text>
       </View>
-      {/*<View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Asset Type')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.ASSET_TYPE}</Text>
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Department')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.DEPARTMENT_CODE}</Text>
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Description')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.DESCRIPTION}</Text>
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Reported Date')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.REPORTED_DATE}</Text>
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Expiry Resolution Date')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.EXP_RESOLUTION_DATE}</Text>
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.textTitle}>{t('Status')}</Text>
-        <Text style={styles.textValue}>{RequestDetails.STATUS}</Text>
-      </View> */}
-      <TouchableOpacity onPress={goToCreateWorkOrder} style={{ marginTop: hp(40), alignSelf: 'flex-end', position: 'absolute' }}>
+      { (RequestDetails["STATUS"] == "On Work Order") ? (
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Work Order')}:</Text>
+          <Text style={styles.textValue}>{RequestDetails["WORK_ORDER_NUM"]}</Text>
+        </View>
+      ) : (
+        <TouchableOpacity onPress={goToCreateWorkOrder} style={{ marginTop: hp(40), alignSelf: 'flex-end', position: 'absolute' }}>
         <Icon name="pluscircle" size={50} style={{ alignSelf: "flex-end", marginRight: wp(4), marginTop: hp(5) }} color={'#008AA9'} />
       </TouchableOpacity>
+      )}
+      
     </View>
   )
 }
