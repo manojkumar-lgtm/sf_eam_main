@@ -6,7 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  ScrollView
+  ScrollView,
+  Image
 } from 'react-native';
 import React, {useState, useEffect} from 'react';
 import {TextInput} from 'react-native-paper';
@@ -18,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { getUserCredentials,getApiAuthCredentials } from '../StoreData/Storage';
 import {useTranslation} from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
 
 const SelectBox = ({
   label,
@@ -27,6 +29,8 @@ const SelectBox = ({
   OrgId = null,
   endPoint,
   responseKey,
+  showScanner=false,
+  onScan
   
 }) => {
   // const [textValue, setTextValue] = useState(value ? value : '');
@@ -35,6 +39,47 @@ const SelectBox = ({
   const [textValue, setTextValue] = useState(value);
   const [loading,setIsloading] = useState(false);
   const {t, i18n} = useTranslation();
+
+  const navigation= useNavigation()
+  const [dataFromCameraScreen, setDataFromCameraScreen] = useState(null);
+  const onScanData= async()=>{
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);``
+    if(dataFromCameraScreen?.length>0){
+      setDataFromCameraScreen(null)
+      setTextValue(dataFromCameraScreen)
+      let webserviceURL = "";
+      if(responseKey === "GET_ASSIGNEE_LOV"){
+        webserviceURL = `${baseURL}${endPoint}${dataFromCameraScreen}`;
+      } else { 
+        webserviceURL = (OrgId) ? `${baseURL}${endPoint}${OrgId}${dataFromCameraScreen}` : `${baseURL}${endPoint}`;
+      }
+      
+      const response = await axios.get(
+        webserviceURL,
+        {
+            headers: {
+                Authorization: authHeader,
+                'Content-Type': 'application/json',
+            },
+        }
+    );
+    setIsloading(false);
+    console.log("Asset Type Data =====", response.data.OutputParameters);
+    if(response.data.OutputParameters[responseKey]) {
+      const options = response.data.OutputParameters[responseKey].Row.map(row => ({
+        label: Array.isArray(row.Column) ? row.Column[0].$ : row.Column.$
+      }));
+      const parsedData = parseResponse(response.data.OutputParameters[responseKey].Row);
+      console.log(parsedData,"parsedData")
+      setListData(parsedData);
+      onSelect(parsedData[0])
+    }}
+  }
+useEffect(()=>{
+  onScanData()
+},[dataFromCameraScreen])
 
   useEffect(() => {
     setTextValue(value);
@@ -366,6 +411,19 @@ const SelectBox = ({
         //   setClicked(false);
         // }}
         activeOutlineColor={Colors.BlueLagoon}
+        left={showScanner&& false&&(<TextInput.Icon
+          icon={'barcode'}
+          size={30}
+          style={{marginTop: hp(1.5)}}
+          onPress={()=>{
+            console.log("tyrtonavigate")
+            navigation.navigate("Scanner",{ 
+              onGoBack: (data) => {
+                console.log(data)
+              setDataFromCameraScreen(data);
+            },})}}
+          iconColor={Colors.BlueLagoon}
+        />)}
         right={
           clicked && listData ? (
             <TextInput.Icon

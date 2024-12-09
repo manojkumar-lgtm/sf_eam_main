@@ -6,6 +6,7 @@ import {
   ScrollView,Modal
 } from 'react-native';
 import React, { useEffect, useState,useCallback } from 'react';
+import RNFS from 'react-native-fs';
 import Colors from '../../constants/Colors';
 import { useTranslation } from 'react-i18next';
 import SeparateAttachmentIcon from '../../components/SeparateAttachmentIcon';
@@ -28,6 +29,7 @@ const OperationResult = ({ navigation, route }) => {
   const { t, i18n } = useTranslation();
   const [currentTime, setCurrentTime] = useState('');
   const [docName, setDocName] = useState('');
+  const [singleFile,setSingleFile] = useState([]);
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [userId, setUserId] = useState('');
@@ -113,8 +115,9 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      const { X_STATUS, X_CLICK_TIME } = response.data.OutputParameters;
       console.log('return status and Response', response, X_STATUS)
+      const { X_STATUS, X_CLICK_TIME } = response.data.OutputParameters;
+      
       if (response.status === 200) {
         if (X_STATUS === null)
           ToastError(t('Error'),t('No data found'));
@@ -161,8 +164,9 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      const { X_STATUS, X_ERROR_MESSAGE, P_CLOCK_TIME } = response.data.OutputParameters;
       console.log('response clock out**', response)
+      const { X_STATUS, X_ERROR_MESSAGE, P_CLOCK_TIME } = response.data.OutputParameters;
+      
       handleClockIn();
       if (response.status === 200) {
         if (X_STATUS === "S") {
@@ -191,22 +195,62 @@ const OperationResult = ({ navigation, route }) => {
   }
 
  
+  const getFileContent = async (data) => {
+    let attachmentFiles = null;
+    data.map(async (el, id) => {
+      console.log("el-->", el)
+      const filePath = Platform.OS === "android" ? el.uri : el.uri;
+      let filebase64 = "";
+      //   const originalString = filePath;
+      //  const substringToRemove = 'data:image/png;base64,';
+      // const newString = originalString.split(substringToRemove).join('');
+       filebase64 = await RNFS.readFile(filePath, "base64");
+      //  console.log(filebase64,"fileinbase64")
+      // console.log('filePath****', filebase64filePath.replace("file://", ""))
+      attachmentFiles=
+        {
+          DatatypeCode: "FILE",
+          Title: "Attachment Files",
+          Description: "FILE UPLOAD from REST",
+          FileName: el.name,
+          UploadedFileContentType: el.type,
+          CategoryName: "MISC",
+          FileContents: filePath,
+          filebase64:filebase64
+        }
+
+      
+      setDocName(attachmentFiles)
+      // console.log('attachment files', attachmentFiles)
+
+    })
+
+  };
 
   const selectDoc = async () => {
+    setIsloading(true);
+    const fileArray = singleFile;
     try {
-      // const doc = await DocumentPicker.pick({
-      //   type: [DocumentPicker.types.pdf],
-      //   allowMultiSelection: true
-      // });
-      // const doc = await DocumentPicker.pickSingle()
-      const doc = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.allFiles],
-      });
-      setDocName(doc[0].name);
-    } catch (error) {
-      ToastError(t('Error'),error.toString());
+      const res = await DocumentPicker.pick({ type: [DocumentPicker.types.allFiles], allowMultiSelection: true });
+      console.log('res : ' + JSON.stringify(res));
+      fileArray.push(res[0]);
+      setSingleFile(fileArray)
+      console.log("upload array", singleFile)
+      getFileContent(singleFile)
+      HandleAttachment()
+
+      // setDocName(doc);
+      setIsloading(false);
+    } catch (err) {
+      setIsloading(false);
+      if (DocumentPicker.isCancel(err)) {
+        alert('Canceled');
+      } else {
+        alert('Unknown Error: ' + JSON.stringify(err));
+        throw err;
+      }
     }
-  };
+  }
   const handleAddOperation = (data) => {
     navigation.navigate('Work Order Add Operation', { data });
   };
@@ -219,8 +263,66 @@ const OperationResult = ({ navigation, route }) => {
     navigation.navigate("Operation Completion", { operationDetails })
     setIsloading(false)
   };
+  
+
+  const HandleAttachment = async () => {
+    const detailOperation = route.params.data;
+    setIsloading(true);
+  const baseURL = await AsyncStorage.getItem('instance_url');
+  const authCredentials = await getApiAuthCredentials();
+const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+  const doc = await DocumentPicker.pick({
+    type: [DocumentPicker.types.images,],
+  });
+  const uri = doc[0].uri;
+
+  const base64Data = await RNFS.readFile(uri, 'base64');
+  //   console.log('base64Data**',doc[0],base64Data.slice(0, 100))
+
+  const payload = {
+
+    "XX_UPLOAD_ATTCHMENT_OP_Input": {
+      "InputParameters": {
+        "P_op_seq_num": detailOperation.OPERATION_NUMBER,
+        "P_wip_entity_id": operationDetails.WIP_ENTITY_ID,
+        "P_org_id": orgId,
+        "P_url": "",
+        "P_file_name": docName.FileName,
+        "P_user_id": userId,
+        "P_data_type": docName.UploadedFileContentType,
+        "P_desc": "",
+        "v_clob": docName.filebase64
+      }
+    }
+
+  };
+  const blob = new Blob([base64Data.slice(0, 100)], { type: doc[0].type });
+
+  console.log('blobs****', payload,);
+ console.log('POstURl call', `${baseURL}/woOpraction/xx_upload_attchment_op/`,)
+  try {
+    const response = await axios.post(`${baseURL}/woOpraction/xx_upload_attchment_op/`,
+      payload,
+      {
+        headers: {
+          Authorization: authHeader,
+          "Content-Type": "application/json",
+        },
+      }
+    )
+    console.log('attachment response', response.data,);
+    setIsloading(false)
+
+  }
+  catch (error) {
+    setIsloading(false)
+    console.log('error', error)
+  }
+};
+
   const sampleAttachment = () => {
-    navigation.navigate("sampleScreenss")
+
+    selectDoc()
   }
   const details = [
     { label: t('Work Order'), value: operationDetails.WORK_ORDER },

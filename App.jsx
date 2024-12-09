@@ -48,6 +48,7 @@ import MaterialList from './src/screen/add_material/MaterialList';
 import AssetWorkOrders from './src/screen/view_asset/AssetWorkOrders';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Scanner } from './src/components/Scanner';
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -397,6 +398,14 @@ const App = () => {
           options={({ navigation }) => ({
             ...commonOptionsGoBack(navigation),
             title: t("Asset Work Orders")
+          })}
+        />
+        <Stack.Screen
+          name="Scanner"
+          component={Scanner}
+          options={({ navigation }) => ({
+            ...commonOptionsGoBack(navigation),
+            title: "Scanner"
           })}
         />
 

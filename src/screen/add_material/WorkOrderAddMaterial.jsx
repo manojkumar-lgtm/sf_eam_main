@@ -575,6 +575,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           responseKey={'LIST_OF_ITEM'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+          showScanner={true}
         />
         <TextInputField
           value={itemDescription}

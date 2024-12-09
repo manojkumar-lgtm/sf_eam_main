@@ -28,6 +28,7 @@ const ReassignModal = (props) => {
     const NotificationDetails = props.Data;
     const NoteData = props.Note;
     const NotificationId = props.NotificationID;
+    const notify=props.notify
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [assign, setAssign] = useState('');
@@ -57,6 +58,53 @@ const ReassignModal = (props) => {
     const handleSecondAssign = (option) => {
         setAssignSecond(option);
     }
+    const handleOkNotify=async()=>{
+        setIsloading(true);
+        const baseURL = await AsyncStorage.getItem('instance_url');
+        const authCredentials = await getApiAuthCredentials();
+        const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+        payload={
+            "CLOSE_NOTIFICATION_Input": {
+                "InputParameters": {
+                    "P_NID": NotificationId
+                }
+            }
+        }
+
+
+
+    
+
+    try {
+        const response = await axios.post(`${baseURL}/woNotifications/close_notification/`,
+            payload, {
+            headers: {//
+                'Authorization': authHeader,
+                'Content-Type': 'application/json'
+            },
+        });
+        setIsloading(false);
+        console.log('Okay Response', response, response.data)
+        const { P_SUCCESS_FLAG } = response.data.OutputParameters;
+        const { P_ERROR_MSG } = response.data.OutputParameters;
+        console.log('P_Error_Message', P_ERROR_MSG)
+        if (response.status === 200) {
+            if ("S" === P_SUCCESS_FLAG) {
+                ToastSuccess(t('Success'), t('Approved Successfully'));
+                navigate.goBack();
+            }
+            else
+                ToastError(t('Error'),P_ERROR_MSG);
+
+        } else {
+            ToastError(t('Error'));
+        }
+    } catch (error) {
+        setIsloading(false);
+        ToastError(t('Error'),error.toString());
+    }
+}
+    
     const handleApprove = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
@@ -103,6 +151,7 @@ const ReassignModal = (props) => {
         };
 
     };
+    
     const handleReject = async () => {
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
@@ -227,7 +276,20 @@ const ReassignModal = (props) => {
         console.log("valueee", value)
     }
 
-
+if(notify){
+    return(<View
+                    style={{
+                        position: 'absolute',
+                        bottom: hp(5),
+                        left: 15,
+                        right: 15,
+                    }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+                        <CommonButton label={t('Okay')} btnField="isNotCancelBtn" onPress={(item) => handleOkNotify(item)} />
+                    </View>
+            </View>
+    )
+}
     return (
         <View>
             <CustomProgressBar visible={loading} />

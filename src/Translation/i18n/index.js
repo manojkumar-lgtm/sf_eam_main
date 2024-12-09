@@ -280,7 +280,12 @@ const resources = {
        'Error during logout':'حدث خطأ أثناء تسجيل الخروج',
        'Please enter a valid URL':'الرجاء إدخال عنوان URL صالح',
        'Employee Name':'اسم الموظف',
-       'Total Spent Time': 'إجمالي الوقت المستغرق'
+       'Total Spent Time': 'إجمالي الوقت المستغرق',
+       'Operation Start Date':'Operation Start Date',
+       'Operation End Date':'Operation End Date',
+       'Resource Start Date':'Resource Start Date',
+       'Resource End Date':'Resource End Date'
+
     },
   },
 };

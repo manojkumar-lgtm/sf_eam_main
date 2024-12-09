@@ -32,6 +32,7 @@ const NotificationDescription = ({ navigation, route }) => {
   const [loading, setIsloading] = useState(false);
   const NotificationDetails = route.params.data;
   const NotificationId = NotificationDetails.NOTIFICATION_ID;
+  console.log(NotificationDetails)
    
   const handleNote = (value)=>
     {setNote(value);}
@@ -71,6 +72,36 @@ const NotificationDescription = ({ navigation, route }) => {
           <Text style={styles.textValue}>{NotificationDetails.NOTIFICATION_ID}</Text>
         </View>
 
+
+{NotificationDetails.MESSAGE_TYPE=="NOTIFY_MESSAGE" &&<>
+<View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Department')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.DEPT}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Operation Description')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.OPR_DESC}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Operation Start Date')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.OPR_START_DATE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Operation End Date')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.OPR_END_DATE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Resource Start Date')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.RES_START_DATE}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Resource End Date')}</Text>
+          <Text style={styles.textValue}>{NotificationDetails.RES_END_DATE}</Text>
+        </View>
+</>}
+        
+        
+{NotificationDetails.MESSAGE_TYPE!="NOTIFY_MESSAGE"&&
         <TextInputField
           label={t('Note')}
           numberOfLines={5}
@@ -82,9 +113,11 @@ const NotificationDescription = ({ navigation, route }) => {
           }}
           onChangeText={(value) => handleNote(value)}
         />
+}
       </View>
+      
      <View style={{marginTop:hp(50)}}>
-    <ReassignModal Data ={NotificationDetails} Note ={note} NotificationID = {NotificationId}/>
+    <ReassignModal Data ={NotificationDetails} Note ={note} NotificationID = {NotificationId} notify={NotificationDetails.MESSAGE_TYPE=="NOTIFY_MESSAGE"}/>
     </View>
     </View>
   );

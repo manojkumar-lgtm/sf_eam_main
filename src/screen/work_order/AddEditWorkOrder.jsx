@@ -315,10 +315,11 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         }
       });
 
-      const { X_WORK_ORDER_NUM, X_STATUS } = response.data.OutputParameters;
+      const { X_WORK_ORDER_NUM, X_STATUS, X_WORK_ORDER_ID } = response.data.OutputParameters;
       if (X_STATUS === "S") {
-        console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM);
+        console.log("X_WORK_ORDER_NUM ===> ", X_WORK_ORDER_NUM,response.data.OutputParameters);
         const message = t('Work Order')+' '+ X_WORK_ORDER_NUM + ' '+ t('Created Successfully');
+        await HandleAttachment(orgId,X_WORK_ORDER_ID)
         clearForm();
         ToastSuccess(t('Success'),message);
         if(route.params.from ==='REQUEST_DETAILS')
@@ -338,54 +339,53 @@ const AddEditWorkOrder = ({ navigation, route }) => {
     }
   };
 
-  const HandleAttachment = async () => {
+  const HandleAttachment = async (orgId,X_WORK_ORDER_ID) => {
     //  setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
     const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const doc = await DocumentPicker.pick({
-      type: [DocumentPicker.types.images, DocumentPicker.types.allFiles],
-    });
-    const uri = doc.uri;
+    
     // const ConvertURI = convertToBlob(uri);
-    console.log('doc', doc)
+   
     // setDocName([doc]);
     const payload = {
       "XX_UPLOAD_ATTCHMENT_WO_Input": {
         "InputParameters": {
-          "P_wip_entity_id": "",
-          "P_org_id": orgId,
-          "P_url": "",
-          "P_file_name": "",
-          "P_user_id": userId,
-          "P_data_type": "",
-          "P_desc": "",
-          "v_blob": ""
+          "P_WIP_ENTITY_ID": X_WORK_ORDER_ID,
+          "P_ORG_ID": orgId,
+          "P_URL": "",
+          "P_FILE_NAME": docName.FileName,
+          "P_USER_ID": userId,
+          "P_DATA_TYPE": docName.UploadedFileContentType,
+          "P_DESC": "",
+          "V_CLOB": docName.filebase64
         }
       },
     };
-    console.log('POstURl call', `${baseURL}/xx_upload_attchment_wo/`)
-    // try {
-    //   const response = await axios.post(`${baseURL}/xx_upload_attchment_wo/`,
-    //     payload,
-    //     {
-    //       headers: {
-    //         Authorization: authHeader,
-    //         "Content-Type": "application/json",
-    //       },
-    //     }
-    //   );
-    // //  setIsloading(false);
-    //   if (response.status === 200) {
-    //     ToastSuccess("Attachment Uploaded")
-    //   } else {
-    //     ToastError("Error", error);
-    //   }
-    // } catch (error) {
-    //   setIsloading(false);
-    //   console.log('error', error)
-    //   ToastError("Error", error);
-    // }
+    console.log('POstURl call', `${baseURL}/workOrder/xx_upload_attchment_wo/`,payload)
+    try {
+      const response = await axios.post(`${baseURL}/workOrder/xx_upload_attchment_wo/`,
+        payload,
+        {
+          headers: {
+            Authorization: authHeader,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    //  setIsloading(false);
+    
+    console.log(response.status,response.data,"yupoiyu")
+      if (response.status === 200) {
+        ToastSuccess("Attachment Uploaded")
+      } else {
+        ToastError("Error", error);
+      }
+    } catch (error) {
+      setIsloading(false);
+      console.log('error', error)
+      ToastError("Error", error);
+    }
   };
 
   // const convertToBlob = async (uri) => {
@@ -400,7 +400,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
   // };
 
   const getFileContent = async (data) => {
-    const attachmentFiles = [];
+    let attachmentFiles = null;
     data.map(async (el, id) => {
       console.log("el-->", el)
       const filePath = Platform.OS === "android" ? el.uri : el.uri;
@@ -408,9 +408,10 @@ const AddEditWorkOrder = ({ navigation, route }) => {
       //   const originalString = filePath;
       //  const substringToRemove = 'data:image/png;base64,';
       // const newString = originalString.split(substringToRemove).join('');
-      //  filebase64 = await RNFS.readFile(filePath, "base64");
-      console.log('filePath****', filebase64filePath.replace("file://", ""))
-      attachmentFiles.push(
+       filebase64 = await RNFS.readFile(filePath, "base64");
+      //  console.log(filebase64,"fileinbase64")
+      // console.log('filePath****', filebase64filePath.replace("file://", ""))
+      attachmentFiles=
         {
           DatatypeCode: "FILE",
           Title: "Attachment Files",
@@ -418,11 +419,13 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           FileName: el.name,
           UploadedFileContentType: el.type,
           CategoryName: "MISC",
-          FileContents: filePath
+          FileContents: filePath,
+          filebase64:filebase64
         }
 
-      )
-      console.log('attachment files', attachmentFiles)
+      
+      setDocName(attachmentFiles)
+      // console.log('attachment files', attachmentFiles)
 
     })
 
@@ -467,6 +470,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
         scrollEnabled={!isDropdownOpen}
       >
+        {console.log(orgId,"12345")}
         <SelectBox
           value={assetNumber}
           label={t('Asset Number')}
@@ -617,7 +621,7 @@ const AddEditWorkOrder = ({ navigation, route }) => {
           responseKey={'LIST_OF_PRIORITY'}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
         />
-        {/* <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
           <TouchableOpacity onPress={selectDoc}>
             <View
               style={styles.attachmentContainer}>
@@ -638,9 +642,9 @@ const AddEditWorkOrder = ({ navigation, route }) => {
             </View>
           </TouchableOpacity>
           <View style={{ marginTop: hp(5.5) }}>
-            <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName}</Text>
+            <Text style={{ fontSize: fontScale(14), color: '#008AA9' }}>{docName?.FileName}</Text>
           </View>
-        </View> */}
+        </View>
         <View
           style={{
             flexDirection: 'row',
