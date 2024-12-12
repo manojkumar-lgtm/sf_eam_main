@@ -94,6 +94,7 @@ const OperationModal = (props) => {
                 const { X_RETURN_STATUS } = response.data.OutputParameters;
                 if (response.status === 200 && "S" === X_RETURN_STATUS) {
                     ToastSuccess(t('Success'), t('Description is Updated'));
+                    props.handleInputChange(description)
                     setModalVisible(!modalVisible);
                 }
                 else {

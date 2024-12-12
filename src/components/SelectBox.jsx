@@ -411,7 +411,7 @@ useEffect(()=>{
         //   setClicked(false);
         // }}
         activeOutlineColor={Colors.BlueLagoon}
-        left={showScanner&& false&&(<TextInput.Icon
+        left={showScanner&&(<TextInput.Icon
           icon={'barcode'}
           size={30}
           style={{marginTop: hp(1.5)}}

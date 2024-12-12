@@ -37,6 +37,7 @@ const OperationResult = ({ navigation, route }) => {
   const [operationDetails, setOperationDetails] = useState('');
   const [clockInOutStatus, setClockInOutStatus] = useState('');
   const [totalSpentTime, setTotalSpentTime] = useState('');
+  const [labelOperatioDetail,setLabelOperationDetail] = useState('')
 
   const [clockTime, setClockTime] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -115,9 +116,8 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      console.log('return status and Response', response, X_STATUS)
       const { X_STATUS, X_CLICK_TIME } = response.data.OutputParameters;
-      
+      console.log('return status and Response', response, X_STATUS)
       if (response.status === 200) {
         if (X_STATUS === null)
           ToastError(t('Error'),t('No data found'));
@@ -164,9 +164,8 @@ const OperationResult = ({ navigation, route }) => {
 
       });
       setIsloading(false);
-      console.log('response clock out**', response)
       const { X_STATUS, X_ERROR_MESSAGE, P_CLOCK_TIME } = response.data.OutputParameters;
-      
+      console.log('response clock out**', response)    
       handleClockIn();
       if (response.status === 200) {
         if (X_STATUS === "S") {
@@ -341,9 +340,15 @@ const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCred
   ];
   const [newTextInput, setNewTextInput] = useState(details); // assuming initialDetails is your initial data
 
+  useEffect(()=>{
+    if(operationDetails){
+      setNewTextInput(details)
+
+    }
+  },[operationDetails])
   const handleInputChange = (text, index) => {
     const updatedDetails = [...details];
-    updatedDetails[index].inputValue = text;
+    updatedDetails[index].value = text;
     setNewTextInput(updatedDetails);
   };
   const handleClockInOutWithTime = (status) => {
@@ -366,24 +371,25 @@ const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCred
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <ScrollView showsVerticalScrollIndicator={false} style={{bottom:hp(1)}}>
-        {details.map((item, index) => (
+        {newTextInput.map((item, index) => {
+          return(
           <View key={index} style={styles.textContainer}>
             <Text style={styles.textTitle}>{item.label}:</Text>
             <Text style={styles.textValue}> {item.value}</Text>
             <View style={{ flexDirection: 'row',bottom:0}}>
               {item.label === 'Operation Description' && (
                 <TouchableOpacity>
-                  <OperationModal Data={operationDetails} />
+                  <OperationModal Data={operationDetails} handleInputChange={(value)=>handleInputChange(value,index)} index={index}/>
                 </TouchableOpacity>
               )}
               {item.label === 'Long Description' && (
                 <TouchableOpacity>
-                  <LongDescriptionModal Data={operationDetails} />
+                  <LongDescriptionModal Data={operationDetails} handleInputChange={(value)=>handleInputChange(value,index)} index={index}/>
                 </TouchableOpacity>
               )}
             </View>
           </View>
-        ))}
+        )})}
          
          <View style={{ flexDirection: 'row', gap: 10, left: 0, bottom: hp(4), position: 'relative' }}>
           <TouchableOpacity onPress={sampleAttachment} >

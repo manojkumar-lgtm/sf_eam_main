@@ -88,16 +88,18 @@ const ReassignModal = (props) => {
         const { P_SUCCESS_FLAG } = response.data.OutputParameters;
         const { P_ERROR_MSG } = response.data.OutputParameters;
         console.log('P_Error_Message', P_ERROR_MSG)
-        if (response.status === 200) {
+        if (response.status === 200 && !notify) {
             if ("S" === P_SUCCESS_FLAG) {
-                ToastSuccess(t('Success'), t('Approved Successfully'));
+                
                 navigate.goBack();
             }
             else
-                ToastError(t('Error'),P_ERROR_MSG);
+          {  navigate.goBack();
+                ToastError(t('Error'),P_ERROR_MSG);}
 
         } else {
             ToastError(t('Error'));
+            navigate.goBack();
         }
     } catch (error) {
         setIsloading(false);
@@ -233,7 +235,7 @@ const ReassignModal = (props) => {
             const { P_SUCCESS_FLAG } = response.data.OutputParameters;
             const { P_ERROR_MSG } = response.data.OutputParameters;
             console.log('P Error _Msg', P_ERROR_MSG)
-            if (response.status = 200) {
+            if (response.status = 200 && !notify) {
                 if (P_SUCCESS_FLAG === "S") {
                     if(P_ERROR_MSG === null)
                     {
