@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity,StyleSheet} from 'react-native'
 import React,{useState,useEffect} from 'react'
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import CustomProgressBar from './CustomProgressBar';
 import Colors from '../constants/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,20 +10,26 @@ import { getUserCredentials,getApiAuthCredentials,getNotificationCount} from '..
 import { ToastError } from '../utils/Utils';
 import { useTranslation } from 'react-i18next';
 const NotificationIcon = (props) => {
+  const route = useRoute();
+console.log(route.name);
+
   const navigation = useNavigation();
+  const routename= navigation.getState().index
   const [loading, setIsloading] = useState(false); 
   const { t, i18n } = useTranslation();
   const [count ,setCount]  = useState('');
   useEffect(()=>{
+    console.log(routename)
     const notifications = async ()=>{
-      const  notificationCount = await getNotificationCount();
-      setCount(notificationCount)
+      
+      const  notificationCount = await getNotification(false);
+      // setCount(notificationCount)
     }
     notifications();
    
-  })
-  const getNotification = async () => {
-    setIsloading(true);
+  },[routename])
+  const getNotification = async (navi=true) => {
+    if(navi){setIsloading(true);}
     const baseURL = await AsyncStorage.getItem('instance_url');
     const credentials = await getUserCredentials();
     const authCredentials = await getApiAuthCredentials();
@@ -41,14 +47,22 @@ const NotificationIcon = (props) => {
       const Data = response.data;
       setIsloading(false);
      const  {LIST_OF_WO_RELEASE_NOTIF} = response.data.OutputParameters;
+     if(navi){
       if(LIST_OF_WO_RELEASE_NOTIF !== null)
       {
+        setCount(LIST_OF_WO_RELEASE_NOTIF.Row.length)
         navigation.navigate('Notifications',{Data});
       }
       else{
         ToastError(t('Error'),t('No Notifications Found'));
      //   navigation.navigate('Notifications',{[Data]});
       }
+    }else{
+      if(LIST_OF_WO_RELEASE_NOTIF !== null)
+      {
+      setCount(LIST_OF_WO_RELEASE_NOTIF.Row.length)
+      }
+    }
     
     }
     catch (error) {

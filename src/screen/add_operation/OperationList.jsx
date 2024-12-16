@@ -59,6 +59,8 @@ const OperationList = ({ navigation, route }) => {
   // };
 
   const getOperationList = async(workOrder) => { //490290
+  
+     
     setIsloading(true);
     const orgIDData = await getOrgId();
     const orgIDString = JSON.parse(orgIDData.orgID);
@@ -66,10 +68,13 @@ const OperationList = ({ navigation, route }) => {
     // setOrgId(orgID[0]);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
+    const credentials = await getUserCredentials();
+      
+    let user=credentials.username
   const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    console.log("URL ===>", orgID[0], `${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=`);
+    console.log("URL ===>", orgID[0], `${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}`);
     try {
-      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=`,
+      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}`,
         {
           headers: {
             'Authorization': authHeader,
