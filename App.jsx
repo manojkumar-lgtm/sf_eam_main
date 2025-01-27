@@ -49,6 +49,7 @@ import AssetWorkOrders from './src/screen/view_asset/AssetWorkOrders';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Scanner } from './src/components/Scanner';
+import FlashMessage from "react-native-flash-message";
 
 const App = () => {
   const Stack = createNativeStackNavigator();
@@ -422,7 +423,8 @@ const App = () => {
           component={DefaultStack}
           options={{ headerShown: false }}></Stack.Screen>
       </Stack.Navigator>
-      <Toast ref={ref => Toast.setRef(ref)} />
+      {/* <Toast ref={ref => Toast.setRef(ref)} /> */}
+      <FlashMessage position="top" />
     </NavigationContainer>
   );
 };

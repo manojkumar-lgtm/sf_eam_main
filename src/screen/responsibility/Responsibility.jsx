@@ -6,10 +6,11 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { ToastError } from '../../utils/Utils';
+import { ToastSuccess, ToastError } from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 import { storeResponsibilityData, getResponsibilityData, getIsResetResponsibility, getUserCredentials, storeOrgId, getOrgId,getApiAuthCredentials } from '../../StoreData/Storage';
 import {useTranslation} from 'react-i18next';
+
 const parseResponse = (response) => {
   const rows = response.data.OutputParameters.GET_USER_RESP.Row;
   return rows.map(row => {
@@ -39,19 +40,28 @@ const Responsibility = ({ navigation, route }) => {
   const [loading, setIsloading] = useState(false);
   const {t, i18n} = useTranslation();
 
-  // useEffect(() => {
-  //   const initializeSelectState = async () => {
-  //     const storedValue = await getIsResetResponsibility();
-  //     if (storedValue === null) {
-  //       await storeIsResetResponsibility('false');
-  //       setIsSwitchOn(false);
-  //     } else {
-  //       setIsSwitchOn(storedValue);
-  //     }
-  //     console.log('Initial getIsResetON/Off', storedValue);
-  //   };
-  //   initializeSwitchState();
-  // }, []);
+  useEffect(() => {
+    if(JSON.stringify(parsedData).includes("EAM DSFH 405 Store")) {
+      isStoreResponsibility('Y');
+    } else {
+      isStoreResponsibility('N');
+    }
+    // const initializeSelectState = async () => {
+    //   const storedValue = await getIsResetResponsibility();
+    //   if (storedValue === null) {
+    //     await storeIsResetResponsibility('false');
+    //     setIsSwitchOn(false);
+    //   } else {
+    //     setIsSwitchOn(storedValue);
+    //   }
+    //   console.log('Initial getIsResetON/Off', storedValue);
+    // };
+    // initializeSwitchState();
+  }, []);
+
+  const isStoreResponsibility = async(val) => {
+    await AsyncStorage.setItem('IS_STORE_RESP', val);
+  }
 
   const handleSelect = async (item,id) => {
     setSelectedData(item);

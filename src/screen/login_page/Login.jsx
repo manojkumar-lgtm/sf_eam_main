@@ -144,7 +144,7 @@ const LoginPage = ({ navigation, route }) => {
           }
           else {
             try {
-              const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}`,
+              const ResponsiblityResponse = await axios.get(`${baseURL}/userDetails/get_user_resp/?P_USERNAME=${username}&P_ORG_ID=366`,
                 {
                   headers: {
                     'Authorization': authHeader,

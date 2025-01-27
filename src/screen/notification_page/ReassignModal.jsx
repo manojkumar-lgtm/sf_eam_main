@@ -88,9 +88,8 @@ const ReassignModal = (props) => {
         const { P_SUCCESS_FLAG } = response.data.OutputParameters;
         const { P_ERROR_MSG } = response.data.OutputParameters;
         console.log('P_Error_Message', P_ERROR_MSG)
-        if (response.status === 200 && !notify) {
+        if (response.status === 200) {
             if ("S" === P_SUCCESS_FLAG) {
-                
                 navigate.goBack();
             }
             else
@@ -235,7 +234,7 @@ const ReassignModal = (props) => {
             const { P_SUCCESS_FLAG } = response.data.OutputParameters;
             const { P_ERROR_MSG } = response.data.OutputParameters;
             console.log('P Error _Msg', P_ERROR_MSG)
-            if (response.status = 200 && !notify) {
+            if (response.status = 200) {
                 if (P_SUCCESS_FLAG === "S") {
                     if(P_ERROR_MSG === null)
                     {
@@ -287,7 +286,7 @@ if(notify){
                         right: 15,
                     }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-                        <CommonButton label={t('Okay')} btnField="isNotCancelBtn" onPress={(item) => handleOkNotify(item)} />
+                        <CommonButton label={t('Acknowledge')} btnField="isNotCancelBtn" onPress={(item) => handleOkNotify(item)} />
                     </View>
             </View>
     )

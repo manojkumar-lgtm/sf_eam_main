@@ -71,10 +71,14 @@ const OperationList = ({ navigation, route }) => {
     const credentials = await getUserCredentials();
       
     let user=credentials.username
-  const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    console.log("URL ===>", orgID[0], `${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}`);
+    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+
+    let pFlag = "E";
+    const isStore = await AsyncStorage.getItem('IS_STORE_RESP');
+    (isStore === 'Y') ? pFlag = "M" : pFlag = "E";
+    console.log("URL ===>", orgID[0], `${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}&P_FLAG=${pFlag}`);
     try {
-      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}`,
+      const response = await axios.get(`${baseURL}/woOpraction/list_of_operations/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_NUMBER=${workOrder}&P_OPERATION_SEQ_NUM=&P_USER_NAME=${user}&P_FLAG=${pFlag}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -121,8 +125,8 @@ const OperationList = ({ navigation, route }) => {
     navigation.navigate('BottomTab')
   };
   
-  const handleDetails = (data) => {
-    navigation.navigate('Operation Result', { data });
+  const handleDetails = (data, workOrderData) => {
+    navigation.navigate('Operation Result', { data, workOrderData});
   };
 
   return (
@@ -133,7 +137,7 @@ const OperationList = ({ navigation, route }) => {
       
       { operationData !== null? (operationData.map((item, index) => (        
       <TouchableOpacity
-        onPress={()=>handleDetails(item)} key={index}
+        onPress={()=>handleDetails(item, route.params.data)} key={index}
         style={styles.cardContainer}>
           <View style={styles.textContainer}>
           <Text style={styles.textTitle}>{t('Work Order')}:</Text>
@@ -155,6 +159,18 @@ const OperationList = ({ navigation, route }) => {
           <Text style={styles.textTitle}>{t('Department')}:</Text>
           <Text style={styles.textValue}>{item.DEPARTMENT_CODE}</Text>
         </View>
+        {item.OPERATION_COMPLETED === "Y" ?
+          <Icon
+            name="checkcircleo"
+            size={wp(7)}
+            color="green"
+            style={{
+              position: 'absolute',
+              right: wp(4),
+              top: wp(3),
+            }}
+          />
+          :null}
         
       </TouchableOpacity>
      

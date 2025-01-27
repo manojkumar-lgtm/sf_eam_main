@@ -5,23 +5,28 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect} from 'react';
 import Colors from '../../constants/Colors';
 import SelectBox from '../../components/SelectBox';
 import TextInputField from '../../components/TextInputField';
 import DateAndTime from '../../components/DateAndTime';
 import CommonButton from '../../components/CommonButton';
-import { useTranslation } from 'react-i18next';
-import { hp, wp } from '../../constants/Styles';
+import {useTranslation} from 'react-i18next';
+import {hp, wp} from '../../constants/Styles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getUserId,getApiAuthCredentials } from '../../StoreData/Storage';
-import { ToastError, ToastSuccess } from '../../utils/Utils';
+import {
+  getUserCredentials,
+  getOrgId,
+  getUserId,
+  getApiAuthCredentials,
+} from '../../StoreData/Storage';
+import {ToastError, ToastSuccess} from '../../utils/Utils';
 import CustomProgressBar from '../../components/CustomProgressBar';
 
-const WorkOrderAddMaterial = ({ navigation, route }) => {
-  const { t, i18n } = useTranslation();
+const WorkOrderAddMaterial = ({navigation, route}) => {
+  const {t, i18n} = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [operation, setOperation] = useState('');
   const [itemType, setItemType] = useState('Stocked Inventory');
@@ -51,6 +56,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [height, setHeight] = useState(40);
   const [initialDateTime, setInitialDateTime] = useState('');
+  const [isStoreAccess, setIsStoreAccess] = useState('N');
 
   const [status, setStatus] = useState('');
 
@@ -61,20 +67,21 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID[0]);
+      } else {
+        setOrgId('');
       }
-      else { setOrgId(''); }
     };
-
-
 
     if (route.params.from === 'MATERIAL_LIST') {
       const fromOperationResult = route.params.route.params.data;
-      console.log('goess', route.params.route.params.data)
+      console.log('goess', route.params.route.params.data);
       if (fromOperationResult) {
         setOperation(fromOperationResult.OPERATION_NUMBER);
         setOperationDescription(fromOperationResult.OP_DESC);
         setEntityId(fromOperationResult.WIP_ENTITY_ID);
-        setInitialDateTime(formatDate(fromOperationResult.SCHEDULED_START_DATE));
+        setInitialDateTime(
+          formatDate(fromOperationResult.SCHEDULED_START_DATE),
+        );
       }
       // setOperation(fromOperationResult.OPERATION_NUMBER)
       // setOperationDescription(fromOperationResult.OP_DESC);
@@ -82,29 +89,34 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
       // setInitialDateTime(formatDate(fromOperationResult.SCHEDULED_START_DATE))
     }
     if (route.params.from === 'ADD_MATERIAL') {
-      console.log('from add mateiral')
-      setInitialDateTime(defaultFormatDate())
+      console.log('from add mateiral');
+      setInitialDateTime(defaultFormatDate());
     }
 
     getOrgID();
+    checkStoreResp();
   }, []);
+  const checkStoreResp = async () => {
+    const isStore = await AsyncStorage.getItem('IS_STORE_RESP');
+    isStore === 'Y' ? setIsStoreAccess('Y') : setIsStoreAccess('N');
+  };
 
   const GoToPage = page => {
     setCurrentPage(page);
   };
-  const handleOperation = (value) => {
+  const handleOperation = value => {
     setOperation(value);
   };
-  const handleItemType = (option) => {
+  const handleItemType = option => {
     setIsDropdownOpen(false);
     setItemType(option.MEANING);
-    setItemTypeCode(option.LOOKUP_CODE)
-    console.log('option', option)
+    setItemTypeCode(option.LOOKUP_CODE);
+    console.log('option', option);
   };
-  const handleLineType = (value) => {
+  const handleLineType = value => {
     setLineType(value);
   };
-  const handleItem = (option) => {
+  const handleItem = option => {
     setIsDropdownOpen(false);
     setItem(option.SEGMENT1);
     setItemId(option.INVENTORY_ITEM_ID);
@@ -113,112 +125,124 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     setOnHand(option.ON_HAND);
     setAvailable(option.AVAILABE_QTY);
   };
-  const handleItemDescription = (value) => {
+  const handleItemDescription = value => {
     setItemDescription(value);
   };
-  const handleQuantityAmount = (value) => {
+  const handleQuantityAmount = value => {
     setQuantityAmount(value);
     setIssuedQuantity(value);
-
   };
-  const handleUOM = (value) => {
+  const handleUOM = value => {
     setUOM(value);
   };
-  const handleRequiredDate = (date) => {
+  const handleRequiredDate = date => {
     setRequiredDate(date);
   };
-  const handleOperationDescription = (value) => {
+  const handleOperationDescription = value => {
     setOperationDescription(value);
   };
-  const handleSubinventory = (option) => {
+  const handleSubinventory = option => {
     setIsDropdownOpen(false);
     setSubinventory(option.SECONDARY_INVENTORY_NAME);
-    handleSubinventoryAvailableQtyAPI(option.SECONDARY_INVENTORY_NAME)
+    // handleSubinventoryAvailableQtyAPI(option.SECONDARY_INVENTORY_NAME)
   };
-  const handleLocator = (option) => {
+  const handleLocator = option => {
     setIsDropdownOpen(false);
     setLocator(option.CONCATENATED_SEGMENTS);
     setLocatorId(option.INVENTORY_LOCATION_ID);
-    handleLocatorAvailableQtyAPI(option.INVENTORY_LOCATION_ID)
+    handleLocatorAvailableQtyAPI(option.INVENTORY_LOCATION_ID);
   };
-  const handleOnHand = (value) => {
+  const handleOnHand = value => {
     setOnHand(value);
   };
-  const handleAvailable = (value) => {
+  const handleAvailable = value => {
     setAvailable(value);
   };
-  const handleIssuedQuantity = (value) => {
+  const handleIssuedQuantity = value => {
     setIssuedQuantity(value);
   };
-  const handleAllocatedQuantity = (value) => {
+  const handleAllocatedQuantity = value => {
     setAllocatedQuantity(value);
   };
-  const handleCurrency = (value) => {
+  const handleCurrency = value => {
     setCurrency(value);
   };
-  const handleItemCost = (value) => {
+  const handleItemCost = value => {
     setItemCost(value);
   };
-  const handleAutoRequestMaterial = (option) => {
+  const handleAutoRequestMaterial = option => {
     setIsDropdownOpen(false);
     setAutoRequestMaterial(option);
   };
-  const handleComment = (value) => {
+  const handleComment = value => {
     setComment(value);
   };
   const handleAdd = async () => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
-    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const reqDate = route.params.route.params.data
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const reqDate = route.params.route.params.data;
     const payload = {
-      "XX_ADD_MATERIAL_Input": {
-        "InputParameters": {
-          "P_INVENTORY_ITEM_ID": itemId,
-          "P_REQUIRED_QUANTITY": quantityAmount,
-          "P_OPERATION_SEQ_NUM": operation,
-          "P_WIP_ENTITY_ID": entityId,
-          "P_ITEM_TYPE": itemTypeCode,
-          "P_REQ_DATE": formatDate(reqDate.SCHEDULED_START_DATE),
-          "P_SUBINV": subinventory,
-          "P_LOCATOR_ID": locatorId,
+      XX_ADD_MATERIAL_Input: {
+        InputParameters: {
+          P_INVENTORY_ITEM_ID: itemId,
+          P_REQUIRED_QUANTITY: quantityAmount,
+          P_OPERATION_SEQ_NUM: operation,
+          P_WIP_ENTITY_ID: entityId,
+          P_ITEM_TYPE: itemTypeCode,
+          P_REQ_DATE: formatDate(reqDate.SCHEDULED_START_DATE),
+          P_SUBINV: subinventory,
+          P_LOCATOR_ID: locatorId,
           // "P_AUTO_REQUEST_MATERIAL": autoRequestMaterial, // comment
-          "P_COMMENTS": comment
-        }
-      }
-    }
-
-    console.log('Add Material payload', payload)
-    try {
-      const response = await axios.post(`${baseURL}/woMaterial/xx_add_material/`,
-        payload, {
-        headers: {
-          'Authorization': authHeader,
-          'Content-Type': 'application/json'
+          P_COMMENTS: comment,
         },
+      },
+    };
 
-      });
+    console.log('Add Material payload', payload);
+    try {
+      const response = await axios.post(
+        `${baseURL}/woMaterial/xx_add_material/`,
+        payload,
+        {
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
       setIsloading(false);
-      console.log('response Add Material', response.data, response)
-      const { X_RETURN_STATUS } = response.data.OutputParameters;
-      console.log('Return Status', X_RETURN_STATUS)
+      console.log('response Add Material', response.data, response);
+      const {X_RETURN_STATUS} = response.data.OutputParameters;
+      console.log('Return Status', X_RETURN_STATUS);
       if (response.status === 200) {
-        if (X_RETURN_STATUS === "S") {
+        if (X_RETURN_STATUS === 'S') {
+          ToastSuccess(t('Success'), t('Material Added'));
           setStatus(X_RETURN_STATUS);
+          if (isStoreAccess === 'N') {
+            if (route.params.from === 'MATERIAL_LIST') {
+              navigation.navigate('Operation Result');
+            } else {
+              navigation.goBack();
+            }
+          }
         }
-      }
-      else {
+      } else {
         ToastError(t('Error'));
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(t('Error'),error.toString());
+      ToastError(t('Error'), error.toString());
     }
   };
 
-  const handleCancel = () => { navigation.goBack(); }
-  const formatDate = (formatDate) => {
+  const handleCancel = () => {
+    navigation.goBack();
+  };
+  const formatDate = formatDate => {
     const date = new Date(formatDate);
     return date.toLocaleString('sv-SE').replace('T', ' ');
   };
@@ -226,159 +250,161 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     const date = new Date();
     return date.toLocaleString('sv-SE').replace('T', ' ');
   };
-  const handleSubinventoryAvailableQtyAPI = async (value) => {
+  const handleSubinventoryAvailableQtyAPI = async value => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
- const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const payload = {
-      "GET_AVAILABLE_ON_HAND_QTY_Input": {
-        "InputParameters": {
-          "P_ORGANIZATION_ID": orgId,
-          "P_INVENTORY_ITEM_ID": itemId,
-          "P_SUBINVENTORY_CODE": value,
-          "P_LOCATOR_ID": locatorId
-        }
-      }
-    }
-    console.log('paylaod', payload)
-
-    try {
-      const response = await axios.post(`${baseURL}/woMaterial/get_available_on_hand_qty/`,
-        payload, {
-        headers: {
-          'Authorization': authHeader,
-          'Content-Type': 'application/json'
-        },
-
-      });
-      setIsloading(false);
-      const { X_RETURN_STATUS } = response.data.OutputParameters;
-      const { X_QOH } = response.data.OutputParameters;
-      const { X_ATT } = response.data.OutputParameters;
-      if (response.status === 200) {
-        if (X_RETURN_STATUS === "S") {
-          setOnHand(X_QOH);
-          setAvailable(X_ATT);
-        }
-      }
-      else {
-        ToastError(t('Error'));
-      }
-
-    }
-    catch (error) {
-      setIsloading(false);
-      ToastError(t('Error'),error.toString());
-    }
-  };
-  const handleLocatorAvailableQtyAPI = async (value) => {
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    const authCredentials = await getApiAuthCredentials();
-    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const payload = {
-      "GET_AVAILABLE_ON_HAND_QTY_Input": {
-        "InputParameters": {
-          "P_ORGANIZATION_ID": orgId,
-          "P_INVENTORY_ITEM_ID": itemId,
-          "P_SUBINVENTORY_CODE": subinventory,
-          "P_LOCATOR_ID": value
-        }
-      }
-    }
-    console.log('paylaod', payload)
-
-    try {
-      const response = await axios.post(`${baseURL}/woMaterial/get_available_on_hand_qty/`,
-        payload, {
-        headers: {
-          'Authorization': authHeader,
-          'Content-Type': 'application/json'
-        },
-
-      });
-      setIsloading(false);
-      const { X_RETURN_STATUS } = response.data.OutputParameters;
-      const { X_QOH } = response.data.OutputParameters;
-      const { X_ATT } = response.data.OutputParameters;
-      if (response.status === 200) {
-        if (X_RETURN_STATUS === "S") {
-          setOnHand(X_QOH);
-          setAvailable(X_ATT);
-        }
-      }
-      else {
-        ToastError(t('Error'));
-      }
-
-    }
-    catch (error) {
-      setIsloading(false);
-      ToastError(t('Error'),error.toString());
-    }
-  };
-  const handleIssueMaterial = async () => {
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem("instance_url");
-    const authCredentials = await getApiAuthCredentials();
- const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const getUserIdData = await getUserId();
-    const userId = getUserIdData.userID
-    console.log('userId', userId)
-    const payload = {
-      "PROCESSMATERIALTRANSACTION_Input": {
-        "InputParameters": {
-          "P_INVENTORY_ITEM_ID": itemId,
-          "P_REQUIRED_QUANTITY": quantityAmount,
-          "P_OPERATION_SEQ_NUM": operation,
-          "P_WIP_ENTITY_ID": entityId,
-          "P_UOM": UOM,
-          "P_SUB_CODE": subinventory,
-          "P_ORG_ID": orgId,
-          "P_USER_ID": userId,
-          "P_LOCATOR_ID": locatorId,
+      GET_AVAILABLE_ON_HAND_QTY_Input: {
+        InputParameters: {
+          P_ORGANIZATION_ID: orgId,
+          P_INVENTORY_ITEM_ID: itemId,
+          P_SUBINVENTORY_CODE: value,
+          P_LOCATOR_ID: locatorId,
         },
       },
     };
+    console.log('paylaod', payload);
 
-    console.log("Issue Material payload", payload);
     try {
-      const response = await axios.post(`${baseURL}/woMaterial/processmaterialtransaction/`,
+      const response = await axios.post(
+        `${baseURL}/woMaterial/get_available_on_hand_qty/`,
         payload,
         {
           headers: {
             Authorization: authHeader,
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
-        }
+        },
       );
       setIsloading(false);
-      console.log("response Issue Material", response.data, response);
-      const { X_STATUS } = response.data.OutputParameters;
-      const { X_ERROR } = response.data.OutputParameters;
+      const {X_RETURN_STATUS} = response.data.OutputParameters;
+      const {X_QOH} = response.data.OutputParameters;
+      const {X_ATT} = response.data.OutputParameters;
       if (response.status === 200) {
-        if (X_STATUS === "S") {
-          ToastSuccess(t('Success'), t('Material Issued'));
-          if (route.params.from === 'MATERIAL_LIST') {
-            navigation.navigate('Operation Result')
-          }
-          else {
-            navigation.goBack();
-          }
-        }
-        else {
-          if (X_ERROR !== null) {
-            ToastError(X_ERROR)
-          }
-
+        if (X_RETURN_STATUS === 'S') {
+          setOnHand(X_QOH);
+          setAvailable(X_ATT);
         }
       } else {
         ToastError(t('Error'));
       }
     } catch (error) {
       setIsloading(false);
-      ToastError(t('Error'),error.toString());
+      ToastError(t('Error'), error.toString());
+    }
+  };
+  const handleLocatorAvailableQtyAPI = async value => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const payload = {
+      GET_AVAILABLE_ON_HAND_QTY_Input: {
+        InputParameters: {
+          P_ORGANIZATION_ID: orgId,
+          P_INVENTORY_ITEM_ID: itemId,
+          P_SUBINVENTORY_CODE: subinventory,
+          P_LOCATOR_ID: value,
+        },
+      },
+    };
+    console.log('paylaod', payload);
+
+    try {
+      const response = await axios.post(
+        `${baseURL}/woMaterial/get_available_on_hand_qty/`,
+        payload,
+        {
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      setIsloading(false);
+      const {X_RETURN_STATUS} = response.data.OutputParameters;
+      const {X_QOH} = response.data.OutputParameters;
+      const {X_ATT} = response.data.OutputParameters;
+      if (response.status === 200) {
+        if (X_RETURN_STATUS === 'S') {
+          setOnHand(X_QOH);
+          setAvailable(X_ATT);
+        }
+      } else {
+        ToastError(t('Error'));
+      }
+    } catch (error) {
+      setIsloading(false);
+      ToastError(t('Error'), error.toString());
+    }
+  };
+  const handleIssueMaterial = async () => {
+    setIsloading(true);
+    const baseURL = await AsyncStorage.getItem('instance_url');
+    const authCredentials = await getApiAuthCredentials();
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const getUserIdData = await getUserId();
+    const userId = getUserIdData.userID;
+    console.log('userId', userId);
+    const payload = {
+      PROCESSMATERIALTRANSACTION_Input: {
+        InputParameters: {
+          P_INVENTORY_ITEM_ID: itemId,
+          P_REQUIRED_QUANTITY: quantityAmount,
+          P_OPERATION_SEQ_NUM: operation,
+          P_WIP_ENTITY_ID: entityId,
+          P_UOM: UOM,
+          P_SUB_CODE: subinventory,
+          P_ORG_ID: orgId,
+          P_USER_ID: userId,
+          P_LOCATOR_ID: locatorId,
+        },
+      },
+    };
+
+    console.log('Issue Material payload', payload);
+    try {
+      const response = await axios.post(
+        `${baseURL}/woMaterial/processmaterialtransaction/`,
+        payload,
+        {
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      setIsloading(false);
+      console.log('response Issue Material', response.data, response);
+      const {X_STATUS} = response.data.OutputParameters;
+      const {X_ERROR} = response.data.OutputParameters;
+      if (response.status === 200) {
+        if (X_STATUS === 'S') {
+          ToastSuccess(t('Success'), t('Material Issued'));
+          if (route.params.from === 'MATERIAL_LIST') {
+            navigation.navigate('Operation Result');
+          } else {
+            navigation.goBack();
+          }
+        } else {
+          if (X_ERROR !== null) {
+            ToastError(X_ERROR);
+          }
+        }
+      } else {
+        ToastError(t('Error'));
+      }
+    } catch (error) {
+      setIsloading(false);
+      ToastError(t('Error'), error.toString());
     }
   };
 
@@ -544,15 +570,14 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <ScrollView
-        style={{ marginBottom: hp(6) }}
+        style={{marginBottom: hp(6)}}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={!isDropdownOpen}
-      >
+        scrollEnabled={!isDropdownOpen}>
         <TextInputField
           value={operation}
           label={t('Operation')}
           onChangeText={handleOperation}
-         // editable={false}
+          // editable={false}
         />
         <SelectBox
           value={itemType}
@@ -560,7 +585,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           onSelect={handleItemType}
           endPoint={'/woMaterial/list_of_item_type/'}
           responseKey={'LIST_OF_ITEM_TYPE'}
-          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+          onDropdownToggle={isOpen => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={lineType}
@@ -568,14 +593,25 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           onChangeText={handleLineType}
         />
         <SelectBox
+          value={subinventory}
+          label={t('Sub inventory')}
+          onSelect={handleSubinventory}
+          endPoint={'/woMaterial/list_of_subinventory/'}
+          responseKey={'LIST_OF_SUBINVENTORY'}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINVENTORY_NAME=`}
+          onDropdownToggle={isOpen => setIsDropdownOpen(isOpen)}
+          isInputValidationRequired={true}
+        />
+        <SelectBox
           value={item}
           label={t('Item')}
           onSelect={handleItem}
           endPoint={'/woMaterial/list_of_item/'}
           responseKey={'LIST_OF_ITEM'}
-          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_ITEM_NUMBER=`}
-          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+          OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUB_INV=${subinventory}&P_ITEM_NUMBER=`}
+          onDropdownToggle={isOpen => setIsDropdownOpen(isOpen)}
           showScanner={true}
+          isInputValidationRequired={true}
         />
         <TextInputField
           value={itemDescription}
@@ -602,7 +638,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           editable={false}
         />
         <DateAndTime
-          label={t("Required Date")}
+          label={t('Required Date')}
           onSelect={handleRequiredDate}
           defaultValue={initialDateTime}
         />
@@ -610,16 +646,16 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           value={operationDescription}
           label={t('Operation Description')}
           onChangeText={handleOperationDescription}
-         // editable={false}
+          // editable={false}
           multiline={true}
           textInputStyle={{
             height: height,
           }}
-          onContentSizeChange={(event) => {
+          onContentSizeChange={event => {
             setHeight(event.nativeEvent.contentSize.height);
           }}
         />
-        <SelectBox
+        {/* <SelectBox
           value={subinventory}
           label={t('Sub inventory')}
           onSelect={handleSubinventory}
@@ -627,7 +663,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           responseKey={'LIST_OF_SUBINVENTORY'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINVENTORY_NAME=`}
           onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
-        />
+        /> */}
         <SelectBox
           value={locator}
           label={t('Locator')}
@@ -635,7 +671,7 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
           endPoint={'/woMaterial/list_of_locator/'}
           responseKey={'LIST_OF_LOCATOR'}
           OrgId={`?P_ORGANIZATION_ID=${orgId}&P_SUBINV_CODE=${subinventory}&P_LOCATOR_NAME=`}
-          onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
+          onDropdownToggle={isOpen => setIsDropdownOpen(isOpen)}
         />
         <TextInputField
           value={onHand}
@@ -697,11 +733,24 @@ const WorkOrderAddMaterial = ({ navigation, route }) => {
             marginVertical: hp(3),
             justifyContent: 'space-around',
           }}>
-          {status === 'S' ?
-            <CommonButton label={t('Issue')} btnField="isNotCancelBtn" onPress={handleIssueMaterial} /> :
-            <CommonButton label={t('Add')} btnField="isNotCancelBtn" onPress={handleAdd} />
-          }
-          <CommonButton label={t('Cancel')} btnField="isCancelBtn" onPress={handleCancel} />
+          {status === 'S' && isStoreAccess === 'Y' ? (
+            <CommonButton
+              label={t('Issue')}
+              btnField="isNotCancelBtn"
+              onPress={handleIssueMaterial}
+            />
+          ) : (
+            <CommonButton
+              label={t('Add')}
+              btnField="isNotCancelBtn"
+              onPress={handleAdd}
+            />
+          )}
+          <CommonButton
+            label={t('Cancel')}
+            btnField="isCancelBtn"
+            onPress={handleCancel}
+          />
         </View>
       </ScrollView>
       {/* {RenderPageContent(currentPage)} */}
@@ -769,7 +818,6 @@ const styles = StyleSheet.create({
       width: -5,
       height: -5,
     },
-
   },
   arrowContainer: {
     backgroundColor: Colors.BlueLagoon,
@@ -789,7 +837,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
   },
-
 });
 
 export default WorkOrderAddMaterial;

@@ -94,9 +94,10 @@ const Menu = ({ navigation }) => {
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
     const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    // console.log('GET WORK ORDERS ===> ',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`);
+    const isDraftStatus = (navigatedFrom === "WORK_ORDER_COMPLETION") ? 'P_WO_OPR=N': 'P_WO_OPR=Y';
+    console.log('GET WORK ORDERS ===> ',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&${isDraftStatus}`);
     try {
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}`,
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&${isDraftStatus}`,
         {
           headers: {
             'Authorization': authHeader,
@@ -105,7 +106,14 @@ const Menu = ({ navigation }) => {
         }
       )
       setIsloading(false);
-      navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
+      console.log("RESPONSE ====> ", response.data.OutputParameters.GET_WORK_ORDER);
+      if(response.data.OutputParameters.GET_WORK_ORDER) {
+        navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
+      } else {
+        ToastError(t('Error'), t('No Data Found'));
+      }
+      // setIsloading(false);
+      // navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
     }
     catch (error) {
       setIsloading(false);
@@ -206,9 +214,9 @@ const Menu = ({ navigation }) => {
       {/* Menu For Work Request */}
       { (menuResponse.includes("Work Requests")) &&
         <TouchableOpacity
-        onPress={WorkReq}
+        // onPress={WorkReq}
         // 
-        style={[styles.CardDesignStyle, styles.shadow, { marginEnd: 0 % 2 === 0 ? wp(6) : 0, marginStart: 0 % 2 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -242,7 +250,7 @@ const Menu = ({ navigation }) => {
       { (menuResponse.includes("Work Orders")) &&
         <TouchableOpacity
         onPress={WorkOrder}
-        style={[styles.CardDesignStyle, styles.shadow, , { marginEnd: 1 % 2 === 0 ? wp(6) : 0, marginStart: 1 % 2 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -276,7 +284,7 @@ const Menu = ({ navigation }) => {
       { (menuResponse.includes("Work Orders")) &&
         <TouchableOpacity
         onPress={AddOperation}
-        style={[styles.CardDesignStyle, styles.shadow, , { marginEnd: 2 % 2 === 0 ? wp(6) : 0, marginStart: 2 % 2 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -310,7 +318,7 @@ const Menu = ({ navigation }) => {
       { (menuResponse.includes("Stores")) &&
         <TouchableOpacity
         onPress={AddMaterial}
-        style={[styles.CardDesignStyle, styles.shadow, , { marginEnd: 3 % 2 === 0 ? wp(6) : 0, marginStart: 3 % 2 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -343,7 +351,7 @@ const Menu = ({ navigation }) => {
       { (menuResponse.includes("Work Orders")) &&
         <TouchableOpacity
         onPress={WorkOrderCompletion}
-        style={[styles.CardDesignStyle, styles.shadow, , { marginEnd: 4 % 2 === 0 ? wp(6) : 0, marginStart: 0 % 4 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -376,7 +384,7 @@ const Menu = ({ navigation }) => {
       { (menuResponse.includes("Assets")) &&
         <TouchableOpacity
         onPress={ViewAssets}
-        style={[styles.CardDesignStyle, styles.shadow, , { marginEnd: 5 % 2 === 0 ? wp(6) : 0, marginStart: 5 % 2 === 1 ? wp(6) : 0 }]}>
+        style={[styles.CardDesignStyle, styles.shadow]}>
           <View
             style={{
               alignContent: 'center',
@@ -428,14 +436,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    justifyContent: 'center',
-    alignItems: 'center'
+    // justifyContent: 'space-between',
+    // alignItems: 'center'
   },
 
   menuContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
+    justifyContent: 'space-around',
     padding: 10,
   },
 

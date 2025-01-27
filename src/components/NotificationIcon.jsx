@@ -45,6 +45,7 @@ console.log(route.name);
         }
       )
       const Data = response.data;
+      console.log("Notification URL ====> ", `${baseURL}/woNotifications/list_of_wo_release_notif/?P_USER_NAME=${credentials.username}`);
       setIsloading(false);
      const  {LIST_OF_WO_RELEASE_NOTIF} = response.data.OutputParameters;
      if(navi){

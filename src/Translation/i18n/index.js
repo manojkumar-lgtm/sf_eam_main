@@ -281,10 +281,13 @@ const resources = {
        'Please enter a valid URL':'الرجاء إدخال عنوان URL صالح',
        'Employee Name':'اسم الموظف',
        'Total Spent Time': 'إجمالي الوقت المستغرق',
-       'Operation Start Date':'Operation Start Date',
-       'Operation End Date':'Operation End Date',
-       'Resource Start Date':'Resource Start Date',
-       'Resource End Date':'Resource End Date'
+       'Operation Start Date':'تاريخ بدء العملية',
+       'Operation End Date':'تاريخ انتهاء العملية',
+       'Resource Start Date':'تاريخ بدء المورد',
+       'Resource End Date':'تاريخ انتهاء المورد',
+       'Acknowledge': 'يُقرّ',
+       'Sign Off': 'تسجيل خروج',
+       'Charged Time': 'الوقت المشحون'
 
     },
   },

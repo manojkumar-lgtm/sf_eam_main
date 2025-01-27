@@ -30,7 +30,8 @@ const SelectBox = ({
   endPoint,
   responseKey,
   showScanner=false,
-  onScan
+  onScan,
+  isInputValidationRequired=false
   
 }) => {
   // const [textValue, setTextValue] = useState(value ? value : '');
@@ -86,7 +87,8 @@ useEffect(()=>{
   }, [value]);
 
   const toggleDropdown = () => {
-    const shouldFetchOptions = !OrgId || textValue;
+    const shouldFetchOptions = !OrgId || textValue || isInputValidationRequired;
+    console.log("=======================>   ",shouldFetchOptions);
 
     if (shouldFetchOptions) {
         setClicked(prevState => !prevState);   
@@ -249,7 +251,7 @@ useEffect(()=>{
                 onSelect(item);
                 setClicked(false);
               }}>
-              <Text style={styles.item}>{item.SEGMENT1}</Text>
+              <Text style={styles.item}>{`${item.SEGMENT1} (${item.DESCRIPTION})`}</Text>
             </TouchableOpacity>
           );
           case "LIST_OF_SUBINVENTORY":

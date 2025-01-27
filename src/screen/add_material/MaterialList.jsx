@@ -29,10 +29,20 @@ const MaterialList = ({ route, navigation }) => {
     const { t, i18n } = useTranslation();
     const [loading, setIsloading] = useState(false);
     const [materialList, setMaterialList] = useState([]);
+    const [isStoreAccess, setIsStoreAccess] = useState('N');
 
     useEffect(() => {
         getMaterialList();
+        checkStoreResp();
     }, []);
+
+    const checkStoreResp = async() => {
+        const isStore = await AsyncStorage.getItem('IS_STORE_RESP');
+        (isStore === 'Y') ? setIsStoreAccess('Y') : setIsStoreAccess('N');
+        console.log("IS STORE ======> ", isStoreAccess);
+    }
+
+
     const getMaterialList = async () => {
         console.log('called')
         setIsloading(true);
@@ -44,7 +54,7 @@ const MaterialList = ({ route, navigation }) => {
         const workOrderId = route.params.WorkOrderId;
         const authCredentials = await getApiAuthCredentials();
         const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-
+        console.log("Material List URL ====> ", `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`);
         try {
             const response = await axios.get(
                 `${baseURL}/woMaterial/list_of_wo_material/?P_ORGANIZATION_ID=${orgID[0]}&P_WORK_ORDER_ID=${workOrderId}&P_SEQ_NUM=${sequenceNumber}&P_MATERIAL=`,
@@ -336,7 +346,7 @@ const MaterialList = ({ route, navigation }) => {
                             <Text style={styles.textValue}>{formatDate(item.DATE_REQUIRED)}</Text>
                         </View>
                         <View style={{ alignSelf: 'center' }}>
-                            {(Number(item.REQUIRED_QUANTITY) !== Number(item.QUANTITY_ISSUED)) ? (
+                            {(Number(item.REQUIRED_QUANTITY) !== Number(item.QUANTITY_ISSUED) && isStoreAccess === 'Y') ? (
                                 <CommonButton label={t('Issue')} btnField="isNotCancelBtn" onPress={() => handleIssueMaterial(item.ITEM_ID)} />) : null}
                         </View>
                         {/* <View style={{flexDirection:'row',    justifyContent: 'space-between'}}>

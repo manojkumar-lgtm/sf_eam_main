@@ -40,6 +40,10 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
   const [parsedData, setParsedData] = useState(parseResponse({ data: route.params.data }, OutPutKey));
   const [loading,  setIsloading] = useState(false);
 
+  useEffect(()=>{
+    setParsedData(parseResponse({ data: route.params.data }, OutPutKey))
+  },[route.params.data])
+
   const { t, i18n } = useTranslation();
  // console.log('parsed Data Work Orders',parsedData[0]) 
   const goToWorkOrderDetails = async (data) => {
@@ -87,11 +91,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
     const authCredentials = await getApiAuthCredentials();
     const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const orgIDData = await getOrgId();
-     const orgIDString = JSON.parse(orgIDData.orgID);
-     const orgID = orgIDString.map(org => org.ORG_ID);
-     const personIDData = await getPersonId();
+    const orgIDString = JSON.parse(orgIDData.orgID);
+    const orgID = orgIDString.map(org => org.ORG_ID);
+    const personIDData = await getPersonId();
+    const isDraftStatus = (fromMenu === "WORK_ORDER_COMPLETION") ? 'P_WO_OPR=N': 'P_WO_OPR=Y';
     try {
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}
+      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}&${isDraftStatus}
 `,
         {
           headers: {
@@ -159,11 +164,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                 <Text style={styles.textTitle}>{t('Work Order')}:</Text>
                 <Text style={styles.textValue}>{item.WIP_ENTITY_NAME}</Text>
               </View>
-              <View style={[styles.textContainer, { marginTop: 15 }]}>
+              {/* <View style={[styles.textContainer, { marginTop: 15 }]}> */}
+              <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Description')}:</Text>
                 <Text style={styles.textValue}>  {item.DESCRIPTION} </Text>
               </View>
-              <View style={[styles.textContainer, { marginTop: 15 }]}>
+              <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Department')}:</Text>
                 <Text style={styles.textValue}>
                   {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
@@ -173,12 +179,12 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                 <Text style={styles.textTitle}>{t('Status')}:</Text>
                 <Text style={styles.textValue}>{item.STATUS}</Text>
               </View>               
-              <View style={[styles.textContainer, { marginTop: 15 }]}>
+              <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
                 <Text style={styles.textValue}>{formatDate(item.START_DATE?item.START_DATE:item.SCHEDULED_START_DATE)} </Text>
               </View>
              
-              <View style={[styles.textContainer, { marginTop: 15 }]}>
+              <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
                 <Text style={styles.textValue}>{formatDate(item.COMPLETION_DATE?item.COMPLETION_DATE:item.SCHEDULED_COMPLETION_DATE )} </Text>
               </View>

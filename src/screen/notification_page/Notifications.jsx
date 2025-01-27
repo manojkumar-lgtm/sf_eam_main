@@ -18,6 +18,11 @@ const parseResponse = (response) => {
   });
 };
 
+const formatDateTime = date => {
+  const dateObject = new Date(date);
+  return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+};
+
 const Notifications = ({ navigation, route }) => {
   console.log('route notify',route)
   const parsedData = parseResponse({ data: route.params.Data });
@@ -50,7 +55,7 @@ const Notifications = ({ navigation, route }) => {
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.textTitle}>{t('Date')}</Text>
-              <Text style={styles.textValue}>{item.SENT_DATE}</Text>
+              <Text style={styles.textValue}>{formatDateTime(item.SENT_DATE)}</Text>
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.textTitle}>{t('Notification Id')}</Text>
