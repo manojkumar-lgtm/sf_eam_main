@@ -29,6 +29,7 @@ const ReassignModal = (props) => {
     const NoteData = props.Note;
     const NotificationId = props.NotificationID;
     const notify=props.notify
+    const notificationType=props.type
     const [loading, setIsloading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [assign, setAssign] = useState('');
@@ -59,11 +60,14 @@ const ReassignModal = (props) => {
         setAssignSecond(option);
     }
     const handleOkNotify=async()=>{
+        // console.log("Type ===>", notificationType);
         setIsloading(true);
         const baseURL = await AsyncStorage.getItem('instance_url');
+        const credentials = await getUserCredentials();
         const authCredentials = await getApiAuthCredentials();
         const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-        payload={
+        let payload = '';
+        const notifyPayload={
             "CLOSE_NOTIFICATION_Input": {
                 "InputParameters": {
                     "P_NID": NotificationId
@@ -71,7 +75,24 @@ const ReassignModal = (props) => {
             }
         }
 
+        const acknowledgePayload={
+            "CLOSE_NOTIFICATION_Input": {
+                "InputParameters": {
+                    "P_NID": NotificationId,
+                    "P_NOTIFY_TYPE": "TASK_ASSIGN",
+                    "P_USER_NAME": credentials.username,
+                    "P_FUNCMODE": "RESPOND"
+                }
+            }
+        }
 
+        if(notificationType === "TASK_ASSIGN") {
+            payload = acknowledgePayload;
+        } else {
+            payload = notifyPayload;
+        }
+
+        // console.log("PAYLOAD ======> ",payload);
 
     
 
@@ -90,11 +111,12 @@ const ReassignModal = (props) => {
         console.log('P_Error_Message', P_ERROR_MSG)
         if (response.status === 200) {
             if ("S" === P_SUCCESS_FLAG) {
-                navigate.goBack();
+                ToastSuccess(t('Success'), P_ERROR_MSG);
+                navigate.navigate('Notifications', {Data: {}, "from": "REASSIGN_MODEL"});
+            } else {
+                navigate.navigate('Notifications', {Data: {}, "from": "REASSIGN_MODEL"});
+                ToastError(t('Error'),P_ERROR_MSG);
             }
-            else
-          {  navigate.goBack();
-                ToastError(t('Error'),P_ERROR_MSG);}
 
         } else {
             ToastError(t('Error'));
@@ -138,7 +160,7 @@ const ReassignModal = (props) => {
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
                     ToastSuccess(t('Success'), t('Approved Successfully'));
-                    navigate.goBack();
+                    navigate.navigate('Notifications', {Data: {}, "from": "REASSIGN_MODEL"});
                 }
                 else
                     ToastError(t('Error'),P_ERROR_MSG);
@@ -186,7 +208,7 @@ const ReassignModal = (props) => {
             if (response.status === 200) {
                 if ("S" === P_SUCCESS_FLAG) {
                     ToastSuccess(t('Success'), t('Rejected Successfully'));
-                    navigate.goBack();
+                    navigate.navigate('Notifications', {Data: {}, "from": "REASSIGN_MODEL"});
                 }
                 else
                     ToastError(t('Error'),P_ERROR_MSG);
@@ -239,7 +261,7 @@ const ReassignModal = (props) => {
                     if(P_ERROR_MSG === null)
                     {
                         ToastSuccess(t('Success'), t('Reassigned Successfully'));
-                        navigate.goBack();
+                        navigate.navigate('Notifications', {Data: {}, "from": "REASSIGN_MODEL"});
                     }
                     else{
                         ToastError(t('Error'),P_ERROR_MSG);

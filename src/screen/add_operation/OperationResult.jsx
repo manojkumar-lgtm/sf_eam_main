@@ -32,12 +32,12 @@ import {useFocusEffect} from '@react-navigation/native';
 import moment from 'moment';
 
 const OperationResult = ({navigation, route}) => {
-  console.log('operation result route', route);
-  console.log('Work Order Data', route.params.workOrderData);
+  // console.log('operation result route', route);
+  // console.log('Work Order Data', route.params.workOrderData);
   const {t, i18n} = useTranslation();
-  const [currentTime, setCurrentTime] = useState('');
+  // const [currentTime, setCurrentTime] = useState('');
   const [docName, setDocName] = useState('');
-  const [singleFile, setSingleFile] = useState([]);
+  // const [singleFile, setSingleFile] = useState([]);
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [userId, setUserId] = useState('');
@@ -46,11 +46,11 @@ const OperationResult = ({navigation, route}) => {
   const [clockInOutStatus, setClockInOutStatus] = useState('');
   const [totalSpentTime, setTotalSpentTime] = useState('');
   const [isCheckOutDone, setCheckOutDone] = useState('');
-  const [labelOperatioDetail, setLabelOperationDetail] = useState('');
+  // const [labelOperatioDetail, setLabelOperationDetail] = useState('');
 
-  const [clockTime, setClockTime] = useState(null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [timeType, setTimeType] = useState(''); // To store whether it's clock-in or clock-out
+  // const [clockTime, setClockTime] = useState(null);
+  // const [modalVisible, setModalVisible] = useState(false);
+  // const [timeType, setTimeType] = useState(''); // To store whether it's clock-in or clock-out
 
   const formatDateTime = date => {
     const dateObject = new Date(date);
@@ -71,7 +71,7 @@ const OperationResult = ({navigation, route}) => {
     const getPersonID = async () => {
       const personIDData = await getPersonId();
       setPersonId(personIDData.personID);
-      console.log('getting PersonId', personId);
+      // console.log('getting PersonId', personId);
     };
     getPersonID();
   }, [personId]);
@@ -105,9 +105,9 @@ const OperationResult = ({navigation, route}) => {
   const handleClockIn = async () => {
     setIsloading(true);
     const detailOperation = route.params.data;
-    console.log('OPERATION DETAILS =======> ', detailOperation);
+    // console.log('OPERATION DETAILS =======> ', detailOperation);
     if (detailOperation) {
-      console.log('OPERATION DETAILS INSIDE IF =======> ', detailOperation);
+      // console.log('OPERATION DETAILS INSIDE IF =======> ', detailOperation);
       // setOperationDetails(detailOperation);
       // }
       const baseURL = await AsyncStorage.getItem('instance_url');
@@ -141,7 +141,7 @@ const OperationResult = ({navigation, route}) => {
         // setIsloading(false);
         const {X_STATUS, X_CLICK_TIME, X_CLOCK_OUT_FLAG} =
           response.data.OutputParameters;
-        console.log('return status and Response', response, X_STATUS);
+        // console.log('return status and Response', response, X_STATUS);
         if (response.status === 200) {
           if (X_STATUS === null) {
             setIsloading(false);
@@ -150,13 +150,13 @@ const OperationResult = ({navigation, route}) => {
             setClockInOutStatus(X_STATUS);
             setTotalSpentTime(X_CLICK_TIME);
             setCheckOutDone(X_CLOCK_OUT_FLAG);
-            console.log(
-              'check clock in Status',
-              clockInOutStatus,
-              totalSpentTime,
-              X_STATUS,
-              X_CLICK_TIME,
-            );
+            // console.log(
+            //   'check clock in Status',
+            //   clockInOutStatus,
+            //   totalSpentTime,
+            //   X_STATUS,
+            //   X_CLICK_TIME,
+            // );
             setTimeout(() => {
               setOperationDetails(detailOperation);
               setIsloading(false);
@@ -172,14 +172,14 @@ const OperationResult = ({navigation, route}) => {
   };
 
   const handleClockInOut = async mode => {
-    console.log('mode', mode);
+    // console.log('mode', mode);
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
     const authHeader =
       'Basic ' +
       btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    console.log('operation details**', operationDetails, personId);
+    // console.log('operation details**', operationDetails, personId);
     const payload = {
       XX_CLOCK_IN_OUT_Input: {
         InputParameters: {
@@ -193,7 +193,7 @@ const OperationResult = ({navigation, route}) => {
         },
       },
     };
-    console.log('payload clock out ***** Neww', orgId, payload);
+    // console.log('payload clock out ***** Neww', orgId, payload);
     try {
       const response = await axios.post(
         `${baseURL}/woOpraction/xx_clock_in_out/`,
@@ -208,7 +208,7 @@ const OperationResult = ({navigation, route}) => {
       setIsloading(false);
       const {X_STATUS, X_ERROR_MESSAGE, P_CLOCK_TIME} =
         response.data.OutputParameters;
-      console.log('response clock out**', response);
+      // console.log('response clock out**', response);
       handleClockIn();
       if (response.status === 200) {
         if (X_STATUS === 'S') {
@@ -228,7 +228,7 @@ const OperationResult = ({navigation, route}) => {
     }
   };
   const handleAddMaterial = data => {
-    console.log('data', data);
+    // console.log('data', data);
     // console.log('sequence number and work order id',operationDetails.OPERATION_NUMBER,operationDetails.WIP_ENTITY_ID)
     const operationSequenceNumber = operationDetails.OPERATION_NUMBER;
     const operationWorkOrderId = operationDetails.WIP_ENTITY_ID;
@@ -242,54 +242,38 @@ const OperationResult = ({navigation, route}) => {
 
   const getFileContent = async data => {
     let attachmentFiles = null;
-    data.map(async (el, id) => {
-      console.log('el-->', el);
-      const filePath = Platform.OS === 'android' ? el.uri : el.uri;
-      let filebase64 = '';
-      //   const originalString = filePath;
-      //  const substringToRemove = 'data:image/png;base64,';
-      // const newString = originalString.split(substringToRemove).join('');
-      filebase64 = await RNFS.readFile(filePath, 'base64');
-      //  console.log(filebase64,"fileinbase64")
-      // console.log('filePath****', filebase64filePath.replace("file://", ""))
-      attachmentFiles = {
-        DatatypeCode: 'FILE',
-        Title: 'Attachment Files',
-        Description: 'FILE UPLOAD from REST',
-        FileName: el.name,
-        UploadedFileContentType: el.type,
-        CategoryName: 'MISC',
-        FileContents: filePath,
-        filebase64: filebase64,
-      };
+    const filePath = Platform.OS === 'android' ? data.uri : data.uri;
+    let filebase64 = '';
+    filebase64 = await RNFS.readFile(filePath, 'base64');
+    attachmentFiles = {
+      DatatypeCode: 'FILE',
+      Title: data.name,
+      Description: 'FILE UPLOAD from EAM Mobile Application',
+      FileName: data.name,
+      UploadedFileContentType: data.type,
+      CategoryName: 'MISC',
+      FileContents: filePath,
+      filebase64: filebase64,
+    };
 
-      setDocName(attachmentFiles);
-      // console.log('attachment files', attachmentFiles)
-    });
+    setDocName(attachmentFiles.FileName);
+    HandleAttachment(attachmentFiles);
   };
 
   const selectDoc = async () => {
     setIsloading(true);
-    const fileArray = singleFile;
     try {
       const res = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
-        allowMultiSelection: true,
+        allowMultiSelection: false,
       });
-      console.log('res : ' + JSON.stringify(res));
-      fileArray.push(res[0]);
-      setSingleFile(fileArray);
-      console.log('upload array', singleFile);
-      getFileContent(singleFile);
-
-      HandleAttachment();
-      setIsloading(false);
+      getFileContent(res[0]);
     } catch (error) {
       setIsloading(false);
-      if (DocumentPicker.isCancel(err)) {
+      if (DocumentPicker.isCancel(error)) {
         alert('Canceled');
       } else {
-        alert('Unknown Error: ' + JSON.stringify(err));
+        alert('Unknown Error: ' + JSON.stringify(error));
         throw err;
       }
     }
@@ -304,13 +288,13 @@ const OperationResult = ({navigation, route}) => {
   };
 
   const handleModalSignature = async () => {
-    console.log('call');
+    // console.log('call');
     setIsloading(true);
     navigation.navigate('Operation Completion', {operationDetails});
     setIsloading(false);
   };
 
-  const HandleAttachment = async () => {
+  const HandleAttachment = async fileDetails => {
     const detailOperation = route.params.data;
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
@@ -318,13 +302,6 @@ const OperationResult = ({navigation, route}) => {
     const authHeader =
       'Basic ' +
       btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const doc = await DocumentPicker.pick({
-      type: [DocumentPicker.types.images],
-    });
-    const uri = doc[0].uri;
-
-    const base64Data = await RNFS.readFile(uri, 'base64');
-    //   console.log('base64Data**',doc[0],base64Data.slice(0, 100))
 
     const payload = {
       XX_UPLOAD_ATTCHMENT_OP_Input: {
@@ -333,21 +310,14 @@ const OperationResult = ({navigation, route}) => {
           P_WIP_ENTITY_ID: operationDetails.WIP_ENTITY_ID,
           P_ORG_ID: orgId,
           P_URL: '',
-          P_FILE_NAME: docName.FileName,
+          P_FILE_NAME: fileDetails.FileName,
           P_USER_ID: userId,
-          P_DATA_TYPE: docName.UploadedFileContentType,
-          P_DESC: '',
-          V_CLOB: docName.filebase64,
+          P_DATA_TYPE: fileDetails.UploadedFileContentType,
+          P_DESC: fileDetails.Description,
+          V_CLOB: fileDetails.filebase64,
         },
       },
     };
-    // const blob = new Blob([base64Data.slice(0, 100)], { type: doc[0].type });
-
-    console.log('blobs****', payload);
-    console.log(
-      'POstURl call',
-      `${baseURL}/woOpraction/xx_upload_attchment_op/`,
-    );
     try {
       const response = await axios.post(
         `${baseURL}/woOpraction/xx_upload_attchment_op/`,
@@ -359,11 +329,24 @@ const OperationResult = ({navigation, route}) => {
           },
         },
       );
-      console.log('attachment response', response.data);
       setIsloading(false);
+      console.log(
+        'attachment response',
+        response.data,
+        response.data.OutputParameters,
+      );
+      const {X_ERRBUFF} = response.data.OutputParameters;
+      if (X_ERRBUFF.includes('Attached successfully')) {
+        ToastSuccess('Success', X_ERRBUFF);
+        setDocName('');
+      } else {
+        ToastError('Error', X_ERRBUFF);
+        setDocName('');
+      }
     } catch (error) {
       setIsloading(false);
-      console.log('error', error);
+      ToastError('Error', error);
+      // console.log('error', error);
     }
   };
 
@@ -383,6 +366,8 @@ const OperationResult = ({navigation, route}) => {
       label: t('Resource Sequence Number'),
       value: operationDetails.RESOURCE_SEQ_NUM,
     },
+    {label: t('Asset Number'), value: operationDetails.ASSET_NUMBER},
+    {label: t('Asset Description'), value: operationDetails.ASSET_DESCRIPTION},
     {label: t('Scheduled Start Date'), value: startDate},
     {label: t('Scheduled Completion Date'), value: completionDate},
     {label: t('Duration Hours'), value: operationDetails.DURATION_HOURS},
@@ -489,17 +474,17 @@ const OperationResult = ({navigation, route}) => {
               </Text>
             </View>
           </TouchableOpacity>
-          {/* <View style={{marginTop: hp(5.5)}}>
-              <Text style={{fontSize: fontScale(14), color: '#008AA9'}}>
-                {docName?.FileName}
-              </Text>
-            </View> */}
+          <View style={{marginTop: hp(5.5)}}>
+            <Text style={{fontSize: fontScale(14), color: '#008AA9'}}>
+              {docName}
+            </Text>
+          </View>
         </View>
       </ScrollView>
 
       <View
         style={{
-          position: 'absolute',
+          // position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
@@ -507,8 +492,8 @@ const OperationResult = ({navigation, route}) => {
           flexWrap: 'wrap',
           backgroundColor: '#FFFFFF',
           justifyContent: 'space-between',
-          paddingVertical: wp(5),
-          paddingHorizontal: wp(3),
+          paddingVertical: wp(1),
+          paddingHorizontal: wp(2),
         }}>
         <TouchableOpacity
           style={{alignItems: 'center'}}
@@ -682,13 +667,13 @@ const styles = StyleSheet.create({
   textTitle: {
     fontSize: fontScale(12),
     color: Colors.Black,
-    width: '50%',
+    width: '40%',
     fontFamily: 'Mulish-Bold',
   },
   textValue: {
     fontSize: fontScale(12),
     color: Colors.Black,
-    width: '40%',
+    width: '50%',
     textAlign: 'left',
     fontFamily: 'Mulish-Bold',
   },

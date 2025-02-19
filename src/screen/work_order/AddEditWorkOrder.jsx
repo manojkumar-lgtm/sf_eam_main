@@ -415,7 +415,15 @@ const AddEditWorkOrder = ({navigation, route}) => {
 
       console.log(response.status, response.data, 'yupoiyu');
       if (response.status === 200) {
-        ToastSuccess('Attachment Uploaded');
+        //ToastSuccess('Attachment Uploaded');
+        const {X_ERRBUFF} = response.data.OutputParameters;
+        if(X_ERRBUFF.includes("Attached successfully")) {
+          ToastSuccess('Success', X_ERRBUFF);
+          setDocName('');
+        } else {
+          ToastError('Error', X_ERRBUFF);
+          setDocName('');
+        }
       } else {
         ToastError('Error', error);
       }
@@ -426,70 +434,44 @@ const AddEditWorkOrder = ({navigation, route}) => {
     }
   };
 
-  // const convertToBlob = async (uri) => {
-  //   // try {
-  //   //   const response = await fetch(uri);
-  //   //   const blob = await response.blob();
-  //   // //  setBlobData(blob);
-  //   // } catch (err) {
-  //   //  // setError('Failed to convert image to Blob');
-  //   //   console.error(err);
-  //   // }
-  // };
-
   const getFileContent = async data => {
     let attachmentFiles = null;
-    data.map(async (el, id) => {
-      console.log('el-->', el);
-      const filePath = Platform.OS === 'android' ? el.uri : el.uri;
-      let filebase64 = '';
-      //   const originalString = filePath;
-      //  const substringToRemove = 'data:image/png;base64,';
-      // const newString = originalString.split(substringToRemove).join('');
-      filebase64 = await RNFS.readFile(filePath, 'base64');
-      //  console.log(filebase64,"fileinbase64")
-      // console.log('filePath****', filebase64filePath.replace("file://", ""))
-      attachmentFiles = {
-        DatatypeCode: 'FILE',
-        Title: 'Attachment Files',
-        Description: 'FILE UPLOAD from REST',
-        FileName: el.name,
-        UploadedFileContentType: el.type,
-        CategoryName: 'MISC',
-        FileContents: filePath,
-        filebase64: filebase64,
-      };
+    const filePath = Platform.OS === 'android' ? data.uri : data.uri;
+    let filebase64 = '';
+    filebase64 = await RNFS.readFile(filePath, 'base64');
+    attachmentFiles = {
+      DatatypeCode: 'FILE',
+      Title: data.name,
+      Description: 'FILE UPLOAD from EAM Mobile Application',
+      FileName: data.name,
+      UploadedFileContentType: data.type,
+      CategoryName: 'MISC',
+      FileContents: filePath,
+      filebase64: filebase64,
+    };
 
-      setDocName(attachmentFiles);
-      // console.log('attachment files', attachmentFiles)
-    });
+    setDocName(attachmentFiles.FileName);
   };
 
   const selectDoc = async () => {
     setIsloading(true);
-    const fileArray = singleFile;
     try {
       const res = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
-        allowMultiSelection: true,
+        allowMultiSelection: false,
       });
-      console.log('res : ' + JSON.stringify(res));
-      fileArray.push(res[0]);
-      setSingleFile(fileArray);
-      console.log('upload array', singleFile);
-      getFileContent(singleFile);
-
-      setIsloading(false);
+      getFileContent(res[0]);
     } catch (error) {
       setIsloading(false);
-      if (DocumentPicker.isCancel(err)) {
+      if (DocumentPicker.isCancel(error)) {
         alert('Canceled');
       } else {
-        alert('Unknown Error: ' + JSON.stringify(err));
+        alert('Unknown Error: ' + JSON.stringify(error));
         throw err;
       }
     }
   };
+
   const formatDate = () => {
     const date = new Date();
     return date.toLocaleString('sv-SE').replace('T', ' ');

@@ -159,6 +159,14 @@ const OperationList = ({ navigation, route }) => {
           <Text style={styles.textTitle}>{t('Department')}:</Text>
           <Text style={styles.textValue}>{item.DEPARTMENT_CODE}</Text>
         </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Asset Number')}:</Text>
+          <Text style={styles.textValue}>{item.ASSET_NUMBER}</Text>
+        </View>
+        <View style={styles.textContainer}>
+          <Text style={styles.textTitle}>{t('Asset Description')}:</Text>
+          <Text style={styles.textValue}>{item.ASSET_DESCRIPTION}</Text>
+        </View>
         {item.OPERATION_COMPLETED === "Y" ?
           <Icon
             name="checkcircleo"

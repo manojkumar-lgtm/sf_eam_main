@@ -17,7 +17,7 @@ import {fontScale, hp, wp} from '../../constants/Styles';
 import Colors from '../../constants/Colors';
 
 const SignatureModal = ({route, onOK, navigation}) => {
-  console.log('route***', route);
+  // console.log('route***', route);
 
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
@@ -25,6 +25,7 @@ const SignatureModal = ({route, onOK, navigation}) => {
   const {t, i18n} = useTranslation();
   const [isSigned, setIsSigned] = useState(false);
   const [operationDetails, setOperationDetails] = useState('');
+  const [eSign, setESign] = useState('');
   useEffect(() => {
     const getOrgID = async () => {
       const orgIDData = await getOrgId();
@@ -56,18 +57,20 @@ const SignatureModal = ({route, onOK, navigation}) => {
   const ref = useRef(null);
 
   const handleSignature = signature => {
-    //  console.log('sign',signature);
+    //  console.log('sign',signature.split(",")[1]);
     //  setIsSigned(true);
     //   onOK(signature);
+    setESign(signature.split(",")[1]);
+    // setESign(signature);
 
-    Alert.alert(
-      'Signature Saved',
-      'Your signature has been captured successfully.',
-    );
+    // Alert.alert(
+    //   'Signature Saved',
+    //   'Your signature has been captured successfully.',
+    // );
   };
 
   const handleClear = () => {
-    console.log('signed', isSigned);
+    // console.log('signed', isSigned);
     Alert.alert(
       'Clear Signature',
       'Are you sure you want to clear the signature?',
@@ -81,6 +84,7 @@ const SignatureModal = ({route, onOK, navigation}) => {
           onPress: () => {
             ref.current.clearSignature();
             setIsSigned(false);
+            setESign('');
           },
         },
       ],
@@ -94,7 +98,7 @@ const SignatureModal = ({route, onOK, navigation}) => {
     ref.current.readSignature();
   };
   const handleData = data => {
-    console.log('data', data);
+    // console.log('data', data);
   };
   const formatDate = dateString => {
     const dateObject = new Date(dateString);
@@ -105,60 +109,107 @@ const SignatureModal = ({route, onOK, navigation}) => {
   };
   const handleComplete = async () => {
     //  handleSignature();
-    setIsloading(true);
-    const baseURL = await AsyncStorage.getItem('instance_url');
-    const authCredentials = await getApiAuthCredentials();
-    const authHeader =
-      'Basic ' +
-      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const payload = {
-      XX_COMPLET_OPRACTION_Input: {
-        InputParameters: {
-          P_USER_ID: userId,
-          P_WIP_ENTITY_ID: operationDetails.WIP_ENTITY_ID,
-          P_ORGANIZATION_ID: orgId,
-          P_SEQ_NUM: operationDetails.RESOURCE_SEQ_NUM,
-          P_DEPARTMENT_ID: operationDetails.DEPARTMENT_ID,
-          P_ACTUAL_START_DATE: formatDate(
-            operationDetails.SCHEDULED_START_DATE,
-          ),
-          P_ACTUAL_END_DATE: formatDate(
-            operationDetails.SCHEDULED_COMPLETION_DATE,
-          ),
-          P_ACTUAL_DURATION: operationDetails.DURATION_HOURS,
-        },
-      },
-    };
-    console.log('completion paylaod', payload);
-    try {
-      const response = await axios.post(
-        `${baseURL}/woOpraction/xx_complet_opraction/`,
-        payload,
-        {
-          headers: {
-            Authorization: authHeader,
-            'Content-Type': 'application/json',
+    if(eSign.length > 3) {
+      setIsloading(true);
+      const baseURL = await AsyncStorage.getItem('instance_url');
+      const authCredentials = await getApiAuthCredentials();
+      const authHeader =
+        'Basic ' +
+        btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+      const payload = {
+        XX_COMPLET_OPRACTION_Input: {
+          InputParameters: {
+            P_USER_ID: userId,
+            P_WIP_ENTITY_ID: operationDetails.WIP_ENTITY_ID,
+            P_ORGANIZATION_ID: orgId,
+            P_SEQ_NUM: operationDetails.RESOURCE_SEQ_NUM,
+            P_DEPARTMENT_ID: operationDetails.DEPARTMENT_ID,
+            P_ACTUAL_START_DATE: formatDate(
+              operationDetails.SCHEDULED_START_DATE,
+            ),
+            P_ACTUAL_END_DATE: formatDate(
+              operationDetails.SCHEDULED_COMPLETION_DATE,
+            ),
+            P_ACTUAL_DURATION: operationDetails.DURATION_HOURS,
           },
         },
-      );
-      console.log('response Completion ', response.data);
-      setIsloading(false);
-      const {X_RETURN_STATUS} = response.data.OutputParameters;
-      const {X_ERR_MESG} = response.data.OutputParameters;
-      if (response.status === 200 && 'S' === X_RETURN_STATUS) {
-        ToastSuccess(t('Success'), X_ERR_MESG);
-        navigation.goBack();
-      } else {
-        ToastError(t('Error'));
+      };
+
+      
+      // console.log('completion paylaod1 ===================>', payload, payload1);
+      try {
+        const response = await axios.post(
+          `${baseURL}/woOpraction/xx_complet_opraction/`,
+          payload,
+          {
+            headers: {
+              Authorization: authHeader,
+              'Content-Type': 'application/json',
+            },
+          },
+        );
+        console.log('response Completion ', response.data);
+        // setIsloading(false);
+        const {X_RETURN_STATUS} = response.data.OutputParameters;
+        const {X_ERR_MESG} = response.data.OutputParameters;
+        if (response.status === 200 && 'S' === X_RETURN_STATUS) {
+
+          const eSignPayload = {
+            XX_UPLOAD_ATTCHMENT_OP_Input: {
+              InputParameters: {
+                P_OP_SEQ_NUM: operationDetails.OPERATION_NUMBER,
+                P_WIP_ENTITY_ID: operationDetails.WIP_ENTITY_ID,
+                P_ORG_ID: orgId,
+                P_URL: '',
+                P_FILE_NAME: `${operationDetails.OPERATION_NUMBER}_eSign.png`,
+                P_USER_ID: userId,
+                P_DATA_TYPE: "image/png",
+                P_DESC: '',
+                V_CLOB: eSign,
+              },
+            },
+          };
+
+          try {
+            const response = await axios.post(
+              `${baseURL}/woOpraction/xx_upload_attchment_op/`,
+              eSignPayload,
+              {
+                headers: {
+                  Authorization: authHeader,
+                  'Content-Type': 'application/json',
+                },
+              },
+            );
+            console.log('attachment response', response.data);
+            setIsloading(false);
+
+            // ToastSuccess(t('Success'), X_ERR_MESG);
+            const {X_ERRBUFF} = response.data.OutputParameters;
+            if(X_ERRBUFF.includes("Attached successfully")) {
+              ToastSuccess('Success', X_ERRBUFF);
+              navigation.goBack();
+            } else {
+              ToastError('Error', X_ERRBUFF);
+            }
+          } catch (error) {
+            setIsloading(false);
+            console.log('error', error);
+          }
+        } else {
+          ToastError(t('Error'));
+        }
+        // console.log(
+        //   'response Completion',
+        //   response,
+        //   `${baseURL}/woOpraction/xx_complet_opraction/`,
+        // );
+      } catch (error) {
+        setIsloading(false);
+        ToastError(t('Error'), error.toString());
       }
-      console.log(
-        'response Completion',
-        response,
-        `${baseURL}/woOpraction/xx_complet_opraction/`,
-      );
-    } catch (error) {
-      setIsloading(false);
-      ToastError(t('Error'), error.toString());
+    } else {
+      ToastError(t('Error'), 'Signature is required to proceed.');
     }
   };
 

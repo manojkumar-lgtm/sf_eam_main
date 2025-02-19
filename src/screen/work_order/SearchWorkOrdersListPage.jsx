@@ -4,21 +4,26 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import Colors from '../../constants/Colors';
-import { useTranslation } from 'react-i18next';
+import {useTranslation} from 'react-i18next';
 import Icon from 'react-native-vector-icons/Foundation';
-import { fontScale, hp, wp } from '../../constants/Styles';
+import {fontScale, hp, wp} from '../../constants/Styles';
 import CommonButton from '../../components/CommonButton';
-import {getApiAuthCredentials,getOrgId,getPersonId} from '../../StoreData/Storage';
+import {
+  getApiAuthCredentials,
+  getOrgId,
+  getPersonId,
+} from '../../StoreData/Storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { ToastError } from '../../utils/Utils';
+import {ToastError} from '../../utils/Utils';
 
-const parseResponse = (response,key) => {
-  const rows = response.data.OutputParameters[key].Row ;
+const parseResponse = (response, key) => {
+  const rows = response.data.OutputParameters[key].Row;
   return rows.map(row => {
     const parsedRow = {};
     row.Column.forEach(column => {
@@ -28,174 +33,200 @@ const parseResponse = (response,key) => {
   });
 };
 
-const SearchWorkOrdersListPage = ({ navigation, route }) => {
-  const [processedStartDate, setProcessedStartDate] = useState("");
-  const [processedCompletionDate,setProcessedCompletionDate] = useState("")
+const SearchWorkOrdersListPage = ({navigation, route}) => {
+  const [processedStartDate, setProcessedStartDate] = useState('');
+  const [processedCompletionDate, setProcessedCompletionDate] = useState('');
   const [workOrders, setWorkOrders] = useState('');
   // const [fromWorkOrder, setFromWorkOrder] = useState(route.params.from === "WORK_ORDER");
-  const fromWorkOrder  = (route.params.from === "WORK_ORDER");
+  const fromWorkOrder = route.params.from === 'WORK_ORDER';
   const {OutPutKey} = route.params;
   const fromMenu = route.params.from;
- // const parsedData = parseResponse({ data: route.params.data }, OutPutKey); 
-  const [parsedData, setParsedData] = useState(parseResponse({ data: route.params.data }, OutPutKey));
-  const [loading,  setIsloading] = useState(false);
+  // const parsedData = parseResponse({ data: route.params.data }, OutPutKey);
+  const [parsedData, setParsedData] = useState(
+    parseResponse({data: route.params.data}, OutPutKey),
+  );
+  const [loading, setIsloading] = useState(false);
 
-  useEffect(()=>{
-    setParsedData(parseResponse({ data: route.params.data }, OutPutKey))
-  },[route.params.data])
+  useEffect(() => {
+    setParsedData(parseResponse({data: route.params.data}, OutPutKey));
+  }, [route.params.data]);
 
-  const { t, i18n } = useTranslation();
- // console.log('parsed Data Work Orders',parsedData[0]) 
-  const goToWorkOrderDetails = async (data) => {
-    if(fromMenu === "WORK_ORDER") {
-      console.log("DATA =====> ",data);
-      navigation.navigate('Work Order Details', { data,"from":fromMenu });
+  const {t, i18n} = useTranslation();
+  // console.log('parsed Data Work Orders',parsedData[0])
+  const goToWorkOrderDetails = async data => {
+    if (fromMenu === 'WORK_ORDER') {
+      console.log('DATA =====> ', data);
+      navigation.navigate('Work Order Details', {data, from: fromMenu});
     }
 
-    if(fromMenu === "ADD_OPERATION") {
-      navigation.navigate('Operation Details', { data });
+    if (fromMenu === 'ADD_OPERATION') {
+      navigation.navigate('Operation Details', {data});
     }
 
-    if(fromMenu === "WORK_ORDER_COMPLETION") {
-      navigation.navigate('Work Order Completion', { data });
+    if (fromMenu === 'WORK_ORDER_COMPLETION') {
+      navigation.navigate('Work Order Completion', {data});
     }
 
-    if(fromMenu === "ADD_MATERIAL") {
-      navigation.navigate('Work Order Add Material', { data,"from":fromMenu });
+    if (fromMenu === 'ADD_MATERIAL') {
+      navigation.navigate('Work Order Add Material', {data, from: fromMenu});
     }
-
   };
   const loadWorkOrderRequestSearchScreen = () => {
-    navigation.navigate('Search Request',{ parsedData });
+    navigation.navigate('Search Request', {parsedData});
   };
-  
+
   const loadWorkOrderSearchScreen = () => {
-    navigation.navigate('Search Work Order',fromMenu);
+    navigation.navigate('Search Work Order', fromMenu);
   };
 
   const GoToCreateWorkOrderPage = () => {
-    console.log('data',parsedData)
-   navigation.navigate('Create Work Order',{parsedData});
+    console.log('data', parsedData);
+    navigation.navigate('Create Work Order', {parsedData});
   };
-  
-  
-  const formatDate = (dateString) => {
+
+  const formatDate = dateString => {
     // console.log('datestring',dateString)
     const dateObject = new Date(dateString);
-    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString('en-US', { hour12: false })}`;
+    return `${dateObject.toLocaleDateString()} ${dateObject.toLocaleTimeString(
+      'en-US',
+      {hour12: false},
+    )}`;
   };
-  
-  const handleFetchWorkOrders = async (plannedType) => {  
+
+  const handleFetchWorkOrders = async plannedType => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
-    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
     const orgIDData = await getOrgId();
     const orgIDString = JSON.parse(orgIDData.orgID);
     const orgID = orgIDString.map(org => org.ORG_ID);
     const personIDData = await getPersonId();
-    const isDraftStatus = (fromMenu === "WORK_ORDER_COMPLETION") ? 'P_WO_OPR=N': 'P_WO_OPR=Y';
+    const isDraftStatus =
+      fromMenu === 'WORK_ORDER_COMPLETION' ? 'P_WO_OPR=N' : 'P_WO_OPR=Y';
     try {
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}&${isDraftStatus}
+      const response = await axios.get(
+        `${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}&${isDraftStatus}
 `,
         {
           headers: {
-            'Authorization': authHeader,
-            'Content-Type': 'application/json'
-          }
-        }
-      )
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
       setIsloading(false);
       const Data = response.data;
-      const { GET_WORK_ORDER } = response.data.OutputParameters;
-      console.log('url',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}`)
+      const {GET_WORK_ORDER} = response.data.OutputParameters;
+      console.log(
+        'url',
+        `${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgID[0]}&P_PERSON_ID=${personIDData.personID}&P_PLANNED=${plannedType}`,
+      );
 
       if (response.status === 200) {
         if (GET_WORK_ORDER === null) {
-          ToastError(t('Error'),t("No data found"));
+          ToastError(t('Error'), t('No data found'));
           setParsedData([]);
-        }
-        else {
-          const newParsedData = parseResponse({ data: Data }, OutPutKey); 
-          console.log('newParsedData',newParsedData[0])
+        } else {
+          const newParsedData = parseResponse({data: Data}, OutPutKey);
+          console.log('newParsedData', newParsedData[0]);
           setParsedData(newParsedData);
         }
-      }
-      else {
+      } else {
         ToastError(t('Error'));
       }
-
-    }
-    catch (error) {
+    } catch (error) {
       setIsloading(false);
-      ToastError(t('Error'),error.toString());
+      ToastError(t('Error'), error.toString());
     }
   };
-  
+
+  const onRefresh = () => {
+    setIsloading(true);
+    handleFetchWorkOrders('');
+  };
+
   return (
-    <View style={{ flex: 1,  backgroundColor:Colors.white, }}>
+    <View style={{flex: 1, backgroundColor: Colors.white}}>
       <CustomProgressBar visible={loading} />
       <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-around',
-          }}>
-          <CommonButton
-            label={t('Preventive')}
-            btnField="isNotCancelBtn"
-            onPress={()=>handleFetchWorkOrders('Preventive')}
-          />
-          <CommonButton
-            label={t('Corrective')}
-            btnField="isNotCancelBtn"
-            onPress={()=>handleFetchWorkOrders('')}
-          />
-        </View>
-      <ScrollView style={{flex:1,backgroundColor:Colors.white,marginBottom:hp(2)}} 
-       showsVerticalScrollIndicator={false}
-       contentContainerStyle= {{paddingBottom:hp(7)}}>
-        
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-around',
+        }}>
+        <CommonButton
+          label={t('Preventive')}
+          btnField="isNotCancelBtn"
+          onPress={() => handleFetchWorkOrders('Preventive')}
+        />
+        <CommonButton
+          label={t('Corrective')}
+          btnField="isNotCancelBtn"
+          onPress={() => handleFetchWorkOrders('')}
+        />
+      </View>
+      <ScrollView
+        style={{flex: 1, backgroundColor: Colors.white, marginBottom: hp(2)}}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: hp(7)}}
+        refreshControl={
+          <RefreshControl refreshing={loading} onRefresh={onRefresh} />
+        }>
         <View style={styles.container}>
           {parsedData.map((item, index) => (
-            <TouchableOpacity key={index}
+            <TouchableOpacity
+              key={index}
               onPress={() => goToWorkOrderDetails(item)}
               style={styles.cardContainer}>
               <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Work Order')}:</Text>
                 <Text style={styles.textValue}>{item.WIP_ENTITY_NAME}</Text>
               </View>
-              {/* <View style={[styles.textContainer, { marginTop: 15 }]}> */}
               <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Description')}:</Text>
-                <Text style={styles.textValue}>  {item.DESCRIPTION} </Text>
+                <Text style={styles.textValue}> {item.DESCRIPTION} </Text>
               </View>
               <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Department')}:</Text>
                 <Text style={styles.textValue}>
-                  {item.OWNING_DEPARTMENT?item.OWNING_DEPARTMENT:item.OWNING_DEPARTMENT_CODE}
+                  {item.OWNING_DEPARTMENT
+                    ? item.OWNING_DEPARTMENT
+                    : item.OWNING_DEPARTMENT_CODE}
                 </Text>
-              </View> 
+              </View>
               <View style={styles.textContainer}>
                 <Text style={styles.textTitle}>{t('Status')}:</Text>
                 <Text style={styles.textValue}>{item.STATUS}</Text>
-              </View>               
+              </View>
               <View style={styles.textContainer}>
-                <Text style={styles.textTitle}>{t('Schedule Start Date')}:</Text>
-                <Text style={styles.textValue}>{formatDate(item.START_DATE?item.START_DATE:item.SCHEDULED_START_DATE)} </Text>
+                <Text style={styles.textTitle}>
+                  {t('Schedule Start Date')}:
+                </Text>
+                <Text style={styles.textValue}>
+                  {formatDate(
+                    item.START_DATE
+                      ? item.START_DATE
+                      : item.SCHEDULED_START_DATE,
+                  )}{' '}
+                </Text>
               </View>
-             
+
               <View style={styles.textContainer}>
-                <Text style={styles.textTitle}>{t('Schedule Completion Date')}:</Text>
-                <Text style={styles.textValue}>{formatDate(item.COMPLETION_DATE?item.COMPLETION_DATE:item.SCHEDULED_COMPLETION_DATE )} </Text>
+                <Text style={styles.textTitle}>
+                  {t('Schedule Completion Date')}:
+                </Text>
+                <Text style={styles.textValue}>
+                  {formatDate(
+                    item.COMPLETION_DATE
+                      ? item.COMPLETION_DATE
+                      : item.SCHEDULED_COMPLETION_DATE,
+                  )}{' '}
+                </Text>
               </View>
-              
-              {/* <View style={[styles.textContainer, { marginTop: 15 }]}>
-                <Text style={styles.textTitle}>{t('Created By User')}:</Text>
-                <Text style={styles.textValue}>  {""}</Text>
-              </View>
-              */}
-             
-              {item.PRIORITY === "High Priority" ?
+
+              {item.PRIORITY === 'High Priority' ? (
                 <Icon
                   name="alert"
                   size={wp(7)}
@@ -206,73 +237,39 @@ const SearchWorkOrdersListPage = ({ navigation, route }) => {
                     top: wp(3),
                   }}
                 />
-                :null}
+              ) : null}
             </TouchableOpacity>
           ))}
         </View>
-      
       </ScrollView>
- 
+
       {fromWorkOrder && (
         <View style={styles.bottomView}>
-          {/* {parsedData.map((item, index) => (
-            <View> */}
           <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={()=>loadWorkOrderRequestSearchScreen()}
-          >
-            <Icon
-              name="page-search"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Search Request")}
-            </Text>
+            style={{alignItems: 'center'}}
+            onPress={() => loadWorkOrderRequestSearchScreen()}>
+            <Icon name="page-search" size={30} color="#008AA9" />
+            <Text style={styles.bottomText}>{t('Search Request')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={()=>GoToCreateWorkOrderPage()}
-          >
-            <Icon
-              name="page-add"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Create Work Order")}
-            </Text>
+            style={{alignItems: 'center'}}
+            onPress={() => GoToCreateWorkOrderPage()}>
+            <Icon name="page-add" size={30} color="#008AA9" />
+            <Text style={styles.bottomText}>{t('Create Work Order')}</Text>
           </TouchableOpacity>
-          {/* </View>
-          ))} */}
         </View>
       )}
-
-
 
       {!fromWorkOrder && (
         <View style={styles.bottomView}>
-          {/* {parsedData.map((item, index) => (
-            <View> */}
           <TouchableOpacity
-            style={{ alignItems: 'center' }}
-            onPress={loadWorkOrderSearchScreen}
-          >
-            <Icon
-              name="page-search"
-              size={30}
-              color="#008AA9"
-            />
-            <Text style={styles.bottomText}>
-              {t("Search Work Order")}
-            </Text>
+            style={{alignItems: 'center'}}
+            onPress={loadWorkOrderSearchScreen}>
+            <Icon name="page-search" size={30} color="#008AA9" />
+            <Text style={styles.bottomText}>{t('Search Work Order')}</Text>
           </TouchableOpacity>
-
-          {/* </View>
-          ))} */}
         </View>
       )}
-
     </View>
   );
 };
@@ -290,7 +287,6 @@ const styles = StyleSheet.create({
     borderColor: Colors.BlueLagoon,
     borderWidth: 1,
     padding: 15,
-
   },
   textContainer: {
     flexDirection: 'row',
@@ -328,8 +324,8 @@ const styles = StyleSheet.create({
   bottomText: {
     color: 'black',
     fontSize: fontScale(14),
-    fontFamily: 'Mulish-Medium'
-  }
+    fontFamily: 'Mulish-Medium',
+  },
 });
 
 export default SearchWorkOrdersListPage;

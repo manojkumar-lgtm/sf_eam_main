@@ -19,7 +19,7 @@ console.log(route.name);
   const { t, i18n } = useTranslation();
   const [count ,setCount]  = useState('');
   useEffect(()=>{
-    console.log(routename)
+    // console.log("ROUTNAME ====>", routename)
     const notifications = async ()=>{
       
       const  notificationCount = await getNotification(false);
@@ -52,7 +52,7 @@ console.log(route.name);
       if(LIST_OF_WO_RELEASE_NOTIF !== null)
       {
         setCount(LIST_OF_WO_RELEASE_NOTIF.Row.length)
-        navigation.navigate('Notifications',{Data});
+        navigation.navigate('Notifications', {Data, "from": "NOTIFICATION_ICON"});
       }
       else{
         ToastError(t('Error'),t('No Notifications Found'));
