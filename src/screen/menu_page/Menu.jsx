@@ -1,24 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Card } from 'react-native-paper';
-import { SvgXml } from 'react-native-svg';
-import { WorkOrderIcon } from '../../assets/images/SvgImages/WorkOrderIcon';
-import { WorkRequest } from '../../assets/images/SvgImages/WorkReqIcon';
-import { AddOperationIcon } from '../../assets/images/SvgImages/AddOperationIcon';
-import { AddMaterialIcon } from '../../assets/images/SvgImages/AddMaterialIcon';
-import { WorkOrderCompletionIcon } from '../../assets/images/SvgImages/WorkOrderCompletionIcon';
-import { ViewAssetsIcon } from '../../assets/images/SvgImages/ViewAssets';
+import React, {useState, useEffect} from 'react';
+import {useTranslation} from 'react-i18next';
+import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Card} from 'react-native-paper';
+import {SvgXml} from 'react-native-svg';
+import {WorkOrderIcon} from '../../assets/images/SvgImages/WorkOrderIcon';
+import {WorkRequest} from '../../assets/images/SvgImages/WorkReqIcon';
+import {AddOperationIcon} from '../../assets/images/SvgImages/AddOperationIcon';
+import {AddMaterialIcon} from '../../assets/images/SvgImages/AddMaterialIcon';
+import {WorkOrderCompletionIcon} from '../../assets/images/SvgImages/WorkOrderCompletionIcon';
+import {ViewAssetsIcon} from '../../assets/images/SvgImages/ViewAssets';
 import Colors from '../../constants/Colors';
-import { fontScale, hp, wp } from '../../constants/Styles';
+import {fontScale, hp, wp} from '../../constants/Styles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { getUserCredentials, getOrgId, getPersonId, getApiAuthCredentials, getResponsibilityData } from '../../StoreData/Storage';
+import {
+  getUserCredentials,
+  getOrgId,
+  getPersonId,
+  getApiAuthCredentials,
+  getResponsibilityData,
+} from '../../StoreData/Storage';
 import CustomProgressBar from '../../components/CustomProgressBar';
-import { ToastError } from '../../utils/Utils';
+import {ToastError} from '../../utils/Utils';
 
-const Menu = ({ navigation }) => {
-  const { t, i18n } = useTranslation();
+const Menu = ({navigation}) => {
+  const {t, i18n} = useTranslation();
   const [loading, setIsloading] = useState(false);
   const [orgId, setOrgId] = useState('');
   const [personId, setPersonId] = useState('');
@@ -31,27 +37,29 @@ const Menu = ({ navigation }) => {
         const orgIDString = JSON.parse(orgIDData.orgID);
         const orgID = orgIDString.map(org => org.ORG_ID);
         setOrgId(orgID);
+      } else {
+        setOrgId('');
       }
-      else { setOrgId(''); }
     };
     const getPersonID = async () => {
       const personIDData = await getPersonId();
       if (personIDData) {
         setPersonId(personIDData.personID);
+      } else {
+        setPersonId('');
       }
-      else { setPersonId(''); }
     };
     getOrgID();
     getPersonID();
     getRespBasedMenu();
   }, []);
 
-  const parseResponse = (response) => {
+  const parseResponse = response => {
     const rows = response.data.OutputParameters.GET_SCREEN_NAME.Row;
     return rows.map(row => {
       const parsedRow = {};
       row.Column.forEach(column => {
-        if(column['@name'] === "PROMPT") {
+        if (column['@name'] === 'PROMPT') {
           parsedRow[column['@name']] = column['$'];
         }
       });
@@ -67,60 +75,73 @@ const Menu = ({ navigation }) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
-    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
 
     try {
-      const response = await axios.get(`${baseURL}/userDetails/get_screen_name/?P_RESPONSIBILITY_ID=${data.RESPONSIBILITY_ID}`,
+      const response = await axios.get(
+        `${baseURL}/userDetails/get_screen_name/?P_RESPONSIBILITY_ID=${data.RESPONSIBILITY_ID}`,
         {
           headers: {
-            'Authorization': authHeader,
-            'Content-Type': 'application/json'
-          }
-        }
-      )
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
       setIsloading(false);
-      const parsedResponse = parseResponse(response)
+      const parsedResponse = parseResponse(response);
       setMenuResponse(JSON.stringify(parsedResponse));
-      
-    }
-    catch (error) {
+    } catch (error) {
       setIsloading(false);
-      ToastError(t('Error'),error.toString());
+      ToastError(t('Error'), error.toString());
     }
-  }
+  };
 
   const getWorkOrders = async (navigateTo, navigatedFrom) => {
     setIsloading(true);
     const baseURL = await AsyncStorage.getItem('instance_url');
     const authCredentials = await getApiAuthCredentials();
-    const authHeader = 'Basic ' + btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
-    const isDraftStatus = (navigatedFrom === "WORK_ORDER_COMPLETION") ? 'P_WO_OPR=N': 'P_WO_OPR=Y';
-    console.log('GET WORK ORDERS ===> ',`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&${isDraftStatus}`);
+    const authHeader =
+      'Basic ' +
+      btoa(authCredentials.authUsername + ':' + authCredentials.authPassword);
+    const isDraftStatus =
+      navigatedFrom === 'WORK_ORDER_COMPLETION' ? 'P_WO_OPR=N' : 'P_WO_OPR=Y';
+    console.log(
+      'GET WORK ORDERS ===> ',
+      `${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&P_PLANNED=A&${isDraftStatus}`,
+    );
     try {
-      const response = await axios.get(`${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&${isDraftStatus}`,
+      const response = await axios.get(
+        `${baseURL}/workOrder/get_work_order/?P_ORGANIZATION_ID=${orgId}&P_PERSON_ID=${personId}&P_PLANNED=A&${isDraftStatus}`,
         {
           headers: {
-            'Authorization': authHeader,
-            'Content-Type': 'application/json'
-          }
-        }
-      )
+            Authorization: authHeader,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
       setIsloading(false);
-      console.log("RESPONSE ====> ", response.data.OutputParameters.GET_WORK_ORDER);
-      if(response.data.OutputParameters.GET_WORK_ORDER) {
-        navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
+      console.log(
+        'RESPONSE ====> ',
+        response.data.OutputParameters.GET_WORK_ORDER,
+      );
+      if (response.data.OutputParameters.GET_WORK_ORDER) {
+        navigation.navigate(navigateTo, {
+          data: response.data,
+          from: navigatedFrom,
+          OutPutKey: 'GET_WORK_ORDER',
+        });
       } else {
         ToastError(t('Error'), t('No Data Found'));
       }
       // setIsloading(false);
       // navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom, "OutPutKey": "GET_WORK_ORDER" });
-    }
-    catch (error) {
+    } catch (error) {
       setIsloading(false);
-      ToastError(t('Error'),error.toString());
+      ToastError(t('Error'), error.toString());
     }
   };
-
 
   // const getAddOperations = async (navigateTo, navigatedFrom) => {
   //   setIsloading(true);
@@ -135,7 +156,7 @@ const Menu = ({ navigation }) => {
   //           'Content-Type': 'application/json'
   //         }
   //       }
-  //     )    
+  //     )
   //     setIsloading(false);
   //     navigation.navigate(navigateTo, { "data": response.data, "from": navigatedFrom });
 
@@ -151,23 +172,22 @@ const Menu = ({ navigation }) => {
   };
 
   const WorkOrder = () => {
-    getWorkOrders("Work Orders", "WORK_ORDER");
+    getWorkOrders('Work Orders', 'WORK_ORDER');
   };
 
   const AddOperation = () => {
-    getWorkOrders("Work Orders", "ADD_OPERATION");
+    getWorkOrders('Work Orders', 'ADD_OPERATION');
     // getAddOperations("Operation Details", "FROM_ADD_OPERATION");
-
   };
 
   const AddMaterial = () => {
     // navigation.navigate('Work Order Add Material');
-    getWorkOrders("Work Orders", "ADD_MATERIAL");
+    getWorkOrders('Work Orders', 'ADD_MATERIAL');
   };
 
   const WorkOrderCompletion = () => {
     // navigation.navigate('Work Order Completion');
-    getWorkOrders("Work Orders", "WORK_ORDER_COMPLETION");
+    getWorkOrders('Work Orders', 'WORK_ORDER_COMPLETION');
   };
 
   const ViewAssets = () => {
@@ -211,208 +231,208 @@ const Menu = ({ navigation }) => {
     <View style={styles.container}>
       <CustomProgressBar visible={loading} />
       <View style={styles.menuContainer}>
-      {/* Menu For Work Request */}
-      { (menuResponse.includes("Work Requests")) &&
-        <TouchableOpacity
-        // onPress={WorkReq}
-        // 
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={WorkRequest}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("Work Request")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity> 
-      }
+        {/* Menu For Work Request */}
+        {menuResponse.includes('Work Requests') && (
+          <TouchableOpacity
+            onPress={WorkReq}
+            //
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={WorkRequest}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('Work Request')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
 
-      {/* Menu For Work Order */}
-      { (menuResponse.includes("Work Orders")) &&
-        <TouchableOpacity
-        onPress={WorkOrder}
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={WorkOrderIcon}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("Work Orders")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity>
-      }
+        {/* Menu For Work Order */}
+        {menuResponse.includes('Work Orders') && (
+          <TouchableOpacity
+            onPress={WorkOrder}
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={WorkOrderIcon}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('Work Orders')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
 
-      {/* Menu For Operation */}
-      { (menuResponse.includes("Work Orders")) &&
-        <TouchableOpacity
-        onPress={AddOperation}
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={AddOperationIcon}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("Operations")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity>
-      }
+        {/* Menu For Operation */}
+        {menuResponse.includes('Work Orders') && (
+          <TouchableOpacity
+            onPress={AddOperation}
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={AddOperationIcon}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('Operations')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
 
-      {/* Menu For Material */}
-      { (menuResponse.includes("Stores")) &&
-        <TouchableOpacity
-        onPress={AddMaterial}
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={AddMaterialIcon}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("Add Material")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity>
-      }
+        {/* Menu For Material */}
+        {menuResponse.includes('Stores') && (
+          <TouchableOpacity
+            onPress={AddMaterial}
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={AddMaterialIcon}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('Add Material')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
 
-      { (menuResponse.includes("Work Orders")) &&
-        <TouchableOpacity
-        onPress={WorkOrderCompletion}
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={WorkOrderCompletionIcon}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("Work Order Completion")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity>
-      }
+        {menuResponse.includes('Work Orders') && (
+          <TouchableOpacity
+            onPress={WorkOrderCompletion}
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={WorkOrderCompletionIcon}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('Work Order Completion')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
 
-      { (menuResponse.includes("Assets")) &&
-        <TouchableOpacity
-        onPress={ViewAssets}
-        style={[styles.CardDesignStyle, styles.shadow]}>
-          <View
-            style={{
-              alignContent: 'center',
-              marginTop: 20,
-              flexDirection: 'column',
-            }}>
-            <SvgXml
-              xml={ViewAssetsIcon}
-              width={hp(6)}
-              height={hp(6)}
-              style={{ alignSelf: 'center' }}
-            />
-            <Card.Content>
-              <Text
-                variant="bodyMedium"
-                style={{
-                  marginTop: hp(2),
-                  textAlign: 'center',
-                  fontSize: fontScale(14),
-                  color: '#000000',
-                  fontFamily: 'Mulish-Medium'
-                }}>
-                {t("View Assets")}
-              </Text>
-            </Card.Content>
-          </View>
-        </TouchableOpacity>
-      }
+        {menuResponse.includes('Assets') && (
+          <TouchableOpacity
+            onPress={ViewAssets}
+            style={[styles.CardDesignStyle, styles.shadow]}>
+            <View
+              style={{
+                alignContent: 'center',
+                marginTop: 20,
+                flexDirection: 'column',
+              }}>
+              <SvgXml
+                xml={ViewAssetsIcon}
+                width={hp(6)}
+                height={hp(6)}
+                style={{alignSelf: 'center'}}
+              />
+              <Card.Content>
+                <Text
+                  variant="bodyMedium"
+                  style={{
+                    marginTop: hp(2),
+                    textAlign: 'center',
+                    fontSize: fontScale(14),
+                    color: '#000000',
+                    fontFamily: 'Mulish-Medium',
+                  }}>
+                  {t('View Assets')}
+                </Text>
+              </Card.Content>
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* <FlatList
@@ -448,7 +468,7 @@ const styles = StyleSheet.create({
   },
 
   CardLayoutStyle: {
-    width: '45%',  // Width to fit two items per row with padding
+    width: '45%', // Width to fit two items per row with padding
     height: hp(20),
     borderRadius: 10,
     marginVertical: hp(1),
@@ -471,8 +491,8 @@ const styles = StyleSheet.create({
     elevation: 5,
     shadowOffset: {
       width: 0,
-      height: 5
-    }
+      height: 5,
+    },
   },
   ArabicCardLayoutStyle: {
     flexDirection: 'row-reverse',

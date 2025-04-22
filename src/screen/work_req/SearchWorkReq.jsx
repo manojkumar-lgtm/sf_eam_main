@@ -82,7 +82,7 @@ const SearchWorkReq = ({ navigation }) => {
   };
   const handleStatus = option => {
     setIsDropdownOpen(false);
-    setStatus(option.MEANING);
+    setStatus(option.STATUS);
   };
   const handleReqNum = value => {
     console.log('value',value)
@@ -116,7 +116,7 @@ const SearchWorkReq = ({ navigation }) => {
         onSelect={handleStatus}
         endPoint={'/workReq/list_of_status/'}
         responseKey={'LIST_OF_STATUS'}
-        OrgId={'?P_MEANING='}
+        // OrgId={'?P_MEANING='}
         onDropdownToggle={(isOpen) => setIsDropdownOpen(isOpen)}
       />
       <SelectBox

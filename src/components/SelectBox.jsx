@@ -324,6 +324,16 @@ useEffect(()=>{
                     <Text style={styles.item}>{item.CONCATENATED_SEGMENTS}</Text>
                   </TouchableOpacity>
                 );
+                case "LIST_OF_STATUS":
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    onSelect(item);
+                    setClicked(false);
+                  }}>
+                  <Text style={styles.item}>{item.STATUS}</Text>
+                </TouchableOpacity>
+              );
               //GET_ASSET_STATUS
            
       default:
