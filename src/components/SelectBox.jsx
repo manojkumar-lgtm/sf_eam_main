@@ -110,7 +110,7 @@ useEffect(()=>{
               onSelect(item);
               setClicked(false);
             }}>
-            <Text style={styles.item}>{item.INSTANCE_NUMBER}</Text>
+            <Text style={styles.item}>{item.INSTANCE_NUMBER} ({item.DESCRIPTIVE_TEXT})</Text>
           </TouchableOpacity>
         );
       case "ASSIGNED_DEP":
@@ -334,6 +334,36 @@ useEffect(()=>{
                   <Text style={styles.item}>{item.STATUS}</Text>
                 </TouchableOpacity>
               );
+              case "LIST_OF_EMP":
+            return (
+              <TouchableOpacity
+                onPress={() => {
+                  onSelect(item);
+                  setClicked(false);
+                }}>
+                <Text style={styles.item}>{item.FULL_NAME}</Text>
+              </TouchableOpacity>
+            );
+            case "WORK_REQUESTA_TYPE":
+        return (
+          <TouchableOpacity
+            onPress={() => {
+              onSelect(item);
+              setClicked(false);
+            }}>
+            <Text style={styles.item}>{item.MEANING}</Text>
+          </TouchableOpacity>
+        );
+          case "PATIENT_OCCUPANCY_TYPE":
+        return (
+          <TouchableOpacity
+            onPress={() => {
+              onSelect(item);
+              setClicked(false);
+            }}>
+            <Text style={styles.item}>{item.FLEX_VALUE_MEANING}</Text>
+          </TouchableOpacity>
+        );
               //GET_ASSET_STATUS
            
       default:
